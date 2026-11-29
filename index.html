@@ -1225,7 +1225,7 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
         <!-- 기본 트랙: 유리 홈(rail) — 안쪽에 가는 하이라이트 -->
         <circle id="ringTrack" cx="200" cy="200" r="184" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="12"/>
         <circle id="ringTrackHi" cx="200" cy="200" r="180.4" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1.6"/>
-        <!-- 근무 진행 링: 근무 중에는 이 원 전체가 그 근무 시간의 100% -->
+        <!-- 근무 잔여 링: 근무 중에는 이 원 전체(=남은 시간 100%)에서 시작해 줄어든다 -->
         <g id="ringProg" opacity="0">
           <circle id="ringHalo" cx="200" cy="200" r="184" fill="none" stroke="#4ADEA8" stroke-width="30" stroke-linecap="round" transform="rotate(-90 200 200)" filter="url(#ringBloom)" opacity="0.20"/>
           <circle id="ringCore" cx="200" cy="200" r="184" fill="none" stroke="#4ADEA8" stroke-width="12" stroke-linecap="round" transform="rotate(-90 200 200)" opacity="0.46"/>
@@ -1989,8 +1989,10 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
   function paintRing(p) {
     var pl = pal();
     var col;
+    var q = 1 - p;              /* 남은 비율: 시작 1(360°) → 끝 0 */
+    if (q < 0) { q = 0; }
 
-    if (ringMode === 'off' || p <= 0.0004) {
+    if (ringMode === 'off' || q <= 0.0004) {
       elRingProg.setAttribute('opacity', '0');
       return;
     }
@@ -2002,7 +2004,7 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
     elRingSheen.setAttribute('opacity', pl.sheenO);
     elRingRim.setAttribute('opacity', pl.rimO);
 
-    var arr = dash(RING_C * p);
+    var arr = dash(RING_C * q);
     elRingHalo.setAttribute('stroke-dasharray', arr);
     elRingCore.setAttribute('stroke-dasharray', arr);
     elRingSheen.setAttribute('stroke-dasharray', arr);
@@ -2012,7 +2014,7 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
     elRingSheen.setAttribute('stroke', '#FFFFFF');
     elRingRim.setAttribute('stroke', '#FFFFFF');
 
-    var ang = (p * 360 - 90) * Math.PI / 180;
+    var ang = (q * 360 - 90) * Math.PI / 180;
     var hx = (200 + RING_R * Math.cos(ang)).toFixed(2);
     var hy = (200 + RING_R * Math.sin(ang)).toFixed(2);
     elRingHead.setAttribute('cx', hx);
@@ -2020,11 +2022,11 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
     elRingHeadGlow.setAttribute('cx', hx);
     elRingHeadGlow.setAttribute('cy', hy);
     elRingHeadGlow.setAttribute('fill', col);
-    elRingHead.setAttribute('opacity', p > 0.004 ? '0.95' : '0');
-    elRingHeadGlow.setAttribute('opacity', p > 0.004 ? '0.18' : '0');
+    elRingHead.setAttribute('opacity', q > 0.004 ? '0.95' : '0');
+    elRingHeadGlow.setAttribute('opacity', q > 0.004 ? '0.18' : '0');
   }
 
-  /* 80ms 마다: 0%에서 목표까지 부드럽게 채우고, 이후에는 실시간으로 따라간다 */
+  /* 80ms 마다: 가득 찬 링(남은 시간 100%)이 목표까지 부드럽게 줄고, 이후에는 실시간으로 따라간다 */
   var animFrom = 0, animTarget = 0, animFrames = ANIM_STEPS;
 
   function ringLoop() {
@@ -2083,7 +2085,7 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
   }
 
   /* ---- 상태 표시줄 ----------------
-     %는 소수점 둘째 자리(64.25%), 잔여는 '-' 없이 1/100초까지(HH:MM:SS.cc).
+     %는 소수점 둘째 자리(64.25%), 잔여는 '-' 없이 초 단위까지(HH:MM:SS).
      숫자는 한 글자씩 고정폭 칸(span)에 넣고 바뀐 글자만 갈아 끼운다.
      칸 폭이 고정이므로 값이 아무리 빨리 바뀌어도 글자가 좌우로 떨리지 않고,
      갱신도 textContent 정도의 가벼운 DOM 쓰기만 한다(아이패드 미니 1 배려). */
@@ -2124,7 +2126,7 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
     s.className = 'pcsign';
     s.appendChild(document.createTextNode('%'));
     elFtPct.appendChild(s);
-    slotRem = fillSlots(elFtRem, '00:00:00.00');
+    slotRem = fillSlots(elFtRem, '00:00:00');
   }
 
   function two(n) {
@@ -2145,17 +2147,15 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
     if (cs > 9999) { cs = 9999; }
     putSlots(slotPct, two(Math.floor(cs / 100)) + '.' + two(cs % 100));
 
-    /* 잔여 : 1/100초 단위 HH:MM:SS.cc ('-' 없음) */
-    var remMs = (s.end - s.cur) * 60000;
-    if (remMs < 0) { remMs = 0; }
-    var hc = Math.floor(remMs / 10);
-    var hh = Math.floor(hc / 360000);
-    hc -= hh * 360000;
-    var mm = Math.floor(hc / 6000);
-    hc -= mm * 6000;
-    var ss = Math.floor(hc / 100);
-    var cc = hc - ss * 100;
-    putSlots(slotRem, two(hh) + ':' + two(mm) + ':' + two(ss) + '.' + two(cc));
+    /* 잔여 : 초 단위 HH:MM:SS ('-' 없음)
+       올림이라 세션 시작 때 08:00:00 그대로 보이고, 끝나기 전에 00:00:00으로
+       미리 떨어지지 않는다(끝나면 곧바로 OFF). */
+    var remSec = Math.ceil((s.end - s.cur) * 60 - 0.0000001);
+    if (remSec < 0) { remSec = 0; }
+    var hh = Math.floor(remSec / 3600);
+    var mm = Math.floor((remSec - hh * 3600) / 60);
+    var ss = remSec - hh * 3600 - mm * 60;
+    putSlots(slotRem, two(hh) + ':' + two(mm) + ':' + two(ss));
 
     if (lastFootMode !== s.mode) {
       lastFootMode = s.mode;
@@ -2186,7 +2186,7 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
     elFtOff.style.display = 'none';
   }
 
-  /* 40ms 마다: 글자 칸의 숫자만 바꾼다 (레이아웃을 다시 계산하지 않는다) */
+  /* 100ms 마다: 글자 칸의 숫자만 바꾼다 (레이아웃을 다시 계산하지 않는다) */
   function footFast() {
     var now = new Date();
     var s = sessionAt(now);
@@ -3079,7 +3079,7 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
     ringLoop();
 
     window.setInterval(tick, 1000);
-    window.setInterval(footFast, 40);
+    window.setInterval(footFast, 100);
     window.setInterval(ringLoop, 80);
 
     document.addEventListener('visibilitychange', function () { tick(); footFast(); ringLoop(); });
