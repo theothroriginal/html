@@ -1,0 +1,2814 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4F1EA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="집중 · FOCUS">
+<meta name="description" content="재팬디 스타일 집중 타이머 — 다이얼 설정, 1/100초 디지털, 테마 색과 타이머 배경 패턴">
+<title>집중 · FOCUS</title>
+<style>
+/* ============================================================
+   JAPANDI FOCUS TIMER — v5.2
+   washi paper · warm linen · 한 가지 테마 색
+   wide pie dial · tight outer ring · pattern inside the wedge
+   running mode is buttonless: tap the clock to pause, hold to reset
+   v5.1: title block and clock sit at exact midpoints, dial given room
+   v5.2: the ring is always a pure 60-tick face — no numbers, one spacing
+   ============================================================ */
+*, *::before, *::after{ box-sizing:border-box; }
+
+:root{
+  --paper:#F4F1EA;
+  --card:#FAF8F4;
+  --card-hi:#FFFDF9;
+  --stone:#EFEAE1;
+  --line:#E2DACC;
+  --line-2:#D4CCC0;
+  --ink:#2C2A26;
+  --muted:#7A746A;
+  --faint:#A79F92;
+
+  /* theme — replaced at runtime */
+  --accent:#C0583F;
+  --accent-light:#CD6C51;
+  --accent-deep:#A6472F;
+  --accent-tint:#F4E6E0;
+  --accent-edge:rgba(192,88,63,.42);
+  --accent-on:#FFF8F3;
+
+  --ui:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,
+       "Apple SD Gothic Neo","Segoe UI","Malgun Gothic","Noto Sans KR",
+       "Helvetica Neue",Arial,sans-serif;
+  --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+
+  /* long-press length on the digital clock (kept in step with HOLD_MS in the script) */
+  --lp:650ms;
+}
+
+html{ height:100%; }
+html, body{ overflow:hidden; }
+
+body{
+  margin:0;
+  height:100%;
+  height:100dvh;
+  padding:
+    max(6px, env(safe-area-inset-top))
+    max(8px, env(safe-area-inset-right))
+    max(6px, env(safe-area-inset-bottom))
+    max(8px, env(safe-area-inset-left));
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:var(--ui);
+  color:var(--ink);
+  background-color:var(--paper);
+  background-image:
+    radial-gradient(120% 58% at 50% -12%, #FFFDF8 0%, rgba(255,253,248,0) 62%),
+    radial-gradient(90% 55% at 102% 104%, rgba(192,88,63,.05), rgba(192,88,63,0) 72%),
+    repeating-linear-gradient(90deg, rgba(122,108,88,.024) 0 1px, rgba(0,0,0,0) 1px 3px),
+    repeating-linear-gradient(0deg, rgba(122,108,88,.018) 0 1px, rgba(0,0,0,0) 1px 3px);
+  -webkit-text-size-adjust:100%;
+  -webkit-tap-highlight-color:transparent;
+}
+
+/* ---------- app frame ---------- */
+.app{
+  --pad-top:4px;
+  --topbar-h:44px;
+  --app-gap:6px;
+  --status-h:18px;
+  position:relative;
+  width:100%;
+  max-width:460px;
+  height:100%;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  padding: var(--pad-top) 18px calc(34px + env(safe-area-inset-bottom));
+  gap:var(--app-gap);
+}
+.app > *:not(.bg-art){ position:relative; z-index:1; }
+
+/* ---------- theme background art ---------- */
+.bg-art{
+  position:absolute;
+  inset:0;
+  z-index:0;
+  overflow:hidden;
+  border-radius:inherit;
+  pointer-events:none;
+  color:var(--accent);
+  opacity:0;
+  transition:opacity .55s ease;
+}
+.bg-art.is-on{ opacity:1; }
+.bg-art svg{ display:block; width:100%; height:100%; }
+.bg-art .art{ stroke:currentColor; fill:none; }
+.bg-art .art-fill{ fill:var(--paper); stroke:none; }
+@media (min-width:520px) and (min-height:640px){
+  .app{
+    --pad-top:14px;
+    height:min(860px, calc(100dvh - 40px));
+    max-width:470px;
+    padding: 14px 26px 26px;
+    background: linear-gradient(180deg,#FFFDF9 0%, var(--card) 44%, #F7F4EC 100%);
+    border:1px solid var(--line);
+    border-radius:30px;
+    box-shadow:
+      0 1px 0 rgba(255,255,255,.9) inset,
+      0 30px 60px -34px rgba(72,58,40,.42),
+      0 2px 6px rgba(72,58,40,.045);
+  }
+}
+@media (min-width:760px) and (min-height:640px){
+  .app{ max-width:500px; }
+}
+
+/* ---------- top bar ---------- */
+.topbar{
+  flex:0 0 auto;
+  height:44px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.top-actions{ display:flex; align-items:center; gap:6px; flex:0 0 auto; }
+body.is-run .topbar{ display:none; }
+/* the top bar's own space is kept while running, so the title, dial and
+   clock sit at exactly the same height in idle and running */
+body.is-run .app{ padding-top: calc(var(--pad-top) + var(--topbar-h) + var(--app-gap)); }
+
+/* brand — light, wide-tracked, one line on 360px phones */
+.brand{
+  flex:0 1 auto;
+  min-width:0;
+  padding-left:2px;
+  font-size:10px;
+  font-weight:300;
+  letter-spacing:.18em;
+  line-height:1.2;
+  color:#8C8578;
+  white-space:nowrap;
+  -webkit-user-select:none;
+  user-select:none;
+}
+@media (max-width:374px){
+  .brand{ font-size:9.5px; letter-spacing:.14em; }
+}
+
+.pill{
+  height:38px;
+  padding: 0 11px;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  border:1px solid var(--line);
+  border-radius:999px;
+  background:rgba(255,253,249,.62);
+  color:var(--muted);
+  font-family:inherit;
+  font-size:11.5px;
+  font-weight:600;
+  letter-spacing:.05em;
+  cursor:pointer;
+  transition: border-color .18s ease, color .18s ease, background .18s ease;
+  -webkit-tap-highlight-color:transparent;
+  white-space:nowrap;
+}
+.pill .jp{
+  font-size:9px;
+  font-weight:500;
+  letter-spacing:.06em;
+  color:var(--faint);
+  transform:translateY(.5px);
+}
+.pill:hover{ color:var(--ink); border-color:var(--line-2); background:var(--card-hi); }
+.pill:active{ background:var(--stone); }
+.pill:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
+@media (max-width:374px){
+  .top-actions{ gap:5px; }
+  .pill{ padding:0 9px; }
+}
+
+/* ---------- stage ---------- */
+.stage{
+  flex:1 1 auto;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+/* flexible breaths: the free height is split evenly, so the title block
+   sits at the exact midpoint between the top bar and the dial, and the
+   clock sits at the exact midpoint between the dial and the start button.
+   The small flex-bases (the app gap above the stage; under the clock the
+   status line plus the app gap before the start button) are what keep the
+   *measured* gaps equal, not just the spacers:
+   gap1 = app-gap + sp-a  vs  gap2 = sp-b,
+   gap3 = sp-c            vs  gap4 = status block + sp-d + app-gap. */
+.stage-sp{ flex:1 1 0; width:100%; min-height:0; pointer-events:none; }
+.sp-a{ flex-grow:1; }
+.sp-b{ flex-grow:1; flex-basis:var(--app-gap); }
+.sp-c{ flex-grow:1; flex-basis:calc(var(--status-h) + 2px + var(--app-gap)); }
+.sp-d{ flex-grow:1; }
+
+.name-row{
+  flex:0 0 auto;
+  height:44px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+}
+.name-inner{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  max-width:100%;
+  min-width:0;
+}
+.name-dot{
+  position:absolute;
+  right:100%;
+  top:50%;
+  width:6px; height:6px;
+  margin-right:9px;
+  transform:translateY(-50%);
+  border-radius:50%;
+  background:var(--accent);
+  transition: background .3s ease;
+}
+body.is-running .name-dot{ animation:dotpulse 2.2s ease-in-out infinite; }
+body.is-paused .name-dot{ background:var(--faint); }
+@keyframes dotpulse{ 0%,100%{opacity:1; transform:scale(1)} 50%{opacity:.35; transform:scale(.72)} }
+
+.name-input{
+  font-family:inherit;
+  font-size:clamp(22px, 6vw, 28px);
+  font-weight:600;
+  letter-spacing:.01em;
+  color:var(--ink);
+  background:transparent;
+  border:0;
+  border-bottom:1px solid transparent;
+  height:40px;
+  padding:0 4px;
+  text-align:center;
+  outline:none;
+  max-width:none;
+  min-width:44px;
+  -webkit-appearance:none;
+  appearance:none;
+  transition:border-color .2s ease;
+}
+.name-input:hover{ border-bottom-color:var(--line-2); }
+.name-input:focus{ border-bottom-color:var(--accent-edge); }
+.name-static{
+  display:none;
+  font-size:clamp(22px, 6vw, 28px);
+  font-weight:600;
+  letter-spacing:.01em;
+  color:var(--ink);
+  text-align:center;
+  line-height:1.2;
+  max-width:100%;
+  white-space:nowrap;
+}
+.name-measure{
+  position:absolute;
+  left:0;
+  top:0;
+  visibility:hidden;
+  pointer-events:none;
+  white-space:pre;
+  font-weight:600;
+  letter-spacing:.01em;
+  line-height:1.2;
+}
+body.is-run .name-input{ display:none; }
+body.is-run .name-static{ display:block; }
+
+/* subtitle — tappable, editable · 集中 */
+.sub{
+  flex:0 0 auto;
+  display:block;
+  width:100%;
+  margin:3px 0 0;
+  height:18px;
+  padding:0 2px;
+  border:0;
+  border-bottom:1px solid transparent;
+  background:transparent;
+  font-family:inherit;
+  font-size:9.5px;
+  font-weight:500;
+  letter-spacing:.26em;
+  line-height:1.2;
+  color:var(--faint);
+  text-align:center;
+  outline:none;
+  -webkit-appearance:none;
+  appearance:none;
+  -webkit-tap-highlight-color:transparent;
+  transition:border-color .2s ease, color .2s ease;
+}
+.sub::placeholder{ color:var(--faint); opacity:.55; }
+.sub:hover{ border-bottom-color:var(--line); }
+.sub:focus{ border-bottom-color:var(--accent-edge); color:var(--muted); }
+/* the subtitle stays put while running — one less thing that moves */
+
+/* ---------- dial ---------- */
+.dial-row{
+  position:relative;
+  flex:0 0 auto;
+  width:100%;
+  height:240px;
+  min-height:150px;
+  overflow:hidden;
+}
+.dial-wrap{
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:240px;
+  height:240px;
+  transform:translate(-50%,-50%);
+  filter: drop-shadow(0 6px 14px rgba(84,66,44,.055));
+  transition: width .28s cubic-bezier(.2,.7,.3,1), height .28s cubic-bezier(.2,.7,.3,1);
+}
+.dial{
+  width:100%; height:100%;
+  display:block;
+  touch-action:none;
+  cursor:grab;
+  border-radius:50%;
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  user-select:none;
+  outline:none;
+}
+body.is-run .dial{ cursor:default; }
+body.dragging .dial{ cursor:grabbing; }
+.dial:focus-visible{ box-shadow:0 0 0 2px var(--card), 0 0 0 4px var(--accent); }
+.pie{ fill:url(#gPie); stroke:none; }
+.pie-edge{ fill:none; stroke:var(--accent-deep); stroke-width:1; stroke-linejoin:round; }
+.pie-art{ opacity:0; color:#FFFDF8; pointer-events:none; transition:opacity .4s ease; }
+.pie-art.is-on{ opacity:var(--pie-op, .22); }
+/* the ring is a pure tick face at every duration — no numbers around it */
+.nums{ display:none; }
+
+/* ---------- clock ---------- */
+.clock{
+  position:relative;
+  flex:0 0 auto;
+  width:100%;
+  padding:0 0 8px;
+  text-align:center;
+  border-radius:12px;
+  outline:none;
+  cursor:pointer;
+  touch-action:manipulation;
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  user-select:none;
+  transition:opacity .2s ease;
+}
+.clock:hover .digits{ color:#413D36; }
+.clock:focus-visible{ box-shadow:0 0 0 2px var(--card), 0 0 0 4px var(--accent); }
+/* long-press feedback — a calm line that fills under the digits */
+.hold-line{
+  position:absolute;
+  left:50%;
+  bottom:1px;
+  width:168px;
+  height:2px;
+  margin-left:-84px;
+  border-radius:2px;
+  background:var(--accent);
+  opacity:0;
+  transform:scaleX(0);
+  transform-origin:50% 50%;
+  pointer-events:none;
+  transition:transform .18s cubic-bezier(.2,.7,.3,1), opacity .18s ease;
+}
+.clock.is-hold .hold-line{
+  opacity:.5;
+  transform:scaleX(1);
+  transition:transform var(--lp) linear, opacity .1s ease;
+}
+.clock.is-hold .digits{ opacity:.72; }
+.clock.is-hold .digits .cs{ opacity:.4; }
+.clock.is-reset .hold-line{
+  opacity:.42;
+  transform:scaleX(1);
+  transition:opacity .42s ease .06s;
+}
+.clock.is-reset .digits{ color:var(--accent-deep); }
+.digits{
+  display:block;
+  font-family:var(--ui);
+  font-size:clamp(28px, 8.4vw, 36px);
+  font-weight:300;
+  line-height:1.08;
+  letter-spacing:-.01em;
+  font-variant-numeric:tabular-nums;
+  font-feature-settings:"tnum" 1;
+  color:var(--ink);
+  white-space:nowrap;
+  user-select:none;
+  transition:color .3s ease;
+}
+.digits .cs{
+  font-size:.5em;
+  font-weight:300;
+  letter-spacing:0;
+  margin-left:.06em;
+  color:var(--accent);
+  opacity:.62;
+}
+#lcd.is-idle .digits .cs{ color:var(--faint); opacity:1; }
+.digits.hours{ font-size:clamp(24px, 7.2vw, 31px); }
+body.is-paused .digits{ animation:calmfade 2.8s ease-in-out infinite; }
+@keyframes calmfade{ 0%,100%{opacity:1} 50%{opacity:.45} }
+
+.status{
+  flex:0 0 auto;
+  margin:2px 0 0;
+  height:18px;
+  width:100%;
+  overflow:hidden;
+  font-size:9.5px;
+  font-weight:500;
+  letter-spacing:.18em;
+  color:var(--faint);
+  text-align:center;
+  user-select:none;
+  white-space:nowrap;
+}
+body.is-paused .status, body.is-done .status{ color:var(--accent-deep); }
+
+/* ---------- idle controls (their space is kept while running) ---------- */
+.idle-only{
+  flex:0 0 auto;
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  width:100%;
+  margin-top:0;
+}
+body.is-run .idle-only .btn-start{ visibility:hidden; pointer-events:none; }
+
+.btn-start{
+  width:100%;
+  height:56px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  border:0;
+  border-radius:17px;
+  background:var(--accent);
+  color:var(--accent-on);
+  font-family:inherit;
+  font-size:15px;
+  font-weight:600;
+  line-height:1;
+  letter-spacing:.14em;
+  cursor:pointer;
+  box-shadow:0 14px 24px -16px var(--accent-deep), 0 1px 0 rgba(255,255,255,.16) inset;
+  transition:filter .2s ease, transform .12s ease, box-shadow .2s ease;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+.btn-start .jp{
+  font-size:10.5px;
+  font-weight:500;
+  letter-spacing:.2em;
+  opacity:.72;
+}
+.btn-start:hover{ filter:brightness(1.06); }
+.btn-start:active{ transform:translateY(1px); }
+.btn-start:focus-visible{ outline:2px solid var(--accent-deep); outline-offset:2px; }
+
+/* ---------- running mode has no buttons — the clock itself is the control ---------- */
+
+/* ---------- sheets & dialogs ---------- */
+.overlay{
+  position:fixed;
+  inset:0;
+  z-index:60;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  background:rgba(48,42,34,.30);
+  -webkit-backdrop-filter:blur(7px) saturate(.92);
+  backdrop-filter:blur(7px) saturate(.92);
+}
+.overlay[hidden]{ display:none; }
+.overlay.is-center{ align-items:center; padding:18px; }
+
+.panel{
+  width:100%;
+  max-width:470px;
+  max-height:calc(100dvh - 28px);
+  display:flex;
+  flex-direction:column;
+  padding:16px 18px calc(16px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,#FFFDF9 0%, var(--card) 100%);
+  border:1px solid var(--line);
+  border-bottom:0;
+  border-radius:24px 24px 0 0;
+  box-shadow:0 -20px 60px -30px rgba(58,46,32,.5);
+  animation:sheetUp .26s cubic-bezier(.2,.7,.3,1);
+}
+@keyframes sheetUp{ from{ transform:translateY(18px); opacity:0 } to{ transform:none; opacity:1 } }
+.panel.is-dialog{
+  max-width:372px;
+  max-height:calc(100dvh - 36px);
+  border-radius:24px;
+  border-bottom:1px solid var(--line);
+  padding-bottom:18px;
+  box-shadow:0 30px 70px -26px rgba(58,46,32,.5), 0 1px 0 rgba(255,255,255,.9) inset;
+  animation:rise .24s cubic-bezier(.2,.7,.3,1);
+}
+@keyframes rise{ from{ opacity:0; transform:translateY(9px) scale(.985) } to{ opacity:1; transform:none } }
+@media (min-width:520px){
+  .overlay{ align-items:center; padding:24px; }
+  .panel{ border-radius:26px; border-bottom:1px solid var(--line); }
+}
+
+.panel-head{
+  flex:0 0 auto;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:12px;
+}
+.panel-dot{ width:6px; height:6px; flex:0 0 6px; border-radius:50%; background:var(--accent); }
+.panel-title{
+  font-size:12px;
+  font-weight:600;
+  letter-spacing:.08em;
+  color:var(--ink);
+}
+.panel-title .jp{
+  margin-left:6px;
+  font-size:9.5px;
+  font-weight:500;
+  letter-spacing:.14em;
+  color:var(--faint);
+}
+.panel-close{
+  margin-left:auto;
+  width:38px; height:38px;
+  display:grid; place-items:center;
+  border:1px solid transparent;
+  border-radius:50%;
+  background:transparent;
+  color:var(--faint);
+  cursor:pointer;
+}
+.panel-close:hover{ background:var(--stone); color:var(--ink); }
+.panel-close:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
+.panel-close svg{ width:14px; height:14px; }
+
+.panel-body{
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+.panel.is-dialog .panel-body{ overflow:visible; }
+
+.panel-foot{
+  flex:0 0 auto;
+  display:grid;
+  grid-template-columns:1fr;
+  gap:8px;
+  margin-top:14px;
+}
+.panel-foot:empty{ display:none; }
+/* every popup action button shares one size — one column alone, two equal
+   columns as a pair */
+.panel-foot.is-split{ grid-template-columns:1fr 1fr; }
+.panel-foot .btn{
+  width:100%;
+  height:46px;
+  padding:0 12px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:0;
+  white-space:nowrap;
+  border-radius:13px;
+  border:1px solid var(--line-2);
+  background:var(--card-hi);
+  color:var(--ink);
+  font-family:inherit;
+  font-size:12.5px;
+  font-weight:600;
+  line-height:1;
+  letter-spacing:.06em;
+  cursor:pointer;
+}
+.panel-foot .btn .jp{ font-size:9px; font-weight:500; color:var(--faint); margin-left:4px; }
+.panel-foot .btn:hover{ border-color:var(--accent-edge); color:var(--accent-deep); }
+.panel-foot .btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.panel-foot .btn.primary:focus-visible{ outline-color:var(--accent-deep); }
+.panel-foot .btn.primary{
+  background:var(--accent);
+  border-color:var(--accent);
+  color:var(--accent-on);
+  box-shadow:0 12px 20px -15px var(--accent-deep);
+}
+.panel-foot .btn.primary .jp{ color:var(--accent-on); opacity:.72; }
+
+/* settings sections */
+.sec{ padding:2px 0 16px; }
+.sec + .sec{ border-top:1px solid var(--line); padding-top:15px; }
+.sec:last-child{ padding-bottom:2px; }
+.sec-h{
+  margin:0 0 11px;
+  display:flex;
+  align-items:baseline;
+  gap:6px;
+  font-size:10px;
+  font-weight:600;
+  letter-spacing:.16em;
+  color:var(--muted);
+}
+.sec-h .jp{ font-size:9px; font-weight:500; letter-spacing:.16em; color:var(--faint); }
+
+/* toggle row */
+.toggle-row{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-height:48px;
+}
+.toggle-text{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:3px; }
+.toggle-text b{ font-size:12.5px; font-weight:600; letter-spacing:.02em; color:var(--ink); }
+.toggle-text b .jp{ font-size:9px; font-weight:500; letter-spacing:.1em; color:var(--faint); margin-left:6px; }
+.toggle-text small{ font-size:10px; font-weight:500; letter-spacing:.02em; color:var(--faint); }
+.switch{
+  flex:0 0 46px;
+  width:46px; height:27px;
+  padding:0;
+  position:relative;
+  border:1px solid var(--line-2);
+  border-radius:999px;
+  background:var(--stone);
+  cursor:pointer;
+  transition:background .2s ease, border-color .2s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.switch::after{
+  content:"";
+  position:absolute;
+  top:50%; left:3px;
+  width:19px; height:19px;
+  margin-top:-9.5px;
+  border-radius:50%;
+  background:#FFFDF9;
+  box-shadow:0 1px 2px rgba(72,58,40,.28), 0 0 0 1px rgba(72,58,40,.05);
+  transition:transform .2s cubic-bezier(.2,.7,.3,1);
+}
+.switch[aria-checked="true"]{ background:var(--accent); border-color:var(--accent); }
+.switch[aria-checked="true"]::after{ transform:translateX(21px); }
+.switch:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
+/* time input dialog */
+.time-dialog{ padding:6px 0 2px; }
+.time-row{
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  gap:10px;
+}
+.time-cell{ display:flex; flex-direction:column; align-items:center; gap:7px; }
+.time-cell span{
+  font-size:9.5px;
+  font-weight:500;
+  letter-spacing:.14em;
+  color:var(--faint);
+}
+.time-num{
+  width:96px; height:76px;
+  padding:0 6px;
+  text-align:center;
+  border:1px solid var(--line);
+  border-radius:16px;
+  background:var(--card-hi);
+  color:var(--ink);
+  font-family:inherit;
+  font-size:34px;
+  font-weight:300;
+  letter-spacing:-.01em;
+  font-variant-numeric:tabular-nums;
+  outline:none;
+  -webkit-appearance:none;
+  appearance:none;
+  transition:border-color .18s ease, box-shadow .18s ease;
+}
+.time-num::-webkit-outer-spin-button,
+.time-num::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+.time-num{ -moz-appearance:textfield; }
+.time-num:focus{ border-color:var(--accent-edge); box-shadow:0 0 0 3px var(--accent-tint); }
+.time-colon{
+  padding-bottom:22px;
+  font-size:26px;
+  font-weight:300;
+  color:var(--faint);
+}
+
+.swatches{
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:8px;
+}
+.sw{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+  padding:9px 4px 8px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:var(--card-hi);
+  color:var(--muted);
+  font-family:inherit;
+  cursor:pointer;
+  transition:border-color .16s ease, background .16s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.sw i{
+  width:26px; height:26px;
+  border-radius:50%;
+  background:var(--c);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.09), 0 1px 2px rgba(72,58,40,.1);
+}
+.sw b{ font-size:10.5px; font-weight:600; letter-spacing:.03em; line-height:1.1; }
+.sw small{ font-size:8.5px; font-weight:500; color:var(--faint); line-height:1; letter-spacing:.04em; }
+.sw:hover{ border-color:var(--line-2); }
+.sw:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
+.sw[aria-pressed="true"]{
+  border-color:var(--accent);
+  background:var(--accent-tint);
+}
+.sw[aria-pressed="true"] b{ color:var(--accent-deep); }
+
+.custom-row{ display:flex; align-items:center; gap:9px; margin-top:11px; }
+.color-native{
+  flex:0 0 48px;
+  width:48px; height:48px;
+  padding:0;
+  border:1px solid var(--line-2);
+  border-radius:13px;
+  background:var(--card-hi);
+  cursor:pointer;
+  overflow:hidden;
+  -webkit-appearance:none;
+  appearance:none;
+}
+.color-native::-webkit-color-swatch-wrapper{ padding:4px; }
+.color-native::-webkit-color-swatch{ border:0; border-radius:9px; }
+.color-native::-moz-color-swatch{ border:0; border-radius:9px; }
+.color-native:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.hex-in{
+  flex:1 1 auto;
+  min-width:0;
+  height:48px;
+  padding:0 12px;
+  border:1px solid var(--line-2);
+  border-radius:13px;
+  background:var(--card-hi);
+  color:var(--ink);
+  font-family:var(--mono);
+  font-size:14px;
+  font-weight:500;
+  letter-spacing:.08em;
+  text-align:center;
+  text-transform:uppercase;
+  outline:none;
+  transition:border-color .18s ease, box-shadow .18s ease;
+}
+.hex-in:focus{ border-color:var(--accent-edge); box-shadow:0 0 0 3px var(--accent-tint); }
+.hex-in[aria-invalid="true"]{ border-color:#B4453A; }
+
+.recent-list{
+  list-style:none;
+  margin:0; padding:0;
+}
+.recent-row{
+  display:flex;
+  align-items:center;
+  gap:2px;
+  height:54px;
+  border-bottom:1px solid rgba(180,170,152,.26);
+  border-radius:10px;
+  padding-right:2px;
+  transition:background .16s ease;
+}
+.recent-row:last-child{ border-bottom:0; }
+.recent-row:hover{ background:var(--card-hi); }
+.recent-main{
+  flex:1; min-width:0;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  height:100%;
+  padding:0 4px 0 8px;
+  background:none; border:0;
+  border-radius:10px;
+  font-family:inherit;
+  font-size:13px;
+  color:var(--ink);
+  text-align:left;
+  cursor:pointer;
+}
+.recent-main:focus-visible{ outline:2px solid var(--accent); outline-offset:-2px; }
+.r-dot{ width:4px; height:4px; flex:0 0 4px; border-radius:50%; background:var(--line-2); }
+.recent-row.active .r-dot{ background:var(--accent); }
+.r-name{
+  flex:1; min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-weight:600;
+  letter-spacing:.01em;
+}
+.r-time{
+  flex:0 0 auto;
+  font-size:10.5px;
+  letter-spacing:.03em;
+  color:var(--faint);
+  font-variant-numeric:tabular-nums;
+}
+.mini{
+  width:42px; height:42px;
+  flex:0 0 42px;
+  display:grid; place-items:center;
+  border:1px solid transparent;
+  border-radius:11px;
+  background:transparent;
+  color:var(--faint);
+  font-family:inherit;
+  font-size:12px;
+  line-height:1;
+  cursor:pointer;
+}
+.mini:hover{ background:var(--card-hi); border-color:var(--line); color:var(--ink); }
+.mini:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
+.recent-empty{
+  padding:26px 6px 22px;
+  text-align:center;
+  font-size:11.5px;
+  letter-spacing:.04em;
+  color:var(--faint);
+}
+.link-btn{
+  margin-top:4px;
+  display:block;
+  width:100%;
+  height:42px;
+  border:0;
+  border-radius:12px;
+  background:transparent;
+  color:var(--faint);
+  font-family:inherit;
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:.06em;
+  cursor:pointer;
+}
+.link-btn:hover{ color:var(--accent-deep); background:rgba(192,88,63,.06); }
+.link-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
+
+/* confirm text */
+.confirm-lead{ margin:0 0 6px; font-size:13px; font-weight:600; color:var(--ink); }
+.confirm-sub{ margin:0; font-size:11.5px; line-height:1.6; color:var(--muted); }
+
+/* alarm */
+.alarm-head{
+  font-size:19px;
+  font-weight:300;
+  letter-spacing:.26em;
+  color:var(--ink);
+  text-align:center;
+  margin:4px 0 6px;
+}
+.alarm-sub{
+  text-align:center;
+  font-size:10px;
+  letter-spacing:.18em;
+  color:var(--faint);
+  margin-bottom:16px;
+}
+.alarm-name{
+  text-align:center;
+  font-size:21px;
+  font-weight:600;
+  letter-spacing:.01em;
+  color:var(--ink);
+  margin-bottom:16px;
+  word-break:break-word;
+}
+.alarm-grid{
+  display:grid;
+  grid-template-columns:auto 1fr;
+  gap:9px 14px;
+  padding:13px 2px;
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+  font-size:11px;
+  letter-spacing:.03em;
+  color:var(--muted);
+}
+.alarm-grid b{
+  font-weight:500;
+  color:var(--ink);
+  text-align:right;
+  font-variant-numeric:tabular-nums;
+}
+.alarm-grid .wide{
+  grid-column:1 / -1;
+  text-align:center;
+  color:var(--faint);
+  font-size:9.5px;
+  letter-spacing:.05em;
+  padding-top:2px;
+}
+
+/* ---------- responsive tweaks ---------- */
+@media (max-height:720px){
+  .app{ padding-bottom:calc(24px + env(safe-area-inset-bottom)); }
+  .btn-start{ height:50px; }
+  .name-row{ height:40px; }
+  .digits{ font-size:clamp(26px, 7.6vw, 32px); }
+  .digits.hours{ font-size:clamp(22px, 6.6vw, 28px); }
+}
+@media (max-height:640px){
+  .topbar{ height:38px; }
+  .app{ --topbar-h:38px; --status-h:14px; }
+  .sub{ height:14px; font-size:9px; }
+  .btn-start{ height:46px; border-radius:14px; font-size:13.5px; }
+  .status{ height:14px; }
+  .time-num{ height:64px; font-size:28px; }
+}
+@media (prefers-reduced-motion:reduce){
+  *{ animation-duration:.001s !important; animation-iteration-count:1 !important; transition:none !important; }
+}
+</style>
+</head>
+<body>
+
+<main class="app" id="app">
+  <div class="bg-art" id="bgArt" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="brand">오지여우 뽀모도로 타이머</div>
+    <div class="top-actions">
+      <button class="pill" id="openHistory" type="button" title="최근 기록 · 履歴">
+        기록<span class="jp">履歴</span>
+      </button>
+      <button class="pill" id="openSettings" type="button" title="설정 · 設定">
+        설정<span class="jp">設定</span>
+      </button>
+    </div>
+  </header>
+
+  <section class="stage" id="stage">
+    <div class="stage-sp sp-a" aria-hidden="true"></div>
+    <div class="name-row" id="nameRow">
+      <div class="name-inner">
+        <span class="name-dot" id="nameDot" aria-hidden="true"></span>
+        <input class="name-input" id="nameInput" type="text" value="FOCUS"
+               maxlength="20" autocomplete="off" autocapitalize="characters"
+               spellcheck="false" enterkeyhint="done" aria-label="타이머 이름">
+        <span class="name-static" id="nameStatic" aria-hidden="true">FOCUS</span>
+        <span class="name-measure" id="nameMeasure" aria-hidden="true"></span>
+      </div>
+    </div>
+    <input class="sub" id="subInput" type="text" value="집중 · 集中"
+           maxlength="24" autocomplete="off" spellcheck="false" enterkeyhint="done"
+           aria-label="부제목 · サブタイトル" placeholder="집중 · 集中">
+
+    <div class="stage-sp sp-b" aria-hidden="true"></div>
+
+    <div class="dial-row" id="dialRow">
+      <div class="dial-wrap" id="dialWrap">
+        <svg id="dial" class="dial" viewBox="0 0 400 400"
+             role="slider" tabindex="0"
+             aria-label="분 설정 다이얼"
+             aria-valuemin="1" aria-valuemax="60" aria-valuenow="25" aria-valuetext="25분">
+          <defs>
+            <radialGradient id="gFace" cx="41%" cy="30%" r="84%">
+              <stop offset="0" stop-color="#FFFDF8"/>
+              <stop offset=".55" stop-color="#FCFAF4"/>
+              <stop offset="1" stop-color="#F4EFE4"/>
+            </radialGradient>
+            <linearGradient id="gPie" gradientUnits="userSpaceOnUse" x1="120" y1="76" x2="326" y2="338">
+              <stop offset="0" style="stop-color:var(--accent-light)"/>
+              <stop offset=".52" style="stop-color:var(--accent)"/>
+              <stop offset="1" style="stop-color:var(--accent-deep)"/>
+            </linearGradient>
+            <clipPath id="pieClip"><path id="pieClipPath" d=""/></clipPath>
+          </defs>
+
+          <circle cx="200" cy="200" r="198" fill="url(#gFace)"/>
+          <circle cx="200" cy="200" r="198" fill="none" stroke="#E6DFD2" stroke-width="1"/>
+
+          <g id="ticks" aria-hidden="true"></g>
+          <path id="pie" class="pie" d="" opacity="0"></path>
+          <g id="pieArt" class="pie-art" clip-path="url(#pieClip)" aria-hidden="true"></g>
+          <path id="pieEdge" class="pie-edge" d="" opacity="0"></path>
+          <g id="nums" class="nums" aria-hidden="true"></g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="stage-sp sp-c" aria-hidden="true"></div>
+
+    <div class="clock" id="lcd" role="button" tabindex="0"
+         aria-label="남은 시간 입력 · 時間入力" aria-haspopup="dialog">
+      <div class="digits" id="digits"><span id="digitsMain">25:00</span><span class="cs" id="digitsCs">.00</span></div>
+      <span class="hold-line" aria-hidden="true"></span>
+    </div>
+    <p class="status" id="status" aria-live="polite"></p>
+    <div class="stage-sp sp-d" aria-hidden="true"></div>
+  </section>
+
+  <div class="idle-only">
+    <button class="btn-start" id="btnStart" type="button">
+      <span>시작</span><span class="jp">開始</span>
+    </button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle" tabindex="-1">
+    <div class="panel-head">
+      <span class="panel-dot" aria-hidden="true"></span>
+      <h2 class="panel-title" id="panelTitle">설정<span class="jp">設定</span></h2>
+      <button class="panel-close" id="panelClose" type="button" aria-label="닫기 · 閉じる">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <div class="panel-body" id="panelBody"></div>
+    <div class="panel-foot" id="panelFoot"></div>
+  </div>
+</div>
+
+<noscript>
+  <p style="text-align:center;color:#2C2A26">이 타이머는 자바스크립트가 필요합니다.</p>
+</noscript>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================
+     constants & helpers
+     ========================================================= */
+  var MIN_MS = 60000;
+  var DAY_MS = 24 * 3600000;
+  var CX = 200, CY = 200;
+  var R_PIE = 157;
+  var R_MAJ_IN = 160, R_MAJ_OUT = 169, R_MIN_IN = 164, R_MIN_OUT = 168;
+  var K_RECENTS = 'japandiFocusTimer.recents.v1';
+  var K_SOUND = 'japandiFocusTimer.sound.v1';
+  var K_THEME = 'japandiFocusTimer.theme.v1';
+  var K_BG = 'japandiFocusTimer.bg.v1';
+  var K_SUB = 'japandiFocusTimer.subtitle.v1';
+  var NAME_MAX = 20;
+  var SUB_DEFAULT = '집중 · 集中';
+
+  var COL = {
+    major: '#A99C86',
+    minor: '#D7CEBE',
+    label: '#6B6559'
+  };
+
+  var THEMES = [
+    { hex:'#C0583F', ko:'테라코타', jp:'テラコッタ' },
+    { hex:'#58775B', ko:'세이지',   jp:'セージ' },
+    { hex:'#3A5A78', ko:'쪽빛',     jp:'藍' },
+    { hex:'#383530', ko:'숯',       jp:'墨' },
+    { hex:'#B6833A', ko:'황토',     jp:'黄土' },
+    { hex:'#9E5663', ko:'매화',     jp:'梅' }
+  ];
+
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  var pad2 = function (n) { return n < 10 ? '0' + n : '' + n; };
+  var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
+
+  function polar(r, deg) {
+    var a = (deg - 90) * Math.PI / 180;
+    return [CX + r * Math.cos(a), CY + r * Math.sin(a)];
+  }
+
+  function humanMin(min) {
+    min = Math.round(min);
+    var h = Math.floor(min / 60), m = min % 60;
+    if (h > 0 && m > 0) return h + '시간 ' + m + '분';
+    if (h > 0) return h + '시간';
+    return m + '분';
+  }
+
+  function fmtDuration(seconds) {
+    seconds = Math.max(0, Math.round(seconds));
+    var h = Math.floor(seconds / 3600);
+    var m = Math.floor(seconds / 60) % 60;
+    var s = seconds % 60;
+    if (h > 0) return h + ':' + pad2(m) + ':' + pad2(s);
+    return pad2(m) + ':' + pad2(s);
+  }
+
+  function clockParts(ms) {
+    var cs = Math.max(0, Math.ceil(ms / 10));
+    var h = Math.floor(cs / 360000);
+    var m = Math.floor(cs / 6000) % 60;
+    var s = Math.floor(cs / 100) % 60;
+    var c = cs % 100;
+    var main = (h > 0 ? h + ':' + pad2(m) : pad2(m)) + ':' + pad2(s);
+    return { main: main, cs: '.' + pad2(c), hours: h > 0 };
+  }
+
+  /* ---- colour helpers ---- */
+  function normHex(v) {
+    if (!v) return null;
+    v = String(v).trim().replace(/^#/, '');
+    if (/^[0-9a-fA-F]{3}$/.test(v)) v = v.replace(/(.)/g, '$1$1');
+    if (!/^[0-9a-fA-F]{6}$/.test(v)) return null;
+    return '#' + v.toUpperCase();
+  }
+  function hexRgb(hex) {
+    hex = normHex(hex) || '#000000';
+    return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
+  }
+  function toHex(r, g, b) {
+    var f = function (n) { n = Math.round(clamp(n, 0, 255)); return (n < 16 ? '0' : '') + n.toString(16); };
+    return ('#' + f(r) + f(g) + f(b)).toUpperCase();
+  }
+  function mix(hexA, hexB, t) {
+    var a = hexRgb(hexA), b = hexRgb(hexB);
+    return toHex(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t);
+  }
+  function rgba(hex, alpha) {
+    var c = hexRgb(hex);
+    return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + alpha + ')';
+  }
+  function luminance(hex) {
+    var c = hexRgb(hex).map(function (v) {
+      v /= 255;
+      return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+
+  /* =========================================================
+     elements
+     ========================================================= */
+  var menuSettings = $('#openSettings'), menuHistory = $('#openHistory');
+
+  var nameRow = $('#nameRow'), nameMeasure = $('#nameMeasure');
+  var nameInput = $('#nameInput'), nameStatic = $('#nameStatic');
+  var subInput = $('#subInput');
+  var dial = $('#dial'), ticksG = $('#ticks'), pieEl = $('#pie'), pieEdge = $('#pieEdge');
+  var numsG = $('#nums');
+  var pieArtG = $('#pieArt'), pieClipPath = $('#pieClipPath');
+  var dialRow = $('#dialRow'), dialWrap = $('#dialWrap');
+  var stageEl = $('#stage');
+  var bgArt = $('#bgArt');
+  var lcd = $('#lcd'), digitsEl = $('#digits'), digitsMain = $('#digitsMain'), digitsCs = $('#digitsCs');
+  var statusEl = $('#status');
+
+  var btnStart = $('#btnStart');
+
+  var overlay = $('#overlay'), panel = $('#panel'), panelTitle = $('#panelTitle');
+  var panelBody = $('#panelBody'), panelFoot = $('#panelFoot'), panelClose = $('#panelClose');
+
+  /* =========================================================
+     state
+     ========================================================= */
+  var S = {
+    name: 'FOCUS',
+    sub: SUB_DEFAULT,
+    totalMs: 25 * MIN_MS,
+    remainMs: 25 * MIN_MS,
+    mode: 'idle',            // idle | running | paused | done
+    endAt: 0,
+    startedAt: 0,
+    sound: true,
+    theme: THEMES[0].hex,
+    bg: true,
+    raf: 0,
+    finishTimer: 0,
+    lastDragMin: null
+  };
+
+  try {
+    var sv = localStorage.getItem(K_SOUND);
+    if (sv !== null) S.sound = (sv === '1');
+    var tv = localStorage.getItem(K_THEME);
+    if (normHex(tv)) S.theme = normHex(tv);
+    var bv = localStorage.getItem(K_BG);
+    if (bv !== null) S.bg = (bv === '1');
+    var uv = localStorage.getItem(K_SUB);
+    if (uv !== null) S.sub = uv;
+  } catch (e) {}
+
+  /* =========================================================
+     theme
+     ========================================================= */
+  function applyTheme(hex, persist) {
+    hex = normHex(hex) || THEMES[0].hex;
+    S.theme = hex;
+    var root = document.documentElement.style;
+    root.setProperty('--accent', hex);
+    root.setProperty('--accent-light', mix(hex, '#FFFFFF', 0.16));
+    root.setProperty('--accent-deep', mix(hex, '#000000', 0.20));
+    root.setProperty('--accent-tint', mix(hex, '#F4F1EA', 0.88));
+    root.setProperty('--accent-edge', rgba(hex, 0.42));
+    root.setProperty('--accent-on', luminance(hex) > 0.55 ? '#2C2A26' : '#FFF8F3');
+    if (persist) {
+      try { localStorage.setItem(K_THEME, hex); } catch (e) {}
+    }
+    $$('.sw').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-hex') === hex ? 'true' : 'false');
+    });
+    var ci = $('.color-native'), hi = $('.hex-in');
+    if (ci) ci.value = hex.toLowerCase();
+    if (hi && document.activeElement !== hi) hi.value = hex;
+    if (hi) hi.setAttribute('aria-invalid', 'false');
+    applyBackground();
+  }
+
+  /* =========================================================
+     theme background art — preset colours only, very low opacity
+     ========================================================= */
+
+
+  function pn(v) { return Math.round(v * 100) / 100; }
+
+  /* line-art helpers ------------------------------------------ */
+  function leaf(x, y, ang, len, w) {
+    var a = ang * Math.PI / 180;
+    var tx = x + Math.cos(a) * len, ty = y + Math.sin(a) * len;
+    var nx = -Math.sin(a) * w, ny = Math.cos(a) * w;
+    var mx = x + Math.cos(a) * len * 0.42, my = y + Math.sin(a) * len * 0.42;
+    return '<path d="M' + pn(x) + ' ' + pn(y) +
+      'Q' + pn(mx + nx) + ' ' + pn(my + ny) + ' ' + pn(tx) + ' ' + pn(ty) +
+      'Q' + pn(mx - nx) + ' ' + pn(my - ny) + ' ' + pn(x) + ' ' + pn(y) + 'Z"/>';
+  }
+
+  function blossom(x, y, r, rot) {
+    var v = [], s = '', i, a;
+    for (i = 0; i < 5; i++) {
+      a = (rot + i * 72 - 36) * Math.PI / 180;
+      v.push([x + Math.cos(a) * r * 0.54, y + Math.sin(a) * r * 0.54]);
+    }
+    s = 'M' + pn(v[0][0]) + ' ' + pn(v[0][1]);
+    for (i = 0; i < 5; i++) {
+      a = (rot + i * 72) * Math.PI / 180;
+      var c1 = (rot + i * 72 - 21) * Math.PI / 180, c2 = (rot + i * 72 + 21) * Math.PI / 180;
+      s += 'Q' + pn(x + Math.cos(c1) * r * 1.14) + ' ' + pn(y + Math.sin(c1) * r * 1.14) +
+           ' ' + pn(x + Math.cos(a) * r) + ' ' + pn(y + Math.sin(a) * r);
+      s += 'Q' + pn(x + Math.cos(c2) * r * 1.14) + ' ' + pn(y + Math.sin(c2) * r * 1.14) +
+           ' ' + pn(v[(i + 1) % 5][0]) + ' ' + pn(v[(i + 1) % 5][1]);
+    }
+    s += 'Z';
+    return '<path d="' + s + '"/>' +
+      '<circle cx="' + pn(x) + '" cy="' + pn(y) + '" r="' + pn(r * 0.13) + '"/>';
+  }
+
+  function plume(x, y, count, len, spread, rot) {
+    var s = '';
+    for (var i = 0; i < count; i++) {
+      var t = count > 1 ? (i / (count - 1) - 0.5) : 0;
+      var ang = (-90 + t * spread + rot) * Math.PI / 180;
+      var l = len * (0.5 + 0.5 * (1 - Math.abs(t) * 1.2));
+      s += '<path d="M' + pn(x) + ' ' + pn(y) +
+        'q ' + pn(Math.cos(ang) * l * 0.45) + ' ' + pn(Math.sin(ang) * l * 0.45) +
+        ' ' + pn(Math.cos(ang) * l) + ' ' + pn(Math.sin(ang) * l) + '"/>';
+    }
+    return s;
+  }
+
+  function persimmon(x, y, r) {
+    var s = '<circle cx="' + pn(x) + '" cy="' + pn(y) + '" r="' + pn(r) + '"/>';
+    s += '<path d="M' + pn(x) + ' ' + pn(y - r) + 'v-' + pn(r * 0.5) + '"/>';
+    s += leaf(x, y - r * 0.82, -150, r * 0.85, r * 0.3);
+    s += leaf(x, y - r * 0.82, -30, r * 0.85, r * 0.3);
+    s += leaf(x, y - r * 0.82, -100, r * 0.7, r * 0.26);
+    s += leaf(x, y - r * 0.82, -80, r * 0.62, r * 0.24);
+    return s;
+  }
+
+  /* 1 · 단감 / 柿 — delicate persimmon branch */
+  function artPersimmon() {
+    return '<defs><pattern id="bgp" width="232" height="232" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">' +
+      '<g stroke="currentColor" fill="none" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M-18 200C28 190 52 158 96 142S180 114 248 62"/>' +
+        '<path d="M72 170C84 156 88 142 90 126"/>' +
+        '<path d="M170 126C180 114 184 100 186 88"/>' +
+        '<path d="M22 220C32 214 40 204 44 194"/>' +
+        leaf(96, 142, -38, 26, 9) +
+        leaf(58, 178, 168, 24, 8) +
+        leaf(196, 96, -44, 22, 7) +
+        persimmon(90, 110, 14) +
+        persimmon(186, 76, 11) +
+        persimmon(44, 206, 9) +
+      '</g>' +
+    '</pattern></defs>' +
+    '<rect width="460" height="900" fill="url(#bgp)"/>';
+  }
+
+  /* 2 · 대나무 숲 / 竹林 */
+  function artBamboo() {
+    var s = '<defs><pattern id="bgp" width="222" height="330" patternUnits="userSpaceOnUse">';
+    /* culms — soft vertical bands, joints cut in paper */
+    s += '<g fill="currentColor" stroke="none">' +
+      '<rect x="39" y="-20" width="12" height="370"/>' +
+      '<rect x="131" y="-20" width="9" height="370"/>' +
+      '<rect x="197" y="-20" width="5" height="370"/>' +
+      '</g>';
+    s += '<g stroke="#F4F1EA" fill="none" stroke-linecap="butt">' +
+      '<path d="M37 46h16M37 124h16M37 206h16M37 288h16" stroke-width="1.5"/>' +
+      '<path d="M129 80h13M129 164h13M129 252h13" stroke-width="1.3"/>' +
+      '<path d="M195 24h9M195 112h9M195 204h9M195 296h9" stroke-width="1"/>' +
+      '</g>';
+    /* leaves */
+    s += '<g stroke="currentColor" fill="none" stroke-linecap="round">';
+    s += '<path d="M54 46c10-7 18-11 26-13" stroke-width=".9"/>';
+    s += leaf(58, 47, -18, 42, 8) + leaf(56, 45, -48, 34, 7) + leaf(60, 49, 12, 30, 6);
+    s += '<path d="M40 124c-12 4-20 10-26 18" stroke-width=".9"/>';
+    s += leaf(36, 126, 196, 38, 7) + leaf(34, 127, 166, 30, 6);
+    s += '<path d="M140 166c12-8 22-13 32-15" stroke-width=".85"/>';
+    s += leaf(146, 165, -22, 36, 7) + leaf(144, 167, -50, 28, 6);
+    s += '<path d="M134 254c-12 3-20 9-26 16" stroke-width=".85"/>';
+    s += leaf(132, 256, 190, 32, 6);
+    s += '<path d="M200 114c10-6 18-10 26-12" stroke-width=".7"/>';
+    s += leaf(202, 113, -14, 26, 6);
+    s += '</g></pattern></defs>' +
+      '<rect width="460" height="900" fill="url(#bgp)"/>';
+    return s;
+  }
+
+  /* 3 · 바다 / 海 — seigaiha scales & horizon */
+  function artSea() {
+    var s = '<g stroke="currentColor" stroke-width=".95">';
+    var R = 54, rows = Math.ceil(900 / R) + 1;
+    for (var r = 0; r <= rows; r++) {
+      var y = r * R;
+      var off = (r % 2) ? R : 0;
+      for (var x = off - R * 2; x < 460 + R; x += R * 2) {
+        s += '<circle cx="' + x + '" cy="' + y + '" r="' + R + '" fill="#F4F1EA" stroke="none"/>';
+        for (var k = 1; k <= 4; k++) {
+          s += '<circle cx="' + x + '" cy="' + y + '" r="' + pn(R * (0.24 + k * 0.19)) + '" fill="none"/>';
+        }
+      }
+    }
+    s += '</g>';
+    s += '<g stroke="currentColor" fill="none" stroke-linecap="round">' +
+      '<path d="M0 616H460" stroke-width=".9" opacity=".55"/>' +
+      '<path d="M0 646H460" stroke-width=".7" opacity=".32"/>' +
+      '</g>';
+    return s;
+  }
+
+  /* 4 · 로바다야끼 / 炉端焼き — charcoal grill, embers, rising smoke */
+  function artRobata() {
+    var s = '<defs><pattern id="bgp" width="300" height="300" patternUnits="userSpaceOnUse">' +
+      '<g stroke="currentColor" fill="none" stroke-linecap="round">';
+    /* grill trough */
+    s += '<path d="M88 150h124" stroke-width="1.5"/>';
+    s += '<path d="M94 150v44h112v-44" stroke-width="1.1"/>';
+    /* grate bars */
+    var bars = '';
+    for (var x = 106; x <= 194; x += 17.5) {
+      bars += '<path d="M' + pn(x) + ' 153v38" stroke-width=".85"/>';
+    }
+    s += '<g opacity=".95">' + bars + '</g>';
+    s += '<path d="M96 168h108M96 182h108" stroke-width=".55" opacity=".8"/>';
+    /* charcoal + embers */
+    s += '<path d="M100 188h10M114 190h12M130 186h9M144 189h11M160 186h9M172 190h10" stroke-width="2.3"/>';
+    /* legs */
+    s += '<path d="M112 196v16M188 196v16" stroke-width="1.5"/>';
+    s += '<path d="M102 213h96" stroke-width="1"/>';
+    /* smoke */
+    s += '<path d="M140 144c-13-24 10-34 2-54s11-30 3-44" stroke-width=".9" opacity=".85"/>';
+    s += '<path d="M172 142c-9-16 7-24 2-38" stroke-width=".85" opacity=".7"/>';
+    s += '</g><g fill="currentColor" stroke="none">' +
+      '<circle cx="110" cy="193" r="1.4"/><circle cx="130" cy="194" r="1.2"/>' +
+      '<circle cx="156" cy="193" r="1.5"/><circle cx="180" cy="194" r="1.2"/>' +
+      '</g></pattern></defs>' +
+      '<rect width="460" height="900" fill="url(#bgp)"/>';
+    return s;
+  }
+
+  /* 5 · 스스키와 만월 / ススキと満月 — pampas grass & full moon */
+  function artPampas() {
+    var s = '<g stroke="currentColor" fill="none" stroke-linecap="round">';
+    s += '<circle cx="344" cy="146" r="56" stroke-width="1.1"/>';
+    s += '</g>';
+    s += '<g stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="1">';
+    s += '<path d="M54 900c-4-88 8-150 34-214"/>';
+    s += '<path d="M96 900c-2-78 10-132 32-186"/>';
+    s += '<path d="M136 900c0-70 8-118 26-166"/>';
+    s += '<path d="M330 900c4-72 16-120 36-160"/>';
+    s += '<path d="M376 900c2-60 12-100 30-136"/>';
+    s += '<path d="M420 900c4-52 14-86 28-118"/>';
+    s += '</g>';
+    s += '<g stroke="currentColor" fill="none" stroke-linecap="round" stroke-width=".85">';
+    s += plume(88, 686, 14, 58, 72, -4);
+    s += plume(128, 714, 13, 50, 66, 2);
+    s += plume(162, 736, 11, 44, 58, -2);
+    s += plume(366, 740, 13, 48, 62, 6);
+    s += plume(406, 764, 11, 42, 56, 8);
+    s += plume(448, 782, 10, 38, 52, 10);
+    s += '</g>';
+    s += '<g fill="currentColor" stroke="none">' +
+      '<circle cx="90" cy="624" r="1.4"/><circle cx="164" cy="690" r="1.2"/>' +
+      '<circle cx="368" cy="690" r="1.3"/><circle cx="446" cy="740" r="1.2"/>' +
+      '</g>';
+    return s;
+  }
+
+  /* 6 · 매화 / 梅 */
+  function artPlum() {
+    return '<defs><pattern id="bgp" width="250" height="260" patternUnits="userSpaceOnUse" patternTransform="rotate(6)">' +
+      '<g stroke="currentColor" fill="none" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M-20 244C42 232 68 192 120 174S206 132 268 74"/>' +
+        '<path d="M92 196C114 184 130 172 142 156"/>' +
+        '<path d="M198 134C212 124 222 110 224 96"/>' +
+        '<path d="M120 174C106 162 94 158 80 160"/>' +
+        '<path d="M170 108C162 98 158 88 158 78"/>' +
+        blossom(144, 150, 19, -10) +
+        blossom(226, 94, 15, 26) +
+        blossom(74, 158, 13, 6) +
+        blossom(28, 206, 10, -28) +
+        '<circle cx="158" cy="74" r="3.4"/>' +
+      '</g>' +
+    '</pattern></defs>' +
+    '<rect width="460" height="900" fill="url(#bgp)"/>';
+  }
+
+  var ART = {
+    '#C0583F': { op: 0.10, make: artPersimmon, pie: '10 130 380 380' },
+    '#58775B': { op: 0.105, make: artBamboo, pie: '10 130 380 380' },
+    '#3A5A78': { op: 0.09, make: artSea, pie: '10 130 380 380', pieOp: 0.34 },
+    '#383530': { op: 0.075, make: artRobata, pie: '-115 27 400 400' },
+    '#B6833A': { op: 0.10, make: artPampas, pie: '0 440 460 460' },
+    '#9E5663': { op: 0.105, make: artPlum, pie: '10 130 380 380' }
+  };
+
+  var bgTimer = 0, bgBuilt = '';
+
+  function applyBackground() {
+    if (!bgArt) return;
+    var art = ART[S.theme];
+    var show = !!(S.bg && art);
+    if (show) {
+      clearTimeout(bgTimer);
+      if (bgBuilt !== S.theme) {
+        bgBuilt = S.theme;
+        bgArt.innerHTML = '<svg viewBox="0 0 460 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+          '<g class="art" opacity="' + art.op + '">' + art.make() + '</g></svg>';
+      }
+      void bgArt.offsetWidth;
+      bgArt.classList.add('is-on');
+    } else {
+      bgArt.classList.remove('is-on');
+      clearTimeout(bgTimer);
+      bgTimer = setTimeout(function () {
+        if (!bgArt.classList.contains('is-on')) { bgArt.innerHTML = ''; bgBuilt = ''; }
+      }, 620);
+    }
+    buildPieArt();
+  }
+
+  /* ---- the same motif, lightly inked and masked inside the pie wedge ---- */
+  var pieArtKey = '';
+
+  function buildPieArt() {
+    if (!pieArtG) return;
+    var art = ART[S.theme];
+    if (!(S.bg && art)) {
+      if (pieArtKey) { pieArtG.textContent = ''; pieArtKey = ''; }
+      pieArtG.classList.remove('is-on');
+      return;
+    }
+    if (pieArtKey !== S.theme) {
+      pieArtKey = S.theme;
+      var uid = 'piePat';
+      var markup = art.make()
+        .replace(/id="bgp"/g, 'id="' + uid + '"')
+        .replace(/url\(#bgp\)/g, 'url(#' + uid + ')');
+      /* let the tile repeat past the art's own canvas so the disc can centre on a motif */
+      markup = markup.replace('<rect width="460" height="900" fill="url(#' + uid + ')"/>',
+        '<rect x="-500" y="-500" width="1700" height="2000" fill="url(#' + uid + ')"/>');
+      var src = '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" ' +
+        'viewBox="' + (art.pie || '10 130 380 380') + '" preserveAspectRatio="xMidYMid slice">' + markup + '</svg>';
+      var node = null;
+      try {
+        var doc = new DOMParser().parseFromString(src, 'image/svg+xml');
+        if (doc && doc.documentElement && !doc.querySelector('parsererror')) {
+          node = document.importNode(doc.documentElement, true);
+        }
+      } catch (e) {}
+      pieArtG.textContent = '';
+      if (node) pieArtG.appendChild(node);
+    }
+    pieArtG.style.setProperty('--pie-op', String(art.pieOp || 0.22));
+    pieArtG.classList.add('is-on');
+  }
+
+  /* =========================================================
+     audio — tiny WebAudio kit (mechanical tick / gentle chime)
+     ========================================================= */
+  var AudioKit = (function () {
+    var ctx = null, noiseBuf = null;
+    var alarmGain = null, alarmRepeat = null, alarmActive = false;
+    var lastTickAt = 0;
+
+    function ensure() {
+      if (!ctx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        try { ctx = new AC(); } catch (e) { return null; }
+        var len = Math.floor(ctx.sampleRate * 0.06);
+        noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+        var d = noiseBuf.getChannelData(0);
+        for (var i = 0; i < len; i++) {
+          d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2);
+        }
+      }
+      if (ctx.state === 'suspended') {
+        try {
+          var r = ctx.resume();
+          if (r && r.catch) r.catch(function () {});
+        } catch (e) {}
+      }
+      return ctx;
+    }
+
+    function click(strength) {
+      if (!S.sound) return;
+      var nowMs = (window.performance && performance.now) ? performance.now() : Date.now();
+      if (nowMs - lastTickAt < 18) return;
+      lastTickAt = nowMs;
+      var c = ensure(); if (!c || !noiseBuf) return;
+      var t = c.currentTime + 0.001;
+      var vol = (strength == null ? 1 : strength) * 0.55;
+
+      var src = c.createBufferSource();
+      src.buffer = noiseBuf;
+      var bp = c.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 2650;
+      bp.Q.value = 8;
+      var g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.0025);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.042);
+      src.connect(bp); bp.connect(g); g.connect(c.destination);
+      src.start(t); src.stop(t + 0.06);
+
+      var o = c.createOscillator();
+      o.type = 'square';
+      o.frequency.setValueAtTime(1450, t);
+      var g2 = c.createGain();
+      g2.gain.setValueAtTime(0.055 * (strength == null ? 1 : strength), t);
+      g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.022);
+      o.connect(g2); g2.connect(c.destination);
+      o.start(t); o.stop(t + 0.03);
+    }
+
+    function scheduleBar(c, t0) {
+      var seq = [
+        [0.00, 1046.50], [0.13, 1318.51], [0.26, 1567.98], [0.39, 2093.00],
+        [0.60, 1567.98], [0.73, 1318.51], [0.86, 1046.50], [0.99, 783.99],
+        [1.20, 1046.50], [1.33, 1567.98], [1.46, 2093.00]
+      ];
+      var lp = c.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 4200;
+      lp.Q.value = 0.6;
+      lp.connect(alarmGain);
+      for (var i = 0; i < seq.length; i++) {
+        var st = t0 + seq[i][0], f = seq[i][1];
+        var o = c.createOscillator();
+        o.type = 'square';
+        o.frequency.setValueAtTime(f, st);
+        var g = c.createGain();
+        g.gain.setValueAtTime(0.0001, st);
+        g.gain.exponentialRampToValueAtTime(0.16, st + 0.012);
+        g.gain.setValueAtTime(0.16, st + 0.075);
+        g.gain.exponentialRampToValueAtTime(0.0001, st + 0.115);
+        o.connect(g); g.connect(lp);
+        o.start(st); o.stop(st + 0.14);
+      }
+      return 1.65;
+    }
+
+    function startAlarm() {
+      if (!S.sound) return;
+      var c = ensure(); if (!c) return;
+      stopAlarm();
+      alarmActive = true;
+      alarmGain = c.createGain();
+      alarmGain.gain.value = 0.9;
+      alarmGain.connect(c.destination);
+
+      var t0 = c.currentTime + 0.03;
+      scheduleBar(c, t0);
+      alarmRepeat = setInterval(function () {
+        if (!alarmActive || !ctx) return;
+        scheduleBar(ctx, ctx.currentTime + 0.03);
+      }, 1700);
+    }
+
+    function stopAlarm() {
+      if (alarmRepeat) clearInterval(alarmRepeat);
+      alarmRepeat = null;
+      if (alarmGain && ctx) {
+        try {
+          var g = alarmGain;
+          g.gain.cancelScheduledValues(ctx.currentTime);
+          g.gain.setValueAtTime(g.gain.value || 0.0001, ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.06);
+          setTimeout(function () { try { g.disconnect(); } catch (e) {} }, 120);
+        } catch (e) {}
+      }
+      alarmGain = null;
+      alarmActive = false;
+    }
+
+    function unlock() { ensure(); }
+
+    return { click: click, startAlarm: startAlarm, stopAlarm: stopAlarm, unlock: unlock };
+  })();
+
+  function vibrate(pattern) {
+    try {
+      if (navigator.vibrate) navigator.vibrate(pattern);
+    } catch (e) {}
+  }
+
+  /* =========================================================
+     dial scale
+     ========================================================= */
+  var scaleKey = '';
+
+  function svgEl(name, attrs) {
+    var el = document.createElementNS('http://www.w3.org/2000/svg', name);
+    for (var k in attrs) { if (attrs.hasOwnProperty(k)) el.setAttribute(k, attrs[k]); }
+    return el;
+  }
+
+  /* the dial face never changes: 12 major ticks every 30°, four minor ticks
+     between each pair — 60 ticks around a 60-minute circle, whatever the
+     duration (25 min, 90 min, 3 h) */
+  function currentScale() {
+    return { dial: 60, major: 5, minor: 1 };
+  }
+
+  function buildScale(force) {
+    var sc = currentScale();
+    if (!force && scaleKey === 'm60') return sc;
+    scaleKey = 'm60';
+
+    ticksG.textContent = '';
+    var fragT = document.createDocumentFragment();
+    var n = Math.round(sc.dial / sc.minor);
+    for (var i = 0; i < n; i++) {
+      var t = i * sc.minor;
+      var deg = (t / sc.dial) * 360;
+      var isMajor = Math.abs(t / sc.major - Math.round(t / sc.major)) < 1e-6;
+      var p1 = polar(isMajor ? R_MAJ_IN : R_MIN_IN, deg);
+      var p2 = polar(isMajor ? R_MAJ_OUT : R_MIN_OUT, deg);
+      fragT.appendChild(svgEl('line', {
+        x1: p1[0].toFixed(2), y1: p1[1].toFixed(2),
+        x2: p2[0].toFixed(2), y2: p2[1].toFixed(2),
+        stroke: isMajor ? COL.major : COL.minor,
+        'stroke-width': isMajor ? 2.6 : 1.2,
+        'stroke-linecap': 'round'
+      }));
+    }
+    // start tick — follows the theme colour
+    var top = polar(R_MAJ_IN - 1, 0), top2 = polar(R_MAJ_OUT + 1, 0);
+    var topTick = svgEl('line', {
+      x1: top[0].toFixed(2), y1: top[1].toFixed(2),
+      x2: top2[0].toFixed(2), y2: top2[1].toFixed(2),
+      'stroke-width': 2.2, 'stroke-linecap': 'round'
+    });
+    topTick.style.stroke = 'var(--accent)';
+    fragT.appendChild(topTick);
+    ticksG.appendChild(fragT);
+
+    /* the ring carries ticks only — never a number, at any duration */
+    if (numsG) numsG.textContent = '';
+    $$('.num-label', dial).forEach(function (el) { el.parentNode.removeChild(el); });
+    return sc;
+  }
+
+  /* a wedge this close to full is drawn as a perfect circle instead — a
+     hair-thin sliver at 12 o'clock read as a seam */
+  var PIE_FULL = 0.9985;
+
+  function wedgePath(f) {
+    if (f >= PIE_FULL) {
+      return 'M ' + CX + ' ' + (CY - R_PIE) +
+        ' A ' + R_PIE + ' ' + R_PIE + ' 0 1 1 ' + CX + ' ' + (CY + R_PIE) +
+        ' A ' + R_PIE + ' ' + R_PIE + ' 0 1 1 ' + CX + ' ' + (CY - R_PIE) + ' Z';
+    }
+    var endDeg = 360 * f;
+    var p = polar(R_PIE, endDeg);
+    var large = endDeg > 180 ? 1 : 0;
+    return 'M ' + CX + ' ' + CY + ' L ' + CX + ' ' + (CY - R_PIE) +
+      ' A ' + R_PIE + ' ' + R_PIE + ' 0 ' + large + ' 1 ' +
+      p[0].toFixed(2) + ' ' + p[1].toFixed(2) + ' Z';
+  }
+
+  /* the outer arc alone — keeps the rim crisp without inking the radial cut */
+  function arcPath(f) {
+    if (f >= PIE_FULL) return '';
+    var endDeg = 360 * f;
+    var p = polar(R_PIE, endDeg);
+    var large = endDeg > 180 ? 1 : 0;
+    return 'M ' + CX + ' ' + (CY - R_PIE) +
+      ' A ' + R_PIE + ' ' + R_PIE + ' 0 ' + large + ' 1 ' +
+      p[0].toFixed(2) + ' ' + p[1].toFixed(2);
+  }
+
+  function pieFraction() {
+    if (S.mode === 'idle') {
+      return S.totalMs > 60 * MIN_MS ? 1 : clamp(S.totalMs / (60 * MIN_MS), 0, 1);
+    }
+    if (S.mode === 'done') return 0;
+    if (S.totalMs <= 0) return 0;
+    return clamp(S.remainMs / S.totalMs, 0, 1);
+  }
+
+  function paintPie() {
+    var f = pieFraction();
+    if (!f) {
+      pieEl.setAttribute('d', '');
+      pieEl.setAttribute('opacity', '0');
+      pieEdge.setAttribute('d', '');
+      pieEdge.setAttribute('opacity', '0');
+      pieClipPath.setAttribute('d', '');
+      return;
+    }
+    var d = wedgePath(f);
+    pieEl.setAttribute('opacity', '1');
+    pieEl.setAttribute('d', d);
+    var arc = arcPath(f);
+    pieEdge.setAttribute('opacity', arc ? '1' : '0');
+    pieEdge.setAttribute('d', arc);
+    pieClipPath.setAttribute('d', d);
+  }
+
+  /* =========================================================
+     paint
+     ========================================================= */
+  function paintTime() {
+    var idle = (S.mode === 'idle');
+    var ms = idle ? S.totalMs : S.remainMs;
+    var p = clockParts(ms);
+    digitsMain.textContent = p.main;
+    digitsCs.textContent = idle ? '.00' : p.cs;
+    digitsEl.classList.toggle('hours', p.hours);
+    lcd.classList.toggle('is-idle', idle);
+
+    if (idle) {
+      var vm = Math.max(60, Math.round(S.totalMs / MIN_MS));
+      dial.setAttribute('aria-valuemax', String(vm));
+      dial.setAttribute('aria-valuenow', String(Math.round(S.totalMs / MIN_MS)));
+      dial.setAttribute('aria-valuetext', humanMin(S.totalMs / MIN_MS));
+    } else {
+      dial.setAttribute('aria-valuemax', '60');
+      dial.setAttribute('aria-valuetext', '남은 ' + humanMin(Math.ceil(S.remainMs / MIN_MS)));
+    }
+    paintDocumentTitle();
+  }
+
+  var lastTitle = '';
+  function paintDocumentTitle() {
+    var t;
+    if (S.mode === 'running' || S.mode === 'paused') {
+      var p = clockParts(S.remainMs);
+      t = (S.mode === 'paused' ? '⏸ ' : '') + p.main + ' · ' + S.name;
+    } else if (S.mode === 'done') {
+      t = "TIME'S UP! · " + S.name;
+    } else {
+      t = (S.name && S.name !== 'FOCUS') ? (S.name + ' · 집중') : '집중 · FOCUS';
+    }
+    if (t !== lastTitle) { lastTitle = t; document.title = t; }
+  }
+
+  function paintAll() {
+    buildScale(false);
+    paintTime();
+    paintPie();
+    paintModeUI();
+    fitDial();
+  }
+
+  function paintModeUI() {
+    var active = (S.mode === 'running' || S.mode === 'paused' || S.mode === 'done');
+    document.body.classList.toggle('is-run', active);
+    document.body.classList.toggle('is-running', S.mode === 'running');
+    document.body.classList.toggle('is-paused', S.mode === 'paused');
+    document.body.classList.toggle('is-done', S.mode === 'done');
+
+    nameStatic.textContent = S.name;
+    fitName();
+
+    if (S.mode === 'running') {
+      statusEl.textContent = '';
+      lcd.setAttribute('aria-label', '일시정지 · 길게 누르면 리셋 · 一時停止');
+      lcd.title = '누르면 일시정지 · 길게 누르면 리셋';
+      lcd.removeAttribute('aria-haspopup');
+    } else if (S.mode === 'paused') {
+      statusEl.textContent = '일시정지 · 一時停止';
+      lcd.setAttribute('aria-label', '계속 · 길게 누르면 리셋 · 再開');
+      lcd.title = '누르면 계속 · 길게 누르면 리셋';
+      lcd.removeAttribute('aria-haspopup');
+    } else if (S.mode === 'done') {
+      statusEl.textContent = '완료 · 完了';
+      lcd.setAttribute('aria-label', '완료 · 完了');
+      lcd.title = '';
+      lcd.removeAttribute('aria-haspopup');
+    } else {
+      statusEl.textContent = '';
+      lcd.setAttribute('aria-label', '남은 시간 입력 · 時間入力');
+      lcd.title = '누르면 시간 입력';
+      lcd.setAttribute('aria-haspopup', 'dialog');
+    }
+  }
+
+  /* ---- title: grow to a safe max-width, then shrink the type to fit ---- */
+  function measureName(txt, fs) {
+    nameMeasure.style.fontSize = fs + 'px';
+    nameMeasure.textContent = txt.length ? txt : 'FOCUS';
+    return nameMeasure.getBoundingClientRect().width;
+  }
+
+  function fitName() {
+    if (!nameRow || !nameMeasure) return;
+    var txt = nameInput.value || 'FOCUS';
+    var rowW = nameRow.clientWidth || 320;
+    var maxW = Math.max(150, Math.min(rowW - 24, 430));
+
+    /* idle — input box follows the text, type shrinks past the max width */
+    nameInput.style.fontSize = '';
+    var base = parseFloat(getComputedStyle(nameInput).fontSize) || 22;
+    var fs = base;
+    while (fs > 13 && measureName(txt, fs) > maxW - 12) fs -= 0.5;
+    fs = Math.max(13, fs);
+    var tw = Math.ceil(measureName(txt, fs)) + 10;
+    nameInput.style.fontSize = fs + 'px';
+    nameInput.style.width = Math.min(maxW, Math.max(46, tw)) + 'px';
+
+    /* running — static label keeps one line at the largest size that fits */
+    nameStatic.style.fontSize = '';
+    var baseSt = parseFloat(getComputedStyle(nameStatic).fontSize) || 24;
+    var fsSt = baseSt;
+    while (fsSt > 13 && measureName(txt, fsSt) > maxW) fsSt -= 0.5;
+    nameStatic.style.fontSize = Math.max(13, fsSt) + 'px';
+  }
+
+  /* ---- the dial takes the smaller of the row width and a share of the
+     height left over between the title and the clock (0.65 leaves the
+     spacers around it comfortable and balanced), so the gaps above and
+     below it keep the same proportion in idle and running ---- */
+  function fitDial() {
+    if (!dialRow || !dialWrap) return;
+    var w = dialRow.clientWidth;
+    var h;
+    if (stageEl) {
+      var fixed = nameRow.offsetHeight + subInput.offsetHeight +
+                  lcd.offsetHeight + statusEl.offsetHeight;
+      h = stageEl.clientHeight - fixed;
+    } else {
+      h = dialRow.clientHeight;
+    }
+    if (w <= 0 || h <= 0) return;
+    var size = Math.floor(Math.min(w, h * 0.65));
+    if (size < 120) size = 120;
+    dialWrap.style.width = size + 'px';
+    dialWrap.style.height = size + 'px';
+    if (dialRow.style.height !== size + 'px') dialRow.style.height = size + 'px';
+  }
+
+  /* =========================================================
+     timer engine
+     ========================================================= */
+  function clearFinish() {
+    if (S.finishTimer) {
+      clearTimeout(S.finishTimer);
+      S.finishTimer = 0;
+    }
+  }
+
+  function startTimer() {
+    if (S.mode === 'running') return;
+    if (S.mode === 'paused') { resumeTimer(); return; }
+
+    S.name = (nameInput.value || '').trim() || 'FOCUS';
+    if (S.name.length > NAME_MAX) S.name = S.name.slice(0, NAME_MAX);
+    nameInput.value = S.name;
+    fitName();
+
+    if (S.totalMs < MIN_MS) S.totalMs = MIN_MS;
+    S.remainMs = S.totalMs;
+    S.startedAt = Date.now();
+    S.endAt = nowMs() + S.remainMs;
+    S.mode = 'running';
+
+    addRecent(S.name, Math.round(S.totalMs / 1000));
+    AudioKit.unlock();
+    AudioKit.click(1.2);
+    requestNotifyPermission();
+
+    paintAll();
+    dial.setAttribute('aria-valuenow', '0');
+    try {
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      window.scrollTo(0, 0);
+    } catch (e) {}
+    clearFinish();
+    S.finishTimer = setTimeout(function () {
+      if (S.mode === 'running' && nowMs() >= S.endAt) {
+        S.remainMs = 0;
+        complete();
+      }
+    }, S.remainMs + 30);
+
+    cancelAnimationFrame(S.raf);
+    S.raf = requestAnimationFrame(loop);
+  }
+
+  function loop() {
+    if (S.mode !== 'running') return;
+    var now = nowMs();
+    var remain = S.endAt - now;
+    if (remain <= 0) {
+      S.remainMs = 0;
+      paintTime(); paintPie();
+      complete();
+      return;
+    }
+    S.remainMs = remain;
+    paintTime();
+    paintPie();
+    S.raf = requestAnimationFrame(loop);
+  }
+
+  function pauseTimer() {
+    if (S.mode !== 'running') return;
+    S.remainMs = Math.max(0, S.endAt - nowMs());
+    S.mode = 'paused';
+    cancelAnimationFrame(S.raf);
+    clearFinish();
+    AudioKit.click(0.8);
+    vibrate(12);
+    paintAll();
+  }
+
+  function resumeTimer() {
+    if (S.mode !== 'paused') return;
+    S.endAt = nowMs() + S.remainMs;
+    S.mode = 'running';
+    AudioKit.unlock();
+    AudioKit.click(0.9);
+    paintAll();
+    clearFinish();
+    S.finishTimer = setTimeout(function () {
+      if (S.mode === 'running' && nowMs() >= S.endAt) {
+        S.remainMs = 0;
+        complete();
+      }
+    }, S.remainMs + 30);
+    cancelAnimationFrame(S.raf);
+    S.raf = requestAnimationFrame(loop);
+  }
+
+  function stopToIdle() {
+    cancelAnimationFrame(S.raf);
+    clearFinish();
+    AudioKit.stopAlarm();
+    S.mode = 'idle';
+    S.remainMs = S.totalMs;
+    S.endAt = 0;
+    paintAll();
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+
+  function complete() {
+    if (S.mode === 'done') return;
+    cancelAnimationFrame(S.raf);
+    clearFinish();
+    S.mode = 'done';
+    S.remainMs = 0;
+    paintAll();
+    AudioKit.startAlarm();
+    vibrate([220, 90, 220, 90, 320]);
+    notifyDone();
+
+    var started = S.startedAt ? new Date(S.startedAt) : null;
+    var startedText = started ? pad2(started.getHours()) + ':' + pad2(started.getMinutes()) : '—';
+    var wrap = document.createElement('div');
+    wrap.innerHTML =
+      '<div class="alarm-head">TIME\u2019S UP</div>' +
+      '<div class="alarm-sub">집중 시간이 끝났습니다 · 集中時間終了</div>' +
+      '<div class="alarm-name"></div>' +
+      '<div class="alarm-grid">' +
+        '<span>집중 시간</span><b></b>' +
+        '<span>시작</span><b></b>' +
+        '<span class="wide">확인을 누르면 알람이 멈춥니다 · 確認で停止</span>' +
+      '</div>';
+    wrap.querySelector('.alarm-name').textContent = S.name;
+    var strongs = wrap.querySelectorAll('.alarm-grid b');
+    strongs[0].textContent = fmtDuration(S.totalMs / 1000);
+    strongs[1].textContent = startedText;
+
+    openPanel({
+      variant: 'dialog',
+      split: true,
+      dismissible: false,
+      title: '집중 완료',
+      titleJp: '完了',
+      node: wrap,
+      buttons: [
+        { label: '확인', jp: '確認', value: 'ok' },
+        { label: '다시 시작', jp: 'もう一度', value: 'restart', primary: true }
+      ]
+    }).then(function (v) {
+      AudioKit.stopAlarm();
+      if (v === 'restart') {
+        S.mode = 'idle';
+        S.remainMs = S.totalMs;
+        startTimer();
+      } else {
+        S.mode = 'idle';
+        S.remainMs = S.totalMs;
+        paintAll();
+      }
+    });
+  }
+
+  function nowMs() {
+    return Date.now();
+  }
+
+  /* =========================================================
+     dial interaction
+     ========================================================= */
+  var dragging = false;
+
+  function applyMinutes(m, fromDrag) {
+    m = clamp(Math.round(m), 1, 60);
+    var next = m * MIN_MS;
+    if (next === S.totalMs) return;
+    S.totalMs = next;
+    S.remainMs = next;
+    scaleKey = '';
+    buildScale(true);
+    paintTime();
+    paintPie();
+    if (fromDrag) {
+      AudioKit.click(1);
+      vibrate(10);
+    }
+  }
+
+  function pointToMinutes(clientX, clientY) {
+    var r = dial.getBoundingClientRect();
+    var x = (clientX - r.left) / r.width * 400;
+    var y = (clientY - r.top) / r.height * 400;
+    var deg = Math.atan2(x - CX, CY - y) * 180 / Math.PI;
+    if (deg < 0) deg += 360;
+    var m = Math.round(deg / 6);
+    if (m === 0) m = 60;
+    return m;
+  }
+
+  dial.addEventListener('pointerdown', function (e) {
+    if (S.mode !== 'idle') return;
+    e.preventDefault();
+    AudioKit.unlock();
+    try { dial.setPointerCapture(e.pointerId); } catch (err) {}
+    dragging = true;
+    document.body.classList.add('dragging');
+    S.lastDragMin = null;
+    var m = pointToMinutes(e.clientX, e.clientY);
+    S.lastDragMin = m;
+    applyMinutes(m, true);
+  });
+
+  dial.addEventListener('pointermove', function (e) {
+    if (!dragging || S.mode !== 'idle') return;
+    e.preventDefault();
+    var m = pointToMinutes(e.clientX, e.clientY);
+    if (m !== S.lastDragMin) {
+      S.lastDragMin = m;
+      applyMinutes(m, true);
+    }
+  });
+
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    S.lastDragMin = null;
+    document.body.classList.remove('dragging');
+  }
+  dial.addEventListener('pointerup', endDrag);
+  dial.addEventListener('pointercancel', endDrag);
+  dial.addEventListener('lostpointercapture', endDrag);
+
+  dial.addEventListener('keydown', function (e) {
+    if (S.mode !== 'idle') return;
+    var cur = Math.round(S.totalMs / MIN_MS);
+    var next = null;
+    if (e.key === 'ArrowUp' || e.key === 'ArrowRight') next = cur + 1;
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') next = cur - 1;
+    else if (e.key === 'PageUp') next = cur + 5;
+    else if (e.key === 'PageDown') next = cur - 5;
+    else if (e.key === 'Home') next = 1;
+    else if (e.key === 'End') next = 60;
+    if (next === null) return;
+    e.preventDefault();
+    applyMinutes(next, true);
+  });
+
+  /* =========================================================
+     duration setters
+     ========================================================= */
+  function setTotal(totalMin) {
+    totalMin = clamp(Math.round(totalMin), 1, 24 * 60);
+    S.totalMs = totalMin * MIN_MS;
+    S.remainMs = S.totalMs;
+    scaleKey = '';
+    buildScale(true);
+    paintAll();
+  }
+
+  function applyManual(h, m) {
+    h = clamp(parseInt(h, 10) || 0, 0, 24);
+    m = clamp(parseInt(m, 10) || 0, 0, 59);
+    var total = h * 60 + m;
+    if (h >= 24) total = 24 * 60;
+    if (total < 1) total = 1;
+    S.name = ((nameInput.value || '').trim() || 'FOCUS').slice(0, NAME_MAX);
+    nameInput.value = S.name;
+    fitName();
+    setTotal(total);
+    AudioKit.click(0.9);
+    vibrate(8);
+  }
+
+  /* tap / click the clock to type a time ---------------------- */
+  function openTimeDialog() {
+    if (S.mode !== 'idle') return;
+    var totalMin = Math.round(S.totalMs / MIN_MS);
+    var h0 = Math.floor(totalMin / 60), m0 = totalMin % 60;
+
+    var wrap = document.createElement('div');
+    wrap.className = 'time-dialog';
+    wrap.innerHTML =
+      '<div class="time-row">' +
+        '<label class="time-cell">' +
+          '<input class="time-num" id="tH" type="number" inputmode="numeric" min="0" max="24" step="1" value="' + h0 + '" aria-label="시">' +
+          '<span>시 · 時</span>' +
+        '</label>' +
+        '<span class="time-colon">:</span>' +
+        '<label class="time-cell">' +
+          '<input class="time-num" id="tM" type="number" inputmode="numeric" min="0" max="59" step="1" value="' + pad2(m0) + '" aria-label="분">' +
+          '<span>분 · 分</span>' +
+        '</label>' +
+      '</div>';
+
+    var getH = function () { var el = $('#tH', wrap); return el ? el.value : h0; };
+    var getM = function () { var el = $('#tM', wrap); return el ? el.value : m0; };
+
+    var p = openPanel({
+      variant: 'dialog',
+      split: true,
+      title: '시간 설정',
+      titleJp: '時間設定',
+      node: wrap,
+      buttons: [
+        { label: '취소', jp: 'キャンセル', value: 'cancel' },
+        { label: '적용', jp: '適用', value: 'ok', primary: true }
+      ],
+      onOpen: function () {
+        var tH = $('#tH', wrap), tM = $('#tM', wrap);
+        [tH, tM].forEach(function (el) {
+          el.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') { e.preventDefault(); closePanel('ok'); }
+            else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); }
+          });
+        });
+        try { tH.focus({ preventScroll: true }); tH.select(); } catch (e) {}
+      }
+    });
+    p.then(function (v) {
+      if (v === 'ok') applyManual(getH(), getM());
+    });
+  }
+
+  lcd.addEventListener('click', function () {
+    if (suppressClick) { suppressClick = false; return; }
+    if (S.mode === 'idle') openTimeDialog();
+    else if (S.mode === 'running') pauseTimer();
+    else if (S.mode === 'paused') resumeTimer();
+  });
+  lcd.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      e.stopPropagation();
+      lcd.click();
+    }
+  });
+
+  /* ---- clock gestures: tap toggles pause/resume, a held press resets ---- */
+  var HOLD_MS = 650;            /* keep in step with --lp in the stylesheet */
+  var holdTimer = 0, holdAt = null, suppressClick = false, resetFlash = 0;
+
+  function holdable() { return S.mode === 'running' || S.mode === 'paused'; }
+
+  function cancelHold() {
+    if (holdTimer) { clearTimeout(holdTimer); holdTimer = 0; }
+    holdAt = null;
+    lcd.classList.remove('is-hold');
+  }
+
+  lcd.addEventListener('pointerdown', function (e) {
+    if (!holdable()) return;
+    if (e.button != null && e.button !== 0) return;
+    clearTimeout(resetFlash);
+    lcd.classList.remove('is-reset');
+    holdAt = { x: e.clientX, y: e.clientY };
+    lcd.classList.add('is-hold');
+    if (holdTimer) clearTimeout(holdTimer);
+    holdTimer = setTimeout(function () {
+      holdTimer = 0;
+      holdAt = null;
+      lcd.classList.remove('is-hold');
+      suppressClick = true;                 /* swallow the click that follows */
+      setTimeout(function () { suppressClick = false; }, 700);
+      AudioKit.click(0.6);
+      vibrate([12, 36, 16]);
+      stopToIdle();                         /* straight back to the time screen */
+      lcd.classList.add('is-reset');
+      clearTimeout(resetFlash);
+      resetFlash = setTimeout(function () { lcd.classList.remove('is-reset'); }, 460);
+    }, HOLD_MS);
+  });
+
+  lcd.addEventListener('pointermove', function (e) {
+    if (!holdAt) return;
+    if (Math.abs(e.clientX - holdAt.x) > 12 || Math.abs(e.clientY - holdAt.y) > 12) cancelHold();
+  });
+
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) {
+    lcd.addEventListener(t, cancelHold);
+  });
+  lcd.addEventListener('contextmenu', function (e) {
+    if (holdable()) e.preventDefault();
+  });
+
+  nameInput.addEventListener('input', function () {
+    fitName();
+    nameStatic.textContent = (nameInput.value || '').trim() || 'FOCUS';
+    S.name = (nameInput.value || '').trim() || 'FOCUS';
+  });
+  nameInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); nameInput.blur(); }
+  });
+
+  /* subtitle — tap the line under the title and type your own */
+  subInput.addEventListener('input', function () {
+    S.sub = subInput.value.slice(0, 24);
+    try { localStorage.setItem(K_SUB, S.sub); } catch (e) {}
+  });
+  subInput.addEventListener('blur', function () {
+    var v = subInput.value.replace(/\s+/g, ' ').trim();
+    if (!v) v = SUB_DEFAULT;
+    subInput.value = v;
+    S.sub = v;
+    try { localStorage.setItem(K_SUB, v); } catch (e) {}
+  });
+  subInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); subInput.blur(); }
+  });
+
+  btnStart.addEventListener('click', function () { startTimer(); });
+  menuSettings.addEventListener('click', function () { openSettings(); });
+  menuHistory.addEventListener('click', function () { openHistory(); });
+
+  /* =========================================================
+     sheets
+     ========================================================= */
+  var panelResolver = null;
+  var panelDismissible = true;
+
+  function openPanel(opts) {
+    return new Promise(function (resolve) {
+      if (panelResolver) { var prev = panelResolver; panelResolver = null; prev('cancel'); }
+      panelResolver = resolve;
+      panelDismissible = opts.dismissible !== false;
+
+      var isDialog = (opts.variant === 'dialog');
+      panel.classList.toggle('is-dialog', isDialog);
+      overlay.classList.toggle('is-center', isDialog);
+      panelClose.style.display = panelDismissible ? '' : 'none';
+
+      panelTitle.textContent = '';
+      panelTitle.appendChild(document.createTextNode(opts.title || '알림'));
+      if (opts.titleJp) {
+        var jp = document.createElement('span');
+        jp.className = 'jp';
+        jp.textContent = opts.titleJp;
+        panelTitle.appendChild(jp);
+      }
+
+      panelBody.textContent = '';
+      panelBody.scrollTop = 0;
+      if (opts.node) panelBody.appendChild(opts.node);
+      else if (opts.html) panelBody.innerHTML = opts.html;
+
+      panelFoot.textContent = '';
+      panelFoot.classList.toggle('is-split', !!opts.split);
+      var buttons = opts.buttons || [{ label: '닫기', jp: '閉じる', value: 'cancel' }];
+      buttons.forEach(function (b) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn' + (b.primary ? ' primary' : '');
+        btn.appendChild(document.createTextNode(b.label));
+        if (b.jp) {
+          var j = document.createElement('span');
+          j.className = 'jp';
+          j.textContent = b.jp;
+          btn.appendChild(j);
+        }
+        btn.addEventListener('click', function () { closePanel(b.value); });
+        panelFoot.appendChild(btn);
+      });
+
+      overlay.hidden = false;
+      if (opts.onOpen) { try { opts.onOpen(panelBody); } catch (e) {} }
+      var focusTarget = isDialog ? (panelFoot.querySelector('.btn') || panel) : panel;
+      try { focusTarget.focus({ preventScroll: true }); } catch (e) { try { focusTarget.focus(); } catch (e2) {} }
+    });
+  }
+
+  function closePanel(value) {
+    overlay.hidden = true;
+    panel.classList.remove('is-dialog');
+    panelFoot.classList.remove('is-split');
+    overlay.classList.remove('is-center');
+    var r = panelResolver;
+    panelResolver = null;
+    if (r) r(value);
+  }
+
+  overlay.addEventListener('click', function (e) {
+    if (e.target === overlay && panelDismissible) closePanel('cancel');
+  });
+  panelClose.addEventListener('click', function () { closePanel('cancel'); });
+  document.addEventListener('keydown', function (e) {
+    if (!overlay.hidden && e.key === 'Escape') {
+      e.preventDefault();
+      if (panelDismissible) closePanel('cancel');
+    }
+  });
+
+  /* ---- settings ---- */
+  function openSettings() {
+    var wrap = document.createElement('div');
+    wrap.innerHTML =
+      '<section class="sec">' +
+        '<h3 class="sec-h">테마 색 <span class="jp">テーマ</span></h3>' +
+        '<div class="swatches" id="swatches"></div>' +
+        '<div class="custom-row">' +
+          '<input class="color-native" id="colorNative" type="color" value="' + S.theme.toLowerCase() + '" aria-label="색상 선택 · 色">' +
+          '<input class="hex-in" id="hexIn" type="text" inputmode="text" maxlength="7" spellcheck="false" autocomplete="off" aria-label="색상 코드 · カラーコード" value="' + S.theme + '">' +
+        '</div>' +
+      '</section>' +
+      '<section class="sec">' +
+        '<h3 class="sec-h">타이머 배경 <span class="jp">タイマー背景</span></h3>' +
+        '<div class="toggle-row">' +
+          '<div class="toggle-text">' +
+            '<b>배경 패턴<span class="jp">背景</span></b>' +
+            '<small>프리셋 색에서만 표시 · プリセットのみ</small>' +
+          '</div>' +
+          '<button class="switch" id="bgSwitch" type="button" role="switch" aria-checked="' + (S.bg ? 'true' : 'false') + '" aria-label="타이머 배경 · タイマー背景"></button>' +
+        '</div>' +
+      '</section>' +
+      '<section class="sec">' +
+        '<h3 class="sec-h">소리 <span class="jp">サウンド</span></h3>' +
+        '<div class="toggle-row">' +
+          '<div class="toggle-text">' +
+            '<b>타이머 소리<span class="jp">音</span></b>' +
+            '<small>틱 소리와 완료 알람 · 音とアラーム</small>' +
+          '</div>' +
+          '<button class="switch" id="soundSwitch" type="button" role="switch" aria-checked="' + (S.sound ? 'true' : 'false') + '" aria-label="타이머 소리 · 音"></button>' +
+        '</div>' +
+      '</section>';
+
+    openPanel({
+      title: '설정',
+      titleJp: '設定',
+      node: wrap,
+      buttons: [{ label: '닫기', jp: '閉じる', value: 'cancel' }],
+      onOpen: function (body) {
+        var swWrap = $('#swatches', body);
+        var colorNative = $('#colorNative', body), hexIn = $('#hexIn', body);
+        var bgSwitch = $('#bgSwitch', body);
+        var soundSwitch = $('#soundSwitch', body);
+
+        soundSwitch.addEventListener('click', function () {
+          S.sound = !S.sound;
+          try { localStorage.setItem(K_SOUND, S.sound ? '1' : '0'); } catch (e) {}
+          soundSwitch.setAttribute('aria-checked', S.sound ? 'true' : 'false');
+          if (!S.sound) AudioKit.stopAlarm();
+          else { AudioKit.unlock(); AudioKit.click(1); }
+          paintSound();
+          vibrate(6);
+        });
+
+        bgSwitch.addEventListener('click', function () {
+          S.bg = !S.bg;
+          try { localStorage.setItem(K_BG, S.bg ? '1' : '0'); } catch (e) {}
+          bgSwitch.setAttribute('aria-checked', S.bg ? 'true' : 'false');
+          applyBackground();
+          AudioKit.click(0.7);
+          vibrate(6);
+        });
+
+        THEMES.forEach(function (t) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'sw';
+          b.setAttribute('data-hex', t.hex);
+          b.setAttribute('aria-pressed', t.hex === S.theme ? 'true' : 'false');
+          b.title = t.hex;
+          var dot = document.createElement('i');
+          dot.style.setProperty('--c', t.hex);
+          var ko = document.createElement('b');
+          ko.textContent = t.ko;
+          var jp = document.createElement('small');
+          jp.textContent = t.jp;
+          b.appendChild(dot); b.appendChild(ko); b.appendChild(jp);
+          b.addEventListener('click', function () {
+            applyTheme(t.hex, true);
+            colorNative.value = t.hex.toLowerCase();
+            hexIn.value = t.hex;
+            hexIn.setAttribute('aria-invalid', 'false');
+            AudioKit.click(0.8);
+          });
+          swWrap.appendChild(b);
+        });
+
+        colorNative.addEventListener('input', function () {
+          var hex = normHex(colorNative.value);
+          if (!hex) return;
+          applyTheme(hex, true);
+          hexIn.value = hex;
+          hexIn.setAttribute('aria-invalid', 'false');
+        });
+
+        hexIn.addEventListener('input', function () {
+          var raw = hexIn.value.trim();
+          var hex = normHex(raw);
+          if (hex) {
+            applyTheme(hex, true);
+            colorNative.value = hex.toLowerCase();
+            hexIn.setAttribute('aria-invalid', 'false');
+          } else {
+            hexIn.setAttribute('aria-invalid', 'true');
+          }
+        });
+        hexIn.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') { e.preventDefault(); hexIn.blur(); }
+        });
+      }
+    });
+  }
+
+  /* ---- recents ---- */
+  function openHistory() {
+    var wrap = document.createElement('div');
+    var list = document.createElement('ul');
+    list.className = 'recent-list';
+    list.id = 'recentList';
+    wrap.appendChild(list);
+
+    var clearBtn = document.createElement('button');
+    clearBtn.type = 'button';
+    clearBtn.className = 'link-btn';
+    clearBtn.textContent = '전체 삭제 · 全削除';
+    clearBtn.addEventListener('click', function () {
+      if (!recents.length) return;
+      openPanel({
+        variant: 'dialog',
+        split: true,
+        title: '기록 삭제',
+        titleJp: '履歴削除',
+        html: '<p class="confirm-lead">최근 타이머를 모두 지울까요?</p>' +
+              '<p class="confirm-sub">이 기기에 저장된 기록 ' + recents.length + '개가 삭제됩니다.</p>',
+        buttons: [
+          { label: '취소', jp: 'キャンセル', value: 'cancel' },
+          { label: '모두 삭제', jp: '全削除', value: 'clear', primary: true }
+        ]
+      }).then(function (v) {
+        if (v === 'clear') {
+          recents = [];
+          saveRecents();
+          renderRecents(list);
+          openHistory();
+        }
+      });
+    });
+    wrap.appendChild(clearBtn);
+
+    openPanel({
+      title: '기록',
+      titleJp: '履歴',
+      node: wrap,
+      buttons: [{ label: '닫기', jp: '閉じる', value: 'cancel' }]
+    });
+    renderRecents(list);
+  }
+
+  /* =========================================================
+     sound toggle — lives in the settings sheet now
+     ========================================================= */
+  function paintSound() {
+    var sw = $('#soundSwitch');
+    if (sw) sw.setAttribute('aria-checked', S.sound ? 'true' : 'false');
+  }
+
+  /* =========================================================
+     recents data
+     ========================================================= */
+  var recents = [];
+
+  function loadRecents() {
+    try {
+      var raw = localStorage.getItem(K_RECENTS);
+      if (!raw) return [];
+      var arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return [];
+      return arr.filter(function (r) {
+        return r && typeof r.name === 'string' && typeof r.durationSeconds === 'number' &&
+          isFinite(r.durationSeconds) && r.durationSeconds > 0;
+      }).slice(0, 10);
+    } catch (e) { return []; }
+  }
+
+  function saveRecents() {
+    try { localStorage.setItem(K_RECENTS, JSON.stringify(recents)); } catch (e) {}
+  }
+
+  function addRecent(name, seconds) {
+    var n = (name || 'FOCUS').trim() || 'FOCUS';
+    recents = recents.filter(function (r) {
+      return !(r.name.toLowerCase() === n.toLowerCase() && Math.round(r.durationSeconds) === Math.round(seconds));
+    });
+    recents.unshift({ name: n, durationSeconds: Math.round(seconds), timestamp: Date.now() });
+    recents = recents.slice(0, 10);
+    saveRecents();
+  }
+
+  function relTime(ts) {
+    var d = new Date(ts);
+    var now = new Date();
+    if (d.toDateString() === now.toDateString()) {
+      return '오늘 ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    }
+    var y = new Date(now.getTime() - 86400000);
+    if (d.toDateString() === y.toDateString()) return '어제';
+    return (d.getMonth() + 1) + '/' + d.getDate();
+  }
+
+  function renderRecents(listEl) {
+    listEl = listEl || $('#recentList');
+    if (!listEl) return;
+    listEl.textContent = '';
+    if (!recents.length) {
+      var li0 = document.createElement('li');
+      li0.className = 'recent-empty';
+      li0.textContent = '아직 기록이 없습니다 · 記録なし';
+      listEl.appendChild(li0);
+      return;
+    }
+    recents.forEach(function (r, idx) {
+      var li = document.createElement('li');
+      li.className = 'recent-row';
+      if (S.mode === 'idle' &&
+          r.name.toLowerCase() === S.name.toLowerCase() &&
+          Math.round(r.durationSeconds * 1000) === Math.round(S.totalMs)) {
+        li.className += ' active';
+      }
+
+      var main = document.createElement('button');
+      main.type = 'button';
+      main.className = 'recent-main';
+      main.title = relTime(r.timestamp);
+      var dot = document.createElement('span'); dot.className = 'r-dot'; dot.setAttribute('aria-hidden', 'true');
+      var nm = document.createElement('span'); nm.className = 'r-name'; nm.textContent = r.name;
+      var tm = document.createElement('span'); tm.className = 'r-time'; tm.textContent = fmtDuration(r.durationSeconds);
+      main.appendChild(dot); main.appendChild(nm); main.appendChild(tm);
+      main.addEventListener('click', function () {
+        loadRecent(idx);
+        closePanel('ok');
+      });
+
+      var play = document.createElement('button');
+      play.type = 'button';
+      play.className = 'mini';
+      play.textContent = '▶';
+      play.title = '바로 시작';
+      play.setAttribute('aria-label', r.name + ' ' + fmtDuration(r.durationSeconds) + ' 바로 시작');
+      play.addEventListener('click', function () {
+        loadRecent(idx);
+        closePanel('ok');
+        startTimer();
+      });
+
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'mini';
+      del.textContent = '×';
+      del.title = '삭제';
+      del.setAttribute('aria-label', '기록 삭제');
+      del.addEventListener('click', function () {
+        recents.splice(idx, 1);
+        saveRecents();
+        renderRecents(listEl);
+      });
+
+      li.appendChild(main); li.appendChild(play); li.appendChild(del);
+      listEl.appendChild(li);
+    });
+  }
+
+  function loadRecent(idx) {
+    var r = recents[idx];
+    if (!r) return;
+    S.name = r.name.slice(0, NAME_MAX);
+    S.totalMs = clamp(r.durationSeconds * 1000, MIN_MS, DAY_MS);
+    S.remainMs = S.totalMs;
+    nameInput.value = S.name;
+    fitName();
+    scaleKey = '';
+    buildScale(true);
+    paintAll();
+    AudioKit.click(0.9);
+  }
+
+  /* =========================================================
+     keyboard shortcuts
+     ========================================================= */
+  document.addEventListener('keydown', function (e) {
+    if (!overlay.hidden) return;
+    var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if (e.key === ' ' && tag === 'button') return;
+    if (e.key === ' ') {
+      e.preventDefault();
+      if (S.mode === 'idle') startTimer();
+      else if (S.mode === 'running') pauseTimer();
+      else if (S.mode === 'paused') resumeTimer();
+      return;
+    }
+    if (e.key === 'r' || e.key === 'R') {
+      e.preventDefault();
+      if (S.mode === 'idle') setTotal(25);
+      else if (S.mode !== 'done') stopToIdle();
+    }
+  });
+
+  /* =========================================================
+     notifications
+     ========================================================= */
+  var notifyAsked = false;
+
+  function requestNotifyPermission() {
+    if (notifyAsked) return;
+    notifyAsked = true;
+    try {
+      if (!('Notification' in window)) return;
+      if (Notification.permission === 'default') {
+        var p = Notification.requestPermission();
+        if (p && p.catch) p.catch(function () {});
+      }
+    } catch (e) {}
+  }
+
+  function notifyDone() {
+    try {
+      if (!('Notification' in window)) return;
+      if (Notification.permission !== 'granted') return;
+      if (!document.hidden) return;
+      var n = new Notification("TIME'S UP", {
+        body: S.name + ' · ' + fmtDuration(S.totalMs / 1000) + ' 집중 완료',
+        tag: 'japandi-focus-timer',
+        silent: true
+      });
+      n.onclick = function () { try { window.focus(); n.close(); } catch (e) {} };
+    } catch (e) {}
+  }
+
+  /* =========================================================
+     visibility — keep the clock honest when returning
+     ========================================================= */
+  document.addEventListener('visibilitychange', function () {
+    if (S.mode === 'running') {
+      var remain = S.endAt - nowMs();
+      if (remain <= 0) {
+        S.remainMs = 0;
+        paintTime(); paintPie();
+        complete();
+      } else {
+        S.remainMs = remain;
+        paintTime(); paintPie();
+        cancelAnimationFrame(S.raf);
+        S.raf = requestAnimationFrame(loop);
+      }
+    }
+  });
+
+  /* =========================================================
+     first-gesture audio unlock (iOS Safari)
+     ========================================================= */
+  ['pointerdown', 'touchstart', 'keydown'].forEach(function (evt) {
+    document.addEventListener(evt, function once() {
+      AudioKit.unlock();
+      document.removeEventListener(evt, once);
+    }, { passive: true });
+  });
+
+  /* =========================================================
+     layout
+     ========================================================= */
+  var fitQueued = false;
+  function queueFit() {
+    if (fitQueued) return;
+    fitQueued = true;
+    requestAnimationFrame(function () {
+      fitQueued = false;
+      fitName();
+      fitDial();
+    });
+  }
+  window.addEventListener('resize', queueFit);
+  window.addEventListener('orientationchange', function () {
+    queueFit();
+    setTimeout(fitDial, 240);
+  });
+  if (window.ResizeObserver) {
+    try { new ResizeObserver(queueFit).observe(stageEl || dialRow); } catch (e) {}
+  }
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () { queueFit(); }).catch(function () {});
+  }
+
+  /* =========================================================
+     init
+     ========================================================= */
+  function init() {
+    S.name = 'FOCUS';
+    S.totalMs = 25 * MIN_MS;
+    S.remainMs = S.totalMs;
+    nameInput.value = 'FOCUS';
+    subInput.value = S.sub || SUB_DEFAULT;
+    fitName();
+    recents = loadRecents();
+    paintSound();
+    applyTheme(S.theme, false);
+    scaleKey = '';
+    buildScale(true);
+    paintAll();
+    fitDial();
+    setTimeout(fitDial, 60);
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
