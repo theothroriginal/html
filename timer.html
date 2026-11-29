@@ -1,0 +1,3377 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<!-- no pinch / no focus-zoom: iOS 9 Safari zooms on any field under 16px,
+     and this timer is a fixed, non-scrolling kiosk screen -->
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#F4F1EA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="집중 · FOCUS">
+<meta name="format-detection" content="telephone=no">
+<meta name="description" content="재팬디 스타일 집중 타이머 — 다이얼 설정, 1/100초 디지털, 테마 색과 타이머 배경 패턴 · iPad mini 1 / iOS 9.3.5 판">
+<title>집중 · FOCUS</title>
+<style>
+/* ============================================================
+   JAPANDI FOCUS TIMER — v5.2
+   iPad mini 1 / iOS 9.3.5 · Safari 9 edition
+   no grid, no flex gap, no clamp, no dynamic viewport units, no inset
+   every flex container carries its -webkit- lines
+   ============================================================ */
+*, *::before, *::after{ box-sizing:border-box; }
+
+:root{
+  --paper:#F4F1EA;
+  --card:#FAF8F4;
+  --card-hi:#FFFDF9;
+  --stone:#EFEAE1;
+  --line:#E2DACC;
+  --line-2:#D4CCC0;
+  --ink:#2C2A26;
+  --muted:#7A746A;
+  --faint:#A79F92;
+
+  /* theme — replaced at runtime by the script */
+  --accent:#C0583F;
+  --accent-light:#CD6C51;
+  --accent-deep:#A6472F;
+  --accent-tint:#F4E6E0;
+  --accent-edge:rgba(192,88,63,.42);
+  --accent-on:#FFF8F3;
+}
+
+html{ height:100%; }
+html, body{ margin:0; padding:0; overflow:hidden; }
+
+body{
+  height:100%;
+  padding:6px 8px;
+  display:-webkit-flex;
+  display:flex;
+  -webkit-align-items:center;
+  align-items:center;
+  -webkit-justify-content:center;
+  justify-content:center;
+  font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,
+              "Apple SD Gothic Neo","Segoe UI","Malgun Gothic","Noto Sans KR",
+              "Helvetica Neue",Helvetica,Arial,sans-serif;
+  color:#2C2A26;
+  background-color:#F4F1EA;
+  background-image:
+    radial-gradient(120% 58% at 50% -12%, #FFFDF8 0%, rgba(255,253,248,0) 62%),
+    radial-gradient(90% 55% at 102% 104%, rgba(192,88,63,.05), rgba(192,88,63,0) 72%),
+    repeating-linear-gradient(90deg, rgba(122,108,88,.024) 0px, rgba(122,108,88,.024) 1px, rgba(0,0,0,0) 1px, rgba(0,0,0,0) 3px),
+    repeating-linear-gradient(0deg, rgba(122,108,88,.018) 0px, rgba(122,108,88,.018) 1px, rgba(0,0,0,0) 1px, rgba(0,0,0,0) 3px);
+  -webkit-text-size-adjust:100%;
+  -webkit-tap-highlight-color:transparent;
+}
+
+/* ---------- app frame ---------- */
+.app{
+  position:relative;
+  width:100%;
+  max-width:460px;
+  height:100%;
+  display:-webkit-flex;
+  display:flex;
+  -webkit-flex-direction:column;
+  flex-direction:column;
+  -webkit-align-items:stretch;
+  align-items:stretch;
+  padding:4px 18px 34px;
+}
+.app > *:not(.bg-art){ position:relative; z-index:1; }
+
+/* ---------- theme background art ---------- */
+.bg-art{
+  position:absolute;
+  top:0; right:0; bottom:0; left:0;
+  z-index:0;
+  overflow:hidden;
+  border-radius:inherit;
+  pointer-events:none;
+  color:#C0583F;
+  color:var(--accent);
+  opacity:0;
+  transition:opacity .55s ease;
+}
+.bg-art.is-on{ opacity:1; }
+.bg-art svg{ display:block; width:100%; height:100%; }
+.bg-art .art{ stroke:currentColor; fill:none; }
+.bg-art .art-fill{ fill:#F4F1EA; stroke:none; }
+
+@media (min-width:520px) and (min-height:640px){
+  .app{
+    height:860px;
+    max-height:100%;
+    max-width:470px;
+    padding:14px 26px 26px;
+    background:linear-gradient(180deg,#FFFDF9 0%, #FAF8F4 44%, #F7F4EC 100%);
+    border:1px solid #E2DACC;
+    border-radius:30px;
+    box-shadow:
+      0 1px 0 rgba(255,255,255,.9) inset,
+      0 30px 60px -34px rgba(72,58,40,.42),
+      0 2px 6px rgba(72,58,40,.045);
+  }
+}
+@media (min-width:760px) and (min-height:640px){
+  .app{ max-width:500px; }
+}
+
+/* ---------- top bar ---------- */
+.topbar{
+  -webkit-flex:0 0 auto;
+  flex:0 0 auto;
+  height:44px;
+  display:-webkit-flex;
+  display:flex;
+  -webkit-align-items:center;
+  align-items:center;
+  -webkit-justify-content:space-between;
+  justify-content:space-between;
+}
+.top-actions{
+  -webkit-flex:0 0 auto;
+  flex:0 0 auto;
+  display:-webkit-flex;
+  display:flex;
+  -webkit-align-items:center;
+  align-items:center;
+}
+.top-actions .pill + .pill{ margin-left:6px; }
+/* the top bar is only made invisible while running: its box keeps its
+   height, so the title, dial and clock sit at exactly the same height in
+   idle and running at every breakpoint (zero jump) */
+body.is-run .topbar{ visibility:hidden; }
+
+.brand{
+  -webkit-flex:0 1 auto;
+  flex:0 1 auto;
+  min-width:0;
+  padding-left:2px;
+  font-size:10px;
+  font-weight:300;
+  letter-spacing:.18em;
+  line-height:1.2;
+  color:#8C8578;
+  white-space:nowrap;
+  -webkit-user-select:none;
+  user-select:none;
+}
+@media (max-width:374px){
+  .brand{ font-size:9.5px; letter-spacing:.14em; }
+  .top-actions .pill + .pill{ margin-left:5px; }
+}
+
+.pill{
+  height:38px;
+  padding:0 11px;
+  display:-webkit-inline-flex;
+  display:inline-flex;
+  -webkit-align-items:center;
+  align-items:center;
+  border:1px solid #E2DACC;
+  border-radius:999px;
+  background:rgba(255,253,249,.62);
+  color:#7A746A;
+  font-family:inherit;
+  font-size:11.5px;
+  font-weight:600;
+  letter-spacing:.05em;
+  cursor:pointer;
+  transition:border-color .18s ease, color .18s ease, background .18s ease;
+  -webkit-tap-highlight-color:transparent;
+  white-space:nowrap;
+  -webkit-appearance:none;
+  appearance:none;
+}
+.pill .jp{
+  margin-left:5px;
+  font-size:9px;
+  font-weight:500;
+  letter-spacing:.06em;
+  color:#A79F92;
+  position:relative;
+  top:1px;
+}
+.pill:hover{ color:#2C2A26; border-color:#D4CCC0; background:#FFFDF9; }
+.pill:active{ background:#EFEAE1; }
+.pill:focus-visible{ outline:2px solid #C0583F; outline:2px solid var(--accent); outline-offset:1px; }
+@media (max-width:374px){
+  .pill{ padding:0 9px; }
+}
+
+/* ---------- stage ---------- */
+.stage{
+  -webkit-flex:1 1 auto;
+  flex:1 1 auto;
+  -webkit-flex-shrink:1;
+  min-height:0;
+  margin-top:6px;
+  width:100%;
+  display:-webkit-flex;
+  display:flex;
+  -webkit-flex-direction:column;
+  flex-direction:column;
+  -webkit-align-items:center;
+  align-items:center;
+}
+/* flexible breaths: the free height is split evenly, so the title block
+   sits at the exact midpoint between the top bar and the dial, and the
+   clock sits at the exact midpoint between the dial and the start button. */
+.stage-sp{
+  -webkit-flex:1 1 0;
+  flex:1 1 0;
+  width:100%;
+  min-height:0;
+  pointer-events:none;
+}
+.sp-b{ -webkit-flex-basis:6px; flex-basis:6px; }
+.sp-c{ -webkit-flex-basis:26px; flex-basis:26px; }   /* status 18 + 2 + 6 */
+
+.name-row{
+  -webkit-flex:0 0 auto;
+  flex:0 0 auto;
+  height:44px;
+  display:-webkit-flex;
+  display:flex;
+  -webkit-align-items:center;
+  align-items:center;
+  -webkit-justify-content:center;
+  justify-content:center;
+  width:100%;
+}
+.name-inner{
+  position:relative;
+  display:-webkit-flex;
+  display:flex;
+  -webkit-align-items:center;
+  align-items:center;
+  -webkit-justify-content:center;
+  justify-content:center;
+  max-width:100%;
+  min-width:0;
+}
+.name-dot{
+  position:absolute;
+  right:100%;
+  top:50%;
+  width:6px; height:6px;
+  margin-right:9px;
+  margin-top:-3px;
+  border-radius:50%;
+  background:#C0583F;
+  background:var(--accent);
+  transition:background .3s ease;
+}
+body.is-running .name-dot{ animation:dotpulse 2.2s ease-in-out infinite; }
+@keyframes dotpulse{ 0%,100%{opacity:1; transform:scale(1)} 50%{opacity:.35; transform:scale(.72)} }
+
+.name-input{
+  font-family:inherit;
+  font-size:24px;
+  font-weight:600;
+  letter-spacing:.01em;
+  color:#2C2A26;
+  background:transparent;
+  border:0;
+  border-bottom:1px solid transparent;
+  height:40px;
+  padding:0 4px;
+  text-align:center;
+  outline:none;
+  max-width:none;
+  min-width:44px;
+  -webkit-appearance:none;
+  appearance:none;
+  border-radius:0;
+  transition:border-color .2s ease;
+}
+.name-input:hover{ border-bottom-color:#D4CCC0; }
+.name-input:focus{ border-bottom-color:rgba(192,88,63,.42); border-bottom-color:var(--accent-edge); }
+.name-static{
+  display:none;
+  font-size:24px;
+  font-weight:600;
+  letter-spacing:.01em;
+  color:#2C2A26;
+  text-align:center;
+  line-height:1.2;
+  max-width:100%;
+  white-space:nowrap;
+}
+.name-measure{
+  position:absolute;
+  left:0;
+  top:0;
+  visibility:hidden;
+  pointer-events:none;
+  white-space:pre;
+  font-weight:600;
+  letter-spacing:.01em;
+  line-height:1.2;
+}
+@media (min-width:480px){
+  .name-input, .name-static{ font-size:28px; }
+}
+body.is-run .name-input{ display:none; }
+body.is-run .name-static{ display:block; }
+
+/* subtitle — tappable, editable · 集中 */
+.sub{
+  -webkit-flex:0 0 auto;
+  flex:0 0 auto;
+  display:block;
+  width:100%;
+  margin:3px 0 0;
+  height:18px;
+  padding:0 2px;
+  border:0;
+  border-bottom:1px solid transparent;
+  background:transparent;
+  font-family:inherit;
+  font-size:9.5px;
+  font-weight:500;
+  letter-spacing:.26em;
+  line-height:1.2;
+  color:#A79F92;
+  text-align:center;
+  outline:none;
+  border-radius:0;
+  -webkit-appearance:none;
+  appearance:none;
+  -webkit-tap-highlight-color:transparent;
+  transition:border-color .2s ease, color .2s ease;
+}
+.sub:hover{ border-bottom-color:#E2DACC; }
+.sub:focus{ border-bottom-color:rgba(192,88,63,.42); border-bottom-color:var(--accent-edge); color:#7A746A; }
+
+/* ---------- dial ---------- */
+.dial-row{
+  position:relative;
+  -webkit-flex:0 0 auto;
+  flex:0 0 auto;
+  width:100%;
+  height:240px;
+  min-height:150px;
+  overflow:hidden;
+}
+.dial-wrap{
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:240px;
+  height:240px;
+  margin-left:0;
+  transform:translate(-50%,-50%);
+  -webkit-transform:translate(-50%,-50%);
+  -webkit-filter:drop-shadow(0 6px 14px rgba(84,66,44,.055));
+  filter:drop-shadow(0 6px 14px rgba(84,66,44,.055));
+  transition:width .28s cubic-bezier(.2,.7,.3,1), height .28s cubic-bezier(.2,.7,.3,1);
+}
+.dial{
+  width:100%; height:100%;
+  display:block;
+  cursor:grab;
+  border-radius:50%;
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  user-select:none;
+  outline:none;
+}
+body.is-run .dial{ cursor:default; }
+body.dragging .dial{ cursor:grabbing; }
+.dial:focus-visible{ box-shadow:0 0 0 2px #FAF8F4, 0 0 0 4px #C0583F; }
+.pie{ fill:url(#gPie); stroke:none; }
+.pie-edge{ fill:none; stroke-width:1; stroke-linejoin:round; }  /* stroke comes from the script so it follows the theme */
+.pie-art{ opacity:0; color:#FFFDF8; pointer-events:none; transition:opacity .4s ease; }
+/* the ring is a pure tick face at every duration — no numbers around it */
+.nums{ display:none; }
+
+/* ---------- clock ---------- */
+.clock{
+  position:relative;
+  -webkit-flex:0 0 auto;
+  flex:0 0 auto;
+  width:100%;
+  padding:0 0 8px;
+  text-align:center;
+  border-radius:12px;
+  outline:none;
+  cursor:pointer;
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  user-select:none;
+  transition:opacity .2s ease;
+}
+.clock:hover .digits{ color:#413D36; }
+.clock:focus-visible{ box-shadow:0 0 0 2px #FAF8F4, 0 0 0 4px #C0583F; }
+/* long-press feedback — a calm line that fills under the digits */
+.hold-line{
+  position:absolute;
+  left:50%;
+  bottom:1px;
+  width:168px;
+  height:2px;
+  margin-left:-84px;
+  border-radius:2px;
+  background:#C0583F;
+  background:var(--accent);
+  opacity:0;
+  transform:scaleX(0);
+  -webkit-transform:scaleX(0);
+  transform-origin:50% 50%;
+  pointer-events:none;
+  transition:transform .18s cubic-bezier(.2,.7,.3,1), opacity .18s ease;
+}
+.clock.is-hold .hold-line{
+  opacity:.5;
+  transform:scaleX(1);
+  -webkit-transform:scaleX(1);
+  transition:transform 650ms linear, -webkit-transform 650ms linear, opacity .1s ease;
+}
+.clock.is-hold .digits{ opacity:.72; }
+.clock.is-hold .digits .cs{ opacity:.4; }
+.clock.is-reset .hold-line{
+  opacity:.42;
+  transform:scaleX(1);
+  -webkit-transform:scaleX(1);
+  transition:opacity .42s ease .06s;
+}
+.clock.is-reset .digits{ color:#A6472F; color:var(--accent-deep); }
+.digits{
+  display:block;
+  font-family:inherit;
+  font-size:31px;
+  font-weight:300;
+  line-height:1.08;
+  letter-spacing:-.01em;
+  font-variant-numeric:tabular-nums;
+  -webkit-font-feature-settings:"tnum" 1;
+  font-feature-settings:"tnum" 1;
+  color:#2C2A26;
+  white-space:nowrap;
+  -webkit-user-select:none;
+  user-select:none;
+  transition:color .3s ease;
+}
+.digits .cs{
+  font-size:.5em;
+  font-weight:300;
+  letter-spacing:0;
+  margin-left:.06em;
+  color:#C0583F;
+  color:var(--accent);
+  opacity:.62;
+}
+#lcd.is-idle .digits .cs{ color:#A79F92; opacity:1; }
+.digits.hours{ font-size:27px; }
+body.is-paused .digits{ animation:calmfade 2.8s ease-in-out infinite; }
+@keyframes calmfade{ 0%,100%{opacity:1} 50%{opacity:.45} }
+@media (min-width:480px){
+  .digits{ font-size:36px; }
+  .digits.hours{ font-size:31px; }
+}
+@media (max-width:359px){
+  .digits{ font-size:28px; }
+  .digits.hours{ font-size:24px; }
+}
+
+.status{
+  -webkit-flex:0 0 auto;
+  flex:0 0 auto;
+  margin:2px 0 0;
+  height:18px;
+  width:100%;
+  overflow:hidden;
+  font-size:9.5px;
+  font-weight:500;
+  letter-spacing:.18em;
+  color:#A79F92;
+  text-align:center;
+  -webkit-user-select:none;
+  user-select:none;
+  white-space:nowrap;
+}
+body.is-paused .status, body.is-done .status{ color:#A6472F; color:var(--accent-deep); }
+
+/* ---------- idle controls (their space is kept while running) ---------- */
+.idle-only{
+  -webkit-flex:0 0 auto;
+  flex:0 0 auto;
+  display:-webkit-flex;
+  display:flex;
+  -webkit-flex-direction:column;
+  flex-direction:column;
+  width:100%;
+  margin-top:6px;
+}
+body.is-run .idle-only .btn-start{ visibility:hidden; pointer-events:none; }
+
+.btn-start{
+  width:100%;
+  height:56px;
+  display:-webkit-flex;
+  display:flex;
+  -webkit-align-items:center;
+  align-items:center;
+  -webkit-justify-content:center;
+  justify-content:center;
+  border:0;
+  border-radius:17px;
+  background:#C0583F;
+  background:var(--accent);
+  color:#FFF8F3;
+  color:var(--accent-on);
+  font-family:inherit;
+  font-size:15px;
+  font-weight:600;
+  line-height:1;
+  letter-spacing:.14em;
+  cursor:pointer;
+  box-shadow:0 14px 24px -16px #A6472F, 0 1px 0 rgba(255,255,255,.16) inset;
+  transition:filter .2s ease, transform .12s ease, box-shadow .2s ease;
+  -webkit-tap-highlight-color:transparent;
+  -webkit-appearance:none;
+  appearance:none;
+}
+.btn-start .jp{
+  margin-left:9px;
+  font-size:10.5px;
+  font-weight:500;
+  letter-spacing:.2em;
+  opacity:.72;
+}
+.btn-start:hover{ filter:brightness(1.06); -webkit-filter:brightness(1.06); }
+.btn-start:active{ transform:translateY(1px); -webkit-transform:translateY(1px); }
+.btn-start:focus-visible{ outline:2px solid #A6472F; outline:2px solid var(--accent-deep); outline-offset:2px; }
+
+/* ---------- sheets & dialogs ---------- */
+.overlay{
+  position:fixed;
+  top:0; right:0; bottom:0; left:0;
+  z-index:60;
+  display:-webkit-flex;
+  display:flex;
+  -webkit-align-items:flex-end;
+  align-items:flex-end;
+  -webkit-justify-content:center;
+  justify-content:center;
+  background:rgba(48,42,34,.30);
+  -webkit-backdrop-filter:blur(7px) saturate(.92);
+}
+.overlay[hidden]{ display:none; }
+.overlay.is-center{ -webkit-align-items:center; align-items:center; padding:18px; }
+
+.panel{
+  width:100%;
+  max-width:470px;
+  max-height:calc(100vh - 28px);
+  display:-webkit-flex;
+  display:flex;
+  -webkit-flex-direction:column;
+  flex-direction:column;
+  padding:16px 18px 16px;
+  background:linear-gradient(180deg,#FFFDF9 0%, #FAF8F4 100%);
+  border:1px solid #E2DACC;
+  border-bottom:0;
+  border-radius:24px 24px 0 0;
+  box-shadow:0 -20px 60px -30px rgba(58,46,32,.5);
+  animation:sheetUp .26s cubic-bezier(.2,.7,.3,1);
+}
+@keyframes sheetUp{ from{ transform:translateY(18px); -webkit-transform:translateY(18px); opacity:0 } to{ transform:none; -webkit-transform:none; opacity:1 } }
+.panel.is-dialog{
+  max-width:372px;
+  max-height:calc(100vh - 36px);
+  border-radius:24px;
+  border-bottom:1px solid #E2DACC;
+  padding-bottom:18px;
+  box-shadow:0 30px 70px -26px rgba(58,46,32,.5), 0 1px 0 rgba(255,255,255,.9) inset;
+  animation:rise .24s cubic-bezier(.2,.7,.3,1);
+}
+@keyframes rise{ from{ opacity:0; transform:translateY(9px) scale(.985); -webkit-transform:translateY(9px) scale(.985) } to{ opacity:1; transform:none; -webkit-transform:none } }
+@media (min-width:520px){
+  .overlay{ -webkit-align-items:center; align-items:center; padding:24px; }
+  .panel{ border-radius:26px; border-bottom:1px solid #E2DACC; }
+}
+
+.panel-head{
+  -webkit-flex:0 0 auto;
+  flex:0 0 auto;
+  display:-webkit-flex;
+  display:flex;
+  -webkit-align-items:center;
+  align-items:center;
+  margin-bottom:12px;
+}
+.panel-dot{ width:6px; height:6px; -webkit-flex:0 0 6px; flex:0 0 6px; margin-right:8px; border-radius:50%; background:#C0583F; background:var(--accent); }
+.panel-title{
+  margin:0;
+  font-size:12px;
+  font-weight:600;
+  letter-spacing:.08em;
+  color:#2C2A26;
+}
+.panel-title .jp{
+  margin-left:6px;
+  font-size:9.5px;
+  font-weight:500;
+  letter-spacing:.14em;
+  color:#A79F92;
+}
+.panel-close{
+  margin-left:auto;
+  width:38px; height:38px;
+  padding:0;
+  display:-webkit-flex;
+  display:flex;
+  -webkit-align-items:center;
+  align-items:center;
+  -webkit-justify-content:center;
+  justify-content:center;
+  border:1px solid transparent;
+  border-radius:50%;
+  background:transparent;
+  color:#A79F92;
+  cursor:pointer;
+  -webkit-appearance:none;
+  appearance:none;
+}
+.panel-close:hover{ background:#EFEAE1; color:#2C2A26; }
+.panel-close:focus-visible{ outline:2px solid #C0583F; outline:2px solid var(--accent); outline-offset:1px; }
+.panel-close svg{ width:14px; height:14px; }
+
+.panel-body{
+  min-height:0;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+}
+.panel.is-dialog .panel-body{ overflow:visible; }
+
+.panel-foot{
+  -webkit-flex:0 0 auto;
+  flex:0 0 auto;
+  display:-webkit-flex;
+  display:flex;
+  -webkit-flex-wrap:wrap;
+  flex-wrap:wrap;
+  margin-top:14px;
+}
+.panel-foot:empty{ display:none; }
+/* every popup action button shares one size — one row alone, two equal
+   columns as a pair */
+.panel-foot .btn{
+  -webkit-flex:0 0 100%;
+  flex:0 0 100%;
+  width:100%;
+  height:46px;
+  padding:0 12px;
+  display:-webkit-flex;
+  display:flex;
+  -webkit-align-items:center;
+  align-items:center;
+  -webkit-justify-content:center;
+  justify-content:center;
+  white-space:nowrap;
+  border-radius:13px;
+  border:1px solid #D4CCC0;
+  background:#FFFDF9;
+  color:#2C2A26;
+  font-family:inherit;
+  font-size:12.5px;
+  font-weight:600;
+  line-height:1;
+  letter-spacing:.06em;
+  cursor:pointer;
+  -webkit-appearance:none;
+  appearance:none;
+}
+.panel-foot .btn + .btn{ margin-top:8px; }
+.panel-foot.is-split .btn{
+  -webkit-flex:1 1 0;
+  flex:1 1 0;
+  width:auto;
+  min-width:0;
+}
+.panel-foot.is-split .btn + .btn{ margin-top:0; margin-left:8px; }
+.panel-foot .btn .jp{ font-size:9px; font-weight:500; color:#A79F92; margin-left:4px; }
+.panel-foot .btn:hover{ border-color:rgba(192,88,63,.42); border-color:var(--accent-edge); color:#A6472F; color:var(--accent-deep); }
+.panel-foot .btn:focus-visible{ outline:2px solid #C0583F; outline:2px solid var(--accent); outline-offset:2px; }
+.panel-foot .btn.primary{
+  background:#C0583F;
+  background:var(--accent);
+  border-color:#C0583F;
+  border-color:var(--accent);
+  color:#FFF8F3;
+  color:var(--accent-on);
+  box-shadow:0 12px 20px -15px #A6472F;
+}
+.panel-foot .btn.primary .jp{ color:#FFF8F3; color:var(--accent-on); opacity:.72; }
+
+/* settings sections */
+.sec{ padding:2px 0 16px; }
+.sec + .sec{ border-top:1px solid #E2DACC; padding-top:15px; }
+.sec:last-child{ padding-bottom:2px; }
+.sec-h{
+  margin:0 0 11px;
+  display:-webkit-flex;
+  display:flex;
+  -webkit-align-items:baseline;
+  align-items:baseline;
+  font-size:10px;
+  font-weight:600;
+  letter-spacing:.16em;
+  color:#7A746A;
+}
+.sec-h .jp{ margin-left:6px; font-size:9px; font-weight:500; letter-spacing:.16em; color:#A79F92; }
+
+/* toggle row */
+.toggle-row{
+  display:-webkit-flex;
+  display:flex;
+  -webkit-align-items:center;
+  align-items:center;
+  min-height:48px;
+}
+.toggle-text{
+  -webkit-flex:1 1 auto;
+  flex:1 1 auto;
+  margin-right:12px;
+  min-width:0;
+  display:-webkit-flex;
+  display:flex;
+  -webkit-flex-direction:column;
+  flex-direction:column;
+}
+.toggle-text b{ font-size:12.5px; font-weight:600; letter-spacing:.02em; color:#2C2A26; }
+.toggle-text b .jp{ font-size:9px; font-weight:500; letter-spacing:.1em; color:#A79F92; margin-left:6px; }
+.toggle-text small{ margin-top:3px; font-size:10px; font-weight:500; letter-spacing:.02em; color:#A79F92; }
+.switch{
+  -webkit-flex:0 0 46px;
+  flex:0 0 46px;
+  width:46px; height:27px;
+  padding:0;
+  position:relative;
+  border:1px solid #D4CCC0;
+  border-radius:999px;
+  background:#EFEAE1;
+  cursor:pointer;
+  transition:background .2s ease, border-color .2s ease;
+  -webkit-tap-highlight-color:transparent;
+  -webkit-appearance:none;
+  appearance:none;
+}
+.switch::after{
+  content:"";
+  position:absolute;
+  top:50%; left:3px;
+  width:19px; height:19px;
+  margin-top:-9.5px;
+  border-radius:50%;
+  background:#FFFDF9;
+  box-shadow:0 1px 2px rgba(72,58,40,.28), 0 0 0 1px rgba(72,58,40,.05);
+  transition:transform .2s cubic-bezier(.2,.7,.3,1);
+  -webkit-transition:-webkit-transform .2s cubic-bezier(.2,.7,.3,1);
+}
+.switch[aria-checked="true"]{ background:#C0583F; background:var(--accent); border-color:#C0583F; border-color:var(--accent); }
+.switch[aria-checked="true"]::after{ transform:translateX(21px); -webkit-transform:translateX(21px); }
+.switch:focus-visible{ outline:2px solid #C0583F; outline:2px solid var(--accent); outline-offset:2px; }
+
+/* time input dialog */
+.time-dialog{ padding:6px 0 2px; }
+.time-row{
+  display:-webkit-flex;
+  display:flex;
+  -webkit-align-items:flex-end;
+  align-items:flex-end;
+  -webkit-justify-content:center;
+  justify-content:center;
+}
+.time-cell{
+  display:-webkit-flex;
+  display:flex;
+  -webkit-flex-direction:column;
+  flex-direction:column;
+  -webkit-align-items:center;
+  align-items:center;
+  padding:0 5px;
+}
+.time-cell span{
+  margin-top:7px;
+  font-size:9.5px;
+  font-weight:500;
+  letter-spacing:.14em;
+  color:#A79F92;
+}
+.time-num{
+  width:96px; height:76px;
+  padding:0 6px;
+  text-align:center;
+  border:1px solid #E2DACC;
+  border-radius:16px;
+  background:#FFFDF9;
+  color:#2C2A26;
+  font-family:inherit;
+  font-size:34px;
+  font-weight:300;
+  letter-spacing:-.01em;
+  font-variant-numeric:tabular-nums;
+  outline:none;
+  -webkit-appearance:none;
+  appearance:none;
+  transition:border-color .18s ease, box-shadow .18s ease;
+}
+.time-num::-webkit-outer-spin-button,
+.time-num::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+.time-num:focus{ border-color:rgba(192,88,63,.42); border-color:var(--accent-edge); box-shadow:0 0 0 3px #F4E6E0; box-shadow:0 0 0 3px var(--accent-tint); }
+.time-colon{
+  padding-bottom:22px;
+  font-size:26px;
+  font-weight:300;
+  color:#A79F92;
+}
+
+.swatches{
+  display:-webkit-flex;
+  display:flex;
+  -webkit-flex-wrap:wrap;
+  flex-wrap:wrap;
+  margin-bottom:-8px;      /* the cards carry their own bottom margin */
+}
+.sw{
+  -webkit-flex:0 0 auto;
+  flex:0 0 auto;
+  width:-webkit-calc((100% - 16px) / 3);
+  width:calc((100% - 16px) / 3);
+  margin:0 8px 8px 0;
+  display:-webkit-flex;
+  display:flex;
+  -webkit-flex-direction:column;
+  flex-direction:column;
+  -webkit-align-items:center;
+  align-items:center;
+  padding:9px 4px 8px;
+  border:1px solid #E2DACC;
+  border-radius:14px;
+  background:#FFFDF9;
+  color:#7A746A;
+  font-family:inherit;
+  cursor:pointer;
+  transition:border-color .16s ease, background .16s ease;
+  -webkit-tap-highlight-color:transparent;
+  -webkit-appearance:none;
+  appearance:none;
+}
+.sw:nth-child(3n){ margin-right:0; }
+.sw i{
+  width:26px; height:26px;
+  border-radius:50%;
+  background:#C0583F;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.09), 0 1px 2px rgba(72,58,40,.1);
+}
+.sw b{ margin-top:4px; font-size:10.5px; font-weight:600; letter-spacing:.03em; line-height:1.1; }
+.sw small{ margin-top:2px; font-size:8.5px; font-weight:500; color:#A79F92; line-height:1; letter-spacing:.04em; }
+.sw:hover{ border-color:#D4CCC0; }
+.sw:focus-visible{ outline:2px solid #C0583F; outline:2px solid var(--accent); outline-offset:1px; }
+.sw[aria-pressed="true"]{
+  border-color:#C0583F;
+  border-color:var(--accent);
+  background:#F4E6E0;
+  background:var(--accent-tint);
+}
+.sw[aria-pressed="true"] b{ color:#A6472F; color:var(--accent-deep); }
+
+.custom-row{
+  display:-webkit-flex;
+  display:flex;
+  -webkit-align-items:center;
+  align-items:center;
+  margin-top:11px;
+}
+.color-native{
+  -webkit-flex:0 0 48px;
+  flex:0 0 48px;
+  width:48px; height:48px;
+  margin-right:9px;
+  padding:0;
+  border:1px solid #D4CCC0;
+  border-radius:13px;
+  background:#FFFDF9;
+  cursor:pointer;
+  overflow:hidden;
+  -webkit-appearance:none;
+  appearance:none;
+}
+.color-native::-webkit-color-swatch-wrapper{ padding:4px; }
+.color-native::-webkit-color-swatch{ border:0; border-radius:9px; }
+.color-native::-moz-color-swatch{ border:0; border-radius:9px; }
+.color-native:focus-visible{ outline:2px solid #C0583F; outline:2px solid var(--accent); outline-offset:2px; }
+body.no-color-picker .color-native{ display:none; }
+.hex-in{
+  -webkit-flex:1 1 auto;
+  flex:1 1 auto;
+  min-width:0;
+  width:100%;
+  height:48px;
+  padding:0 12px;
+  border:1px solid #D4CCC0;
+  border-radius:13px;
+  background:#FFFDF9;
+  color:#2C2A26;
+  font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+  font-size:14px;
+  font-weight:500;
+  letter-spacing:.08em;
+  text-align:center;
+  text-transform:uppercase;
+  outline:none;
+  -webkit-appearance:none;
+  appearance:none;
+  transition:border-color .18s ease, box-shadow .18s ease;
+}
+.hex-in:focus{ border-color:rgba(192,88,63,.42); border-color:var(--accent-edge); box-shadow:0 0 0 3px #F4E6E0; box-shadow:0 0 0 3px var(--accent-tint); }
+.hex-in[aria-invalid="true"]{ border-color:#B4453A; }
+
+.recent-list{
+  list-style:none;
+  margin:0; padding:0;
+}
+.recent-row{
+  display:-webkit-flex;
+  display:flex;
+  -webkit-align-items:center;
+  align-items:center;
+  height:54px;
+  border-bottom:1px solid rgba(180,170,152,.26);
+  border-radius:10px;
+  padding-right:2px;
+  transition:background .16s ease;
+}
+.recent-row:last-child{ border-bottom:0; }
+.recent-row:hover{ background:#FFFDF9; }
+.recent-main{
+  -webkit-flex:1 1 auto;
+  flex:1 1 auto;
+  min-width:0;
+  display:-webkit-flex;
+  display:flex;
+  -webkit-align-items:center;
+  align-items:center;
+  height:100%;
+  padding:0 4px 0 8px;
+  background:none; border:0;
+  border-radius:10px;
+  font-family:inherit;
+  font-size:13px;
+  color:#2C2A26;
+  text-align:left;
+  cursor:pointer;
+  -webkit-appearance:none;
+  appearance:none;
+}
+.recent-main:focus-visible{ outline:2px solid #C0583F; outline:2px solid var(--accent); outline-offset:-2px; }
+.r-dot{ width:4px; height:4px; -webkit-flex:0 0 4px; flex:0 0 4px; margin-right:9px; border-radius:50%; background:#D4CCC0; }
+.recent-row.active .r-dot{ background:#C0583F; background:var(--accent); }
+.r-name{
+  -webkit-flex:1 1 auto;
+  flex:1 1 auto;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-weight:600;
+  letter-spacing:.01em;
+}
+.r-time{
+  -webkit-flex:0 0 auto;
+  flex:0 0 auto;
+  margin-left:9px;
+  font-size:10.5px;
+  letter-spacing:.03em;
+  color:#A79F92;
+  font-variant-numeric:tabular-nums;
+}
+.mini{
+  width:42px; height:42px;
+  -webkit-flex:0 0 42px;
+  flex:0 0 42px;
+  padding:0;
+  display:-webkit-flex;
+  display:flex;
+  -webkit-align-items:center;
+  align-items:center;
+  -webkit-justify-content:center;
+  justify-content:center;
+  border:1px solid transparent;
+  border-radius:11px;
+  background:transparent;
+  color:#A79F92;
+  font-family:inherit;
+  font-size:12px;
+  line-height:1;
+  cursor:pointer;
+  -webkit-appearance:none;
+  appearance:none;
+}
+.mini + .mini{ margin-left:2px; }
+.mini:hover{ background:#FFFDF9; border-color:#E2DACC; color:#2C2A26; }
+.mini:focus-visible{ outline:2px solid #C0583F; outline:2px solid var(--accent); outline-offset:1px; }
+.recent-empty{
+  padding:26px 6px 22px;
+  text-align:center;
+  font-size:11.5px;
+  letter-spacing:.04em;
+  color:#A79F92;
+}
+.link-btn{
+  margin-top:4px;
+  display:block;
+  width:100%;
+  height:42px;
+  border:0;
+  border-radius:12px;
+  background:transparent;
+  color:#A79F92;
+  font-family:inherit;
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:.06em;
+  cursor:pointer;
+  -webkit-appearance:none;
+  appearance:none;
+}
+.link-btn:hover{ color:#A6472F; color:var(--accent-deep); background:rgba(192,88,63,.06); }
+.link-btn:focus-visible{ outline:2px solid #C0583F; outline:2px solid var(--accent); outline-offset:1px; }
+
+/* confirm text */
+.confirm-lead{ margin:0 0 6px; font-size:13px; font-weight:600; color:#2C2A26; }
+.confirm-sub{ margin:0; font-size:11.5px; line-height:1.6; color:#7A746A; }
+
+/* alarm */
+.alarm-head{
+  font-size:19px;
+  font-weight:300;
+  letter-spacing:.26em;
+  color:#2C2A26;
+  text-align:center;
+  margin:4px 0 6px;
+}
+.alarm-sub{
+  text-align:center;
+  font-size:10px;
+  letter-spacing:.18em;
+  color:#A79F92;
+  margin-bottom:16px;
+}
+.alarm-name{
+  text-align:center;
+  font-size:21px;
+  font-weight:600;
+  letter-spacing:.01em;
+  color:#2C2A26;
+  margin-bottom:16px;
+  word-break:break-word;
+}
+.alarm-grid{
+  padding:13px 2px;
+  border-top:1px solid #E2DACC;
+  border-bottom:1px solid #E2DACC;
+  font-size:11px;
+  letter-spacing:.03em;
+  color:#7A746A;
+}
+.alarm-row{
+  display:-webkit-flex;
+  display:flex;
+  -webkit-align-items:baseline;
+  align-items:baseline;
+  -webkit-justify-content:space-between;
+  justify-content:space-between;
+}
+.alarm-row + .alarm-row{ margin-top:9px; }
+.alarm-grid b{
+  font-weight:500;
+  color:#2C2A26;
+  text-align:right;
+  font-variant-numeric:tabular-nums;
+}
+.alarm-grid .wide{
+  display:block;
+  text-align:center;
+  color:#A79F92;
+  font-size:9.5px;
+  letter-spacing:.05em;
+  padding-top:11px;
+}
+
+/* ---------- responsive tweaks ---------- */
+@media (max-height:720px){
+  .app{ padding-bottom:24px; }
+  .btn-start{ height:50px; }
+  .name-row{ height:40px; }
+  .digits{ font-size:29px; }
+  .digits.hours{ font-size:25px; }
+}
+@media (max-height:640px){
+  .topbar{ height:38px; }
+  .sub{ height:14px; font-size:9px; }
+  .btn-start{ height:46px; border-radius:14px; font-size:13.5px; }
+  .status{ height:14px; }
+  .sp-c{ -webkit-flex-basis:22px; flex-basis:22px; }
+  .time-num{ height:64px; font-size:28px; }
+}
+@media (prefers-reduced-motion:reduce){
+  *{ animation-duration:.001s !important; animation-iteration-count:1 !important; transition:none !important; }
+}
+
+/* ============================================================
+   LANDSCAPE DESK CLOCK — iPad mini 1 · 1024×768
+   two columns: the dial on the left, everything else on the right
+   ============================================================ */
+@media (min-width:700px) and (orientation:landscape){
+  body{ padding:6px 12px; }
+  .app{
+    max-width:1040px;
+    height:100%;
+    max-height:100%;
+    padding:6px 22px 22px;
+    background:none;
+    border:0;
+    border-radius:0;
+    box-shadow:none;
+  }
+
+  .topbar{ height:44px; }
+
+  /* the stage holds both columns: the dial is lifted out of the flow on
+     the left, the title / subtitle / clock / button stack on the right */
+  .stage{
+    position:relative;
+    -webkit-justify-content:center;
+    justify-content:center;
+    -webkit-align-items:center;
+    align-items:center;
+    padding-left:54%;
+    margin-top:6px;
+  }
+  .stage-sp{ display:none; }
+
+  .dial-row{
+    position:absolute;
+    left:0;
+    top:0;
+    bottom:0;
+    width:54%;
+    height:auto;
+    min-height:0;
+    overflow:hidden;
+  }
+
+  .brand{ font-size:12px; letter-spacing:.2em; }
+  .name-row{ height:54px; }
+  .name-input{ height:48px; font-size:34px; }
+  .name-static{ font-size:34px; line-height:1.15; }
+  .sub{ margin-top:7px; height:20px; font-size:10.5px; letter-spacing:.3em; }
+  .clock{ margin-top:14px; }
+  .digits{ font-size:46px; }
+  .digits.hours{ font-size:38px; }
+  .status{ margin-top:5px; height:20px; font-size:10.5px; }
+  .idle-only{ margin-top:24px; max-width:400px; }
+  .btn-start{ height:58px; }
+}
+</style>
+</head>
+<body>
+
+<main class="app" id="app">
+  <div class="bg-art" id="bgArt" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="brand">오지여우 뽀모도로 타이머</div>
+    <div class="top-actions">
+      <button class="pill" id="openHistory" type="button" title="최근 기록 · 履歴">
+        기록<span class="jp">履歴</span>
+      </button>
+      <button class="pill" id="openSettings" type="button" title="설정 · 設定">
+        설정<span class="jp">設定</span>
+      </button>
+    </div>
+  </header>
+
+  <section class="stage" id="stage">
+    <div class="stage-sp sp-a" aria-hidden="true"></div>
+    <div class="name-row" id="nameRow">
+      <div class="name-inner">
+        <span class="name-dot" id="nameDot" aria-hidden="true"></span>
+        <input class="name-input" id="nameInput" type="text" value="FOCUS"
+               maxlength="20" autocomplete="off" autocapitalize="characters"
+               spellcheck="false" aria-label="타이머 이름">
+        <span class="name-static" id="nameStatic" aria-hidden="true">FOCUS</span>
+        <span class="name-measure" id="nameMeasure" aria-hidden="true"></span>
+      </div>
+    </div>
+    <input class="sub" id="subInput" type="text" value="집중 · 集中"
+           maxlength="24" autocomplete="off" spellcheck="false"
+           aria-label="부제목 · サブタイトル" placeholder="집중 · 集中">
+
+    <div class="stage-sp sp-b" aria-hidden="true"></div>
+
+    <div class="dial-row" id="dialRow">
+      <div class="dial-wrap" id="dialWrap">
+        <svg id="dial" class="dial" viewBox="0 0 400 400"
+             role="slider" tabindex="0"
+             aria-label="분 설정 다이얼"
+             aria-valuemin="1" aria-valuemax="60" aria-valuenow="25" aria-valuetext="25분">
+          <defs>
+            <radialGradient id="gFace" cx="41%" cy="30%" r="84%">
+              <stop offset="0" stop-color="#FFFDF8"/>
+              <stop offset=".55" stop-color="#FCFAF4"/>
+              <stop offset="1" stop-color="#F4EFE4"/>
+            </radialGradient>
+            <linearGradient id="gPie" gradientUnits="userSpaceOnUse" x1="120" y1="76" x2="326" y2="338">
+              <stop offset="0" stop-color="#CD6C51"/>
+              <stop offset=".52" stop-color="#C0583F"/>
+              <stop offset="1" stop-color="#A6472F"/>
+            </linearGradient>
+            <clipPath id="pieClip"><path id="pieClipPath" d=""/></clipPath>
+          </defs>
+
+          <circle cx="200" cy="200" r="198" fill="url(#gFace)"/>
+          <circle cx="200" cy="200" r="198" fill="none" stroke="#E6DFD2" stroke-width="1"/>
+
+          <g id="ticks" aria-hidden="true"></g>
+          <path id="pie" class="pie" d="" opacity="0"></path>
+          <g id="pieArt" class="pie-art" clip-path="url(#pieClip)" aria-hidden="true"></g>
+          <path id="pieEdge" class="pie-edge" d="" opacity="0" stroke="#A6472F"></path>
+          <g id="nums" class="nums" aria-hidden="true"></g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="stage-sp sp-c" aria-hidden="true"></div>
+
+    <div class="clock" id="lcd" role="button" tabindex="0"
+         aria-label="남은 시간 입력 · 時間入力" aria-haspopup="dialog">
+      <div class="digits" id="digits"><span id="digitsMain">25:00</span><span class="cs" id="digitsCs">.00</span></div>
+      <span class="hold-line" id="holdLine" aria-hidden="true"></span>
+    </div>
+    <p class="status" id="status" aria-live="polite"></p>
+    <div class="stage-sp sp-d" aria-hidden="true"></div>
+
+    <div class="idle-only" id="idleOnly">
+      <button class="btn-start" id="btnStart" type="button">
+        <span>시작</span><span class="jp">開始</span>
+      </button>
+    </div>
+  </section>
+</main>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle" tabindex="-1">
+    <div class="panel-head">
+      <span class="panel-dot" aria-hidden="true"></span>
+      <h2 class="panel-title" id="panelTitle">설정<span class="jp">設定</span></h2>
+      <button class="panel-close" id="panelClose" type="button" aria-label="닫기 · 閉じる">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <div class="panel-body" id="panelBody"></div>
+    <div class="panel-foot" id="panelFoot"></div>
+  </div>
+</div>
+
+<noscript>
+  <p style="text-align:center;color:#2C2A26">이 타이머는 자바스크립트가 필요합니다.</p>
+</noscript>
+
+<script>
+/* ============================================================
+   JAPANDI FOCUS TIMER — v5.2 · iPad mini 1 (iOS 9.3.5 / Safari 9)
+   Strict ES5: var · function · no arrow · no template · no Promise
+   no pointer events · no classList.toggle(force) · no ResizeObserver
+   ============================================================ */
+(function () {
+  'use strict';
+
+  /* =========================================================
+     constants & helpers
+     ========================================================= */
+  var MIN_MS = 60000;
+  var DAY_MS = 24 * 3600000;
+  var CX = 200, CY = 200;
+  var R_PIE = 157;
+  var R_MAJ_IN = 160, R_MAJ_OUT = 169, R_MIN_IN = 164, R_MIN_OUT = 168;
+  var K_RECENTS = 'japandiFocusTimer.recents.v1';
+  var K_SOUND = 'japandiFocusTimer.sound.v1';
+  var K_THEME = 'japandiFocusTimer.theme.v1';
+  var K_BG = 'japandiFocusTimer.bg.v1';
+  var K_SUB = 'japandiFocusTimer.subtitle.v1';
+  var NAME_MAX = 20;
+  var SUB_DEFAULT = '집중 · 集中';
+  var HOLD_MS = 650;
+
+  var COL = {
+    major: '#A99C86',
+    minor: '#D7CEBE',
+    label: '#6B6559'
+  };
+
+  var THEMES = [
+    { hex: '#C0583F', ko: '테라코타', jp: 'テラコッタ' },
+    { hex: '#58775B', ko: '세이지',   jp: 'セージ' },
+    { hex: '#3A5A78', ko: '쪽빛',     jp: '藍' },
+    { hex: '#383530', ko: '숯',       jp: '墨' },
+    { hex: '#B6833A', ko: '황토',     jp: '黄土' },
+    { hex: '#9E5663', ko: '매화',     jp: '梅' }
+  ];
+
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) {
+    return Array.prototype.slice.call((root || document).querySelectorAll(sel));
+  };
+  var pad2 = function (n) { return n < 10 ? '0' + n : '' + n; };
+  var clampNum = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
+
+  /* ---- class helpers (Safari 9 has no classList.toggle(cls, force)) ---- */
+  function classOf(el) {
+    var c = el.getAttribute('class');
+    return c ? (' ' + c.replace(/\s+/g, ' ') + ' ') : ' ';
+  }
+  function hasClass(el, cls) {
+    if (!el) return false;
+    return classOf(el).indexOf(' ' + cls + ' ') !== -1;
+  }
+  function setClass(el, cls, on) {
+    if (!el || !cls) return;
+    var cur = classOf(el);
+    var has = cur.indexOf(' ' + cls + ' ') !== -1;
+    if (on && !has) {
+      var base = el.getAttribute('class') || '';
+      el.setAttribute('class', (base ? base.replace(/\s+$/, '') + ' ' : '') + cls);
+    } else if (!on && has) {
+      var next = cur.split(' ' + cls + ' ').join(' ');
+      next = next.replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+      if (next) el.setAttribute('class', next);
+      else el.removeAttribute('class');
+    }
+  }
+  function setStyle(el, prop, val) {
+    if (el && el.style) el.style[prop] = val;
+  }
+
+  /* ---- keys: Safari 9 has no KeyboardEvent.key ---- */
+  var KEYMAP = {
+    8: 'Backspace', 9: 'Tab', 13: 'Enter', 27: 'Escape', 32: ' ',
+    33: 'PageUp', 34: 'PageDown', 35: 'End', 36: 'Home',
+    37: 'ArrowLeft', 38: 'ArrowUp', 39: 'ArrowRight', 40: 'ArrowDown'
+  };
+  function keyName(e) {
+    if (e.key) return e.key;
+    var c = e.which || e.keyCode;
+    if (KEYMAP[c]) return KEYMAP[c];
+    if (c >= 65 && c <= 90) return String.fromCharCode(c).toLowerCase();
+    return '';
+  }
+
+  /* ---- animation frame, with a fallback ---- */
+  var raf = window.requestAnimationFrame
+    ? function (fn) { return window.requestAnimationFrame(fn); }
+    : function (fn) { return setTimeout(fn, 16); };
+  var caf = window.cancelAnimationFrame
+    ? function (id) { window.cancelAnimationFrame(id); }
+    : function (id) { clearTimeout(id); };
+
+  function polar(r, deg) {
+    var a = (deg - 90) * Math.PI / 180;
+    return [CX + r * Math.cos(a), CY + r * Math.sin(a)];
+  }
+
+  function humanMin(min) {
+    min = Math.round(min);
+    var h = Math.floor(min / 60), m = min % 60;
+    if (h > 0 && m > 0) return h + '시간 ' + m + '분';
+    if (h > 0) return h + '시간';
+    return m + '분';
+  }
+
+  function fmtDuration(seconds) {
+    seconds = Math.max(0, Math.round(seconds));
+    var h = Math.floor(seconds / 3600);
+    var m = Math.floor(seconds / 60) % 60;
+    var s = seconds % 60;
+    if (h > 0) return h + ':' + pad2(m) + ':' + pad2(s);
+    return pad2(m) + ':' + pad2(s);
+  }
+
+  function clockParts(ms) {
+    var cs = Math.max(0, Math.ceil(ms / 10));
+    var h = Math.floor(cs / 360000);
+    var m = Math.floor(cs / 6000) % 60;
+    var s = Math.floor(cs / 100) % 60;
+    var c = cs % 100;
+    var main = (h > 0 ? h + ':' + pad2(m) : pad2(m)) + ':' + pad2(s);
+    return { main: main, cs: '.' + pad2(c), hours: h > 0 };
+  }
+
+  /* ---- colour helpers ---- */
+  function normHex(v) {
+    if (!v) return null;
+    v = String(v).replace(/^\s+|\s+$/g, '').replace(/^#/, '');
+    if (/^[0-9a-fA-F]{3}$/.test(v)) v = v.replace(/(.)/g, '$1$1');
+    if (!/^[0-9a-fA-F]{6}$/.test(v)) return null;
+    return '#' + v.toUpperCase();
+  }
+  function hexRgb(hex) {
+    hex = normHex(hex) || '#000000';
+    return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
+  }
+  function toHex(r, g, b) {
+    var f = function (n) {
+      n = Math.round(clampNum(n, 0, 255));
+      return (n < 16 ? '0' : '') + n.toString(16);
+    };
+    return ('#' + f(r) + f(g) + f(b)).toUpperCase();
+  }
+  function mix(hexA, hexB, t) {
+    var a = hexRgb(hexA), b = hexRgb(hexB);
+    return toHex(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t);
+  }
+  function rgba(hex, alpha) {
+    var c = hexRgb(hex);
+    return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + alpha + ')';
+  }
+  function luminance(hex) {
+    var c = hexRgb(hex).map(function (v) {
+      v /= 255;
+      return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+
+  /* =========================================================
+     elements
+     ========================================================= */
+  var app = $('#app'), stageEl = $('#stage'), dialRow = $('#dialRow'), dialWrap = $('#dialWrap');
+  var bgArt = $('#bgArt');
+  var nameRow = $('#nameRow'), nameMeasure = $('#nameMeasure');
+  var nameInput = $('#nameInput'), nameStatic = $('#nameStatic'), nameDot = $('#nameDot');
+  var subInput = $('#subInput');
+  var dial = $('#dial'), ticksG = $('#ticks'), pieEl = $('#pie'), pieEdge = $('#pieEdge');
+  var numsG = $('#nums');
+  var pieArtG = $('#pieArt'), pieClipPath = $('#pieClipPath');
+  var lcd = $('#lcd'), digitsEl = $('#digits'), digitsMain = $('#digitsMain'), digitsCs = $('#digitsCs');
+  var holdLine = $('#holdLine'), statusEl = $('#status');
+  var idleOnly = $('#idleOnly'), btnStart = $('#btnStart');
+  var overlay = $('#overlay'), panel = $('#panel'), panelTitle = $('#panelTitle');
+  var panelBody = $('#panelBody'), panelFoot = $('#panelFoot'), panelClose = $('#panelClose');
+  var menuSettings = $('#openSettings'), menuHistory = $('#openHistory');
+  var gPieStops = $$('#gPie stop');
+
+  /* =========================================================
+     state
+     ========================================================= */
+  var S = {
+    name: 'FOCUS',
+    sub: SUB_DEFAULT,
+    totalMs: 25 * MIN_MS,
+    remainMs: 25 * MIN_MS,
+    mode: 'idle',            /* idle | running | paused | done */
+    endAt: 0,
+    startedAt: 0,
+    sound: true,
+    theme: THEMES[0].hex,
+    bg: true,
+    raf: 0,
+    finishTimer: 0,
+    lastDragMin: null
+  };
+
+  function readStore(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function writeStore(key, val) {
+    try { localStorage.setItem(key, val); } catch (e) {}
+  }
+
+  (function loadPrefs() {
+    var sv = readStore(K_SOUND);
+    if (sv !== null) S.sound = (sv === '1');
+    var tv = readStore(K_THEME);
+    if (normHex(tv)) S.theme = normHex(tv);
+    var bv = readStore(K_BG);
+    if (bv !== null) S.bg = (bv === '1');
+    var uv = readStore(K_SUB);
+    if (uv !== null) S.sub = uv;
+  })();
+
+  /* =========================================================
+     theme
+     ========================================================= */
+  var topTickEl = null;
+
+  function themeColors(hex) {
+    return {
+      base: hex,
+      light: mix(hex, '#FFFFFF', 0.16),
+      deep: mix(hex, '#000000', 0.20),
+      tint: mix(hex, '#F4F1EA', 0.88),
+      on: luminance(hex) > 0.55 ? '#2C2A26' : '#FFF8F3'
+    };
+  }
+
+  function paintSwitchChrome() {
+    var list = $$('.switch'), i;
+    for (i = 0; i < list.length; i++) {
+      var b = list[i];
+      var on = (b.getAttribute('aria-checked') === 'true');
+      b.style.backgroundColor = on ? S.theme : '';
+      b.style.borderColor = on ? S.theme : '';
+    }
+  }
+
+  function paintSwatchChrome() {
+    var list = $$('.sw'), c = themeColors(S.theme), i;
+    for (i = 0; i < list.length; i++) {
+      var b = list[i];
+      var hex = b.getAttribute('data-hex') || '';
+      var on = (hex.toUpperCase() === S.theme.toUpperCase());
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.style.borderColor = on ? S.theme : '';
+      b.style.backgroundColor = on ? c.tint : '';
+      var lab = b.querySelector('b');
+      if (lab) lab.style.color = on ? c.deep : '';
+    }
+    var ci = $('.color-native'), hi = $('.hex-in');
+    if (ci) ci.value = S.theme.toLowerCase();
+    if (hi && document.activeElement !== hi) hi.value = S.theme;
+    if (hi) hi.setAttribute('aria-invalid', 'false');
+  }
+
+  function applyTheme(hex, persist) {
+    hex = normHex(hex) || THEMES[0].hex;
+    S.theme = hex;
+    var c = themeColors(hex);
+    var st = document.documentElement.style;
+    try {
+      st.setProperty('--accent', hex);
+      st.setProperty('--accent-light', c.light);
+      st.setProperty('--accent-deep', c.deep);
+      st.setProperty('--accent-tint', c.tint);
+      st.setProperty('--accent-edge', rgba(hex, 0.42));
+      st.setProperty('--accent-on', c.on);
+    } catch (e) {}
+
+    /* direct paint — the colour lands even where custom properties do not */
+    var rgb = hexRgb(hex);
+    var a1 = 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',.05)';
+    var a0 = 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0)';
+    document.body.style.backgroundImage =
+      'radial-gradient(120% 58% at 50% -12%, #FFFDF8 0%, rgba(255,253,248,0) 62%),' +
+      'radial-gradient(90% 55% at 102% 104%, ' + a1 + ', ' + a0 + ' 72%),' +
+      'repeating-linear-gradient(90deg, rgba(122,108,88,.024) 0px, rgba(122,108,88,.024) 1px, rgba(0,0,0,0) 1px, rgba(0,0,0,0) 3px),' +
+      'repeating-linear-gradient(0deg, rgba(122,108,88,.018) 0px, rgba(122,108,88,.018) 1px, rgba(0,0,0,0) 1px, rgba(0,0,0,0) 3px)';
+
+    setStyle(bgArt, 'color', hex);
+    setStyle(nameDot, 'backgroundColor', (S.mode === 'paused') ? '#A79F92' : hex);
+    setStyle(holdLine, 'backgroundColor', hex);
+    setStyle(btnStart, 'backgroundColor', hex);
+    setStyle(btnStart, 'color', c.on);
+    setStyle(btnStart, 'boxShadow', '0 14px 24px -16px ' + c.deep + ', 0 1px 0 rgba(255,255,255,.16) inset');
+
+    var i;
+    for (i = 0; i < gPieStops.length; i++) {
+      gPieStops[i].setAttribute('stop-color', i === 0 ? c.light : (i === 1 ? hex : c.deep));
+    }
+    if (pieEdge) pieEdge.setAttribute('stroke', c.deep);
+    if (topTickEl) topTickEl.setAttribute('stroke', hex);
+    var prim = $$('.panel-foot .btn.primary');
+    for (i = 0; i < prim.length; i++) {
+      var pb = prim[i];
+      pb.style.backgroundColor = hex;
+      pb.style.borderColor = hex;
+      pb.style.color = c.on;
+      pb.style.boxShadow = '0 12px 20px -15px ' + c.deep;
+      var jp = pb.querySelector('.jp');
+      if (jp) { jp.style.color = c.on; jp.style.opacity = '.72'; }
+    }
+    paintSwitchChrome();
+    paintSwatchChrome();
+    applyBackground();
+    if (persist) writeStore(K_THEME, hex);
+  }
+
+  /* =========================================================
+     theme background art — preset colours only, very low opacity
+     ========================================================= */
+  function pn(v) { return Math.round(v * 100) / 100; }
+
+  /* line-art helpers ------------------------------------------ */
+  function leaf(x, y, ang, len, w) {
+    var a = ang * Math.PI / 180;
+    var tx = x + Math.cos(a) * len, ty = y + Math.sin(a) * len;
+    var nx = -Math.sin(a) * w, ny = Math.cos(a) * w;
+    var mx = x + Math.cos(a) * len * 0.42, my = y + Math.sin(a) * len * 0.42;
+    return '<path d="M' + pn(x) + ' ' + pn(y) +
+      'Q' + pn(mx + nx) + ' ' + pn(my + ny) + ' ' + pn(tx) + ' ' + pn(ty) +
+      'Q' + pn(mx - nx) + ' ' + pn(my - ny) + ' ' + pn(x) + ' ' + pn(y) + 'Z"/>';
+  }
+
+  function blossom(x, y, r, rot) {
+    var v = [], s = '', i, a;
+    for (i = 0; i < 5; i++) {
+      a = (rot + i * 72 - 36) * Math.PI / 180;
+      v.push([x + Math.cos(a) * r * 0.54, y + Math.sin(a) * r * 0.54]);
+    }
+    s = 'M' + pn(v[0][0]) + ' ' + pn(v[0][1]);
+    for (i = 0; i < 5; i++) {
+      a = (rot + i * 72) * Math.PI / 180;
+      var c1 = (rot + i * 72 - 21) * Math.PI / 180, c2 = (rot + i * 72 + 21) * Math.PI / 180;
+      s += 'Q' + pn(x + Math.cos(c1) * r * 1.14) + ' ' + pn(y + Math.sin(c1) * r * 1.14) +
+           ' ' + pn(x + Math.cos(a) * r) + ' ' + pn(y + Math.sin(a) * r);
+      s += 'Q' + pn(x + Math.cos(c2) * r * 1.14) + ' ' + pn(y + Math.sin(c2) * r * 1.14) +
+           ' ' + pn(v[(i + 1) % 5][0]) + ' ' + pn(v[(i + 1) % 5][1]);
+    }
+    s += 'Z';
+    return '<path d="' + s + '"/>' +
+      '<circle cx="' + pn(x) + '" cy="' + pn(y) + '" r="' + pn(r * 0.13) + '"/>';
+  }
+
+  function plume(x, y, count, len, spread, rot) {
+    var s = '';
+    for (var i = 0; i < count; i++) {
+      var t = count > 1 ? (i / (count - 1) - 0.5) : 0;
+      var ang = (-90 + t * spread + rot) * Math.PI / 180;
+      var l = len * (0.5 + 0.5 * (1 - Math.abs(t) * 1.2));
+      s += '<path d="M' + pn(x) + ' ' + pn(y) +
+        'q ' + pn(Math.cos(ang) * l * 0.45) + ' ' + pn(Math.sin(ang) * l * 0.45) +
+        ' ' + pn(Math.cos(ang) * l) + ' ' + pn(Math.sin(ang) * l) + '"/>';
+    }
+    return s;
+  }
+
+  function persimmon(x, y, r) {
+    var s = '<circle cx="' + pn(x) + '" cy="' + pn(y) + '" r="' + pn(r) + '"/>';
+    s += '<path d="M' + pn(x) + ' ' + pn(y - r) + 'v-' + pn(r * 0.5) + '"/>';
+    s += leaf(x, y - r * 0.82, -150, r * 0.85, r * 0.3);
+    s += leaf(x, y - r * 0.82, -30, r * 0.85, r * 0.3);
+    s += leaf(x, y - r * 0.82, -100, r * 0.7, r * 0.26);
+    s += leaf(x, y - r * 0.82, -80, r * 0.62, r * 0.24);
+    return s;
+  }
+
+  /* 1 · 단감 / 柿 — delicate persimmon branch */
+  function artPersimmon() {
+    return '<defs><pattern id="bgp" width="232" height="232" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">' +
+      '<g stroke="currentColor" fill="none" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M-18 200C28 190 52 158 96 142S180 114 248 62"/>' +
+        '<path d="M72 170C84 156 88 142 90 126"/>' +
+        '<path d="M170 126C180 114 184 100 186 88"/>' +
+        '<path d="M22 220C32 214 40 204 44 194"/>' +
+        leaf(96, 142, -38, 26, 9) +
+        leaf(58, 178, 168, 24, 8) +
+        leaf(196, 96, -44, 22, 7) +
+        persimmon(90, 110, 14) +
+        persimmon(186, 76, 11) +
+        persimmon(44, 206, 9) +
+      '</g>' +
+    '</pattern></defs>' +
+    '<rect width="460" height="900" fill="url(#bgp)"/>';
+  }
+
+  /* 2 · 대나무 숲 / 竹林 */
+  function artBamboo() {
+    var s = '<defs><pattern id="bgp" width="222" height="330" patternUnits="userSpaceOnUse">';
+    /* culms — soft vertical bands, joints cut in paper */
+    s += '<g fill="currentColor" stroke="none">' +
+      '<rect x="39" y="-20" width="12" height="370"/>' +
+      '<rect x="131" y="-20" width="9" height="370"/>' +
+      '<rect x="197" y="-20" width="5" height="370"/>' +
+      '</g>';
+    s += '<g stroke="#F4F1EA" fill="none" stroke-linecap="butt">' +
+      '<path d="M37 46h16M37 124h16M37 206h16M37 288h16" stroke-width="1.5"/>' +
+      '<path d="M129 80h13M129 164h13M129 252h13" stroke-width="1.3"/>' +
+      '<path d="M195 24h9M195 112h9M195 204h9M195 296h9" stroke-width="1"/>' +
+      '</g>';
+    /* leaves */
+    s += '<g stroke="currentColor" fill="none" stroke-linecap="round">';
+    s += '<path d="M54 46c10-7 18-11 26-13" stroke-width=".9"/>';
+    s += leaf(58, 47, -18, 42, 8) + leaf(56, 45, -48, 34, 7) + leaf(60, 49, 12, 30, 6);
+    s += '<path d="M40 124c-12 4-20 10-26 18" stroke-width=".9"/>';
+    s += leaf(36, 126, 196, 38, 7) + leaf(34, 127, 166, 30, 6);
+    s += '<path d="M140 166c12-8 22-13 32-15" stroke-width=".85"/>';
+    s += leaf(146, 165, -22, 36, 7) + leaf(144, 167, -50, 28, 6);
+    s += '<path d="M134 254c-12 3-20 9-26 16" stroke-width=".85"/>';
+    s += leaf(132, 256, 190, 32, 6);
+    s += '<path d="M200 114c10-6 18-10 26-12" stroke-width=".7"/>';
+    s += leaf(202, 113, -14, 26, 6);
+    s += '</g></pattern></defs>' +
+      '<rect width="460" height="900" fill="url(#bgp)"/>';
+    return s;
+  }
+
+  /* 3 · 바다 / 海 — seigaiha scales & horizon */
+  function artSea() {
+    var s = '<g stroke="currentColor" stroke-width=".95">';
+    var R = 54, rows = Math.ceil(900 / R) + 1;
+    for (var r = 0; r <= rows; r++) {
+      var y = r * R;
+      var off = (r % 2) ? R : 0;
+      for (var x = off - R * 2; x < 460 + R; x += R * 2) {
+        s += '<circle cx="' + x + '" cy="' + y + '" r="' + R + '" fill="#F4F1EA" stroke="none"/>';
+        for (var k = 1; k <= 4; k++) {
+          s += '<circle cx="' + x + '" cy="' + y + '" r="' + pn(R * (0.24 + k * 0.19)) + '" fill="none"/>';
+        }
+      }
+    }
+    s += '</g>';
+    s += '<g stroke="currentColor" fill="none" stroke-linecap="round">' +
+      '<path d="M0 616H460" stroke-width=".9" opacity=".55"/>' +
+      '<path d="M0 646H460" stroke-width=".7" opacity=".32"/>' +
+      '</g>';
+    return s;
+  }
+
+  /* 4 · 로바다야끼 / 炉端焼き — charcoal grill, embers, rising smoke */
+  function artRobata() {
+    var s = '<defs><pattern id="bgp" width="300" height="300" patternUnits="userSpaceOnUse">' +
+      '<g stroke="currentColor" fill="none" stroke-linecap="round">';
+    /* grill trough */
+    s += '<path d="M88 150h124" stroke-width="1.5"/>';
+    s += '<path d="M94 150v44h112v-44" stroke-width="1.1"/>';
+    /* grate bars */
+    var bars = '';
+    for (var x = 106; x <= 194; x += 17.5) {
+      bars += '<path d="M' + pn(x) + ' 153v38" stroke-width=".85"/>';
+    }
+    s += '<g opacity=".95">' + bars + '</g>';
+    s += '<path d="M96 168h108M96 182h108" stroke-width=".55" opacity=".8"/>';
+    /* charcoal + embers */
+    s += '<path d="M100 188h10M114 190h12M130 186h9M144 189h11M160 186h9M172 190h10" stroke-width="2.3"/>';
+    /* legs */
+    s += '<path d="M112 196v16M188 196v16" stroke-width="1.5"/>';
+    s += '<path d="M102 213h96" stroke-width="1"/>';
+    /* smoke */
+    s += '<path d="M140 144c-13-24 10-34 2-54s11-30 3-44" stroke-width=".9" opacity=".85"/>';
+    s += '<path d="M172 142c-9-16 7-24 2-38" stroke-width=".85" opacity=".7"/>';
+    s += '</g><g fill="currentColor" stroke="none">' +
+      '<circle cx="110" cy="193" r="1.4"/><circle cx="130" cy="194" r="1.2"/>' +
+      '<circle cx="156" cy="193" r="1.5"/><circle cx="180" cy="194" r="1.2"/>' +
+      '</g></pattern></defs>' +
+      '<rect width="460" height="900" fill="url(#bgp)"/>';
+    return s;
+  }
+
+  /* 5 · 스스키와 만월 / ススキと満月 — pampas grass & full moon */
+  function artPampas() {
+    var s = '<g stroke="currentColor" fill="none" stroke-linecap="round">';
+    s += '<circle cx="344" cy="146" r="56" stroke-width="1.1"/>';
+    s += '</g>';
+    s += '<g stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="1">';
+    s += '<path d="M54 900c-4-88 8-150 34-214"/>';
+    s += '<path d="M96 900c-2-78 10-132 32-186"/>';
+    s += '<path d="M136 900c0-70 8-118 26-166"/>';
+    s += '<path d="M330 900c4-72 16-120 36-160"/>';
+    s += '<path d="M376 900c2-60 12-100 30-136"/>';
+    s += '<path d="M420 900c4-52 14-86 28-118"/>';
+    s += '</g>';
+    s += '<g stroke="currentColor" fill="none" stroke-linecap="round" stroke-width=".85">';
+    s += plume(88, 686, 14, 58, 72, -4);
+    s += plume(128, 714, 13, 50, 66, 2);
+    s += plume(162, 736, 11, 44, 58, -2);
+    s += plume(366, 740, 13, 48, 62, 6);
+    s += plume(406, 764, 11, 42, 56, 8);
+    s += plume(448, 782, 10, 38, 52, 10);
+    s += '</g>';
+    s += '<g fill="currentColor" stroke="none">' +
+      '<circle cx="90" cy="624" r="1.4"/><circle cx="164" cy="690" r="1.2"/>' +
+      '<circle cx="368" cy="690" r="1.3"/><circle cx="446" cy="740" r="1.2"/>' +
+      '</g>';
+    return s;
+  }
+
+  /* 6 · 매화 / 梅 */
+  function artPlum() {
+    return '<defs><pattern id="bgp" width="250" height="260" patternUnits="userSpaceOnUse" patternTransform="rotate(6)">' +
+      '<g stroke="currentColor" fill="none" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M-20 244C42 232 68 192 120 174S206 132 268 74"/>' +
+        '<path d="M92 196C114 184 130 172 142 156"/>' +
+        '<path d="M198 134C212 124 222 110 224 96"/>' +
+        '<path d="M120 174C106 162 94 158 80 160"/>' +
+        '<path d="M170 108C162 98 158 88 158 78"/>' +
+        blossom(144, 150, 19, -10) +
+        blossom(226, 94, 15, 26) +
+        blossom(74, 158, 13, 6) +
+        blossom(28, 206, 10, -28) +
+        '<circle cx="158" cy="74" r="3.4"/>' +
+      '</g>' +
+    '</pattern></defs>' +
+    '<rect width="460" height="900" fill="url(#bgp)"/>';
+  }
+
+  var ART = {
+    '#C0583F': { op: 0.10, make: artPersimmon, pie: '10 130 380 380' },
+    '#58775B': { op: 0.105, make: artBamboo, pie: '10 130 380 380' },
+    '#3A5A78': { op: 0.09, make: artSea, pie: '10 130 380 380', pieOp: 0.34 },
+    '#383530': { op: 0.075, make: artRobata, pie: '-115 27 400 400' },
+    '#B6833A': { op: 0.10, make: artPampas, pie: '0 440 460 460' },
+    '#9E5663': { op: 0.105, make: artPlum, pie: '10 130 380 380' }
+  };
+
+  var bgTimer = 0, bgBuilt = '';
+
+  function applyBackground() {
+    if (!bgArt) return;
+    var art = ART[S.theme];
+    var show = !!(S.bg && art);
+    if (show) {
+      clearTimeout(bgTimer);
+      if (bgBuilt !== S.theme) {
+        bgBuilt = S.theme;
+        bgArt.innerHTML = '<svg viewBox="0 0 460 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+          '<g class="art" opacity="' + art.op + '">' + art.make() + '</g></svg>';
+      }
+      /* force a reflow so the fade-in restarts when the art is swapped */
+      if (bgArt.offsetWidth === -1) { /* no-op, keeps linters quiet */ }
+      setClass(bgArt, 'is-on', true);
+    } else {
+      setClass(bgArt, 'is-on', false);
+      clearTimeout(bgTimer);
+      bgTimer = setTimeout(function () {
+        if (!hasClass(bgArt, 'is-on')) { bgArt.innerHTML = ''; bgBuilt = ''; }
+      }, 620);
+    }
+    buildPieArt();
+  }
+
+  /* ---- the same motif, lightly inked and masked inside the pie wedge ---- */
+  var pieArtKey = '';
+
+  function buildPieArt() {
+    if (!pieArtG) return;
+    var art = ART[S.theme];
+    if (!(S.bg && art)) {
+      if (pieArtKey) { pieArtG.textContent = ''; pieArtKey = ''; }
+      pieArtG.style.opacity = '0';
+      return;
+    }
+    if (pieArtKey !== S.theme) {
+      pieArtKey = S.theme;
+      var uid = 'piePat';
+      var markup = art.make()
+        .replace(/id="bgp"/g, 'id="' + uid + '"')
+        .replace(/url\(#bgp\)/g, 'url(#' + uid + ')');
+      /* let the tile repeat past the art's own canvas so the disc can centre on a motif */
+      markup = markup.replace('<rect width="460" height="900" fill="url(#' + uid + ')"/>',
+        '<rect x="-500" y="-500" width="1700" height="2000" fill="url(#' + uid + ')"/>');
+      var src = '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" ' +
+        'viewBox="' + (art.pie || '10 130 380 380') + '" preserveAspectRatio="xMidYMid slice">' + markup + '</svg>';
+      var node = null;
+      try {
+        var doc = new DOMParser().parseFromString(src, 'image/svg+xml');
+        if (doc && doc.documentElement && !doc.querySelector('parsererror')) {
+          node = document.importNode(doc.documentElement, true);
+        }
+      } catch (e) {}
+      pieArtG.textContent = '';
+      if (node) pieArtG.appendChild(node);
+    }
+    pieArtG.style.opacity = String(art.pieOp || 0.22);
+  }
+
+  /* =========================================================
+     audio — tiny WebAudio kit (mechanical tick / gentle chime)
+     ========================================================= */
+  var AudioKit = (function () {
+    var ctx = null, noiseBuf = null;
+    var alarmGain = null, alarmRepeat = null, alarmActive = false;
+    var lastTickAt = 0;
+
+    function ensure() {
+      if (!ctx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        try { ctx = new AC(); } catch (e) { return null; }
+        var len = Math.floor(ctx.sampleRate * 0.06);
+        noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+        var d = noiseBuf.getChannelData(0);
+        for (var i = 0; i < len; i++) {
+          d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2);
+        }
+      }
+      if (ctx.state === 'suspended') {
+        try {
+          var r = ctx.resume();
+          if (r && r.catch) r.catch(function () {});
+        } catch (e) {}
+      }
+      return ctx;
+    }
+
+    function click(strength) {
+      if (!S.sound) return;
+      var nowMs = (window.performance && performance.now) ? performance.now() : Date.now();
+      if (nowMs - lastTickAt < 18) return;
+      lastTickAt = nowMs;
+      var c = ensure(); if (!c || !noiseBuf) return;
+      var t = c.currentTime + 0.001;
+      var vol = (strength == null ? 1 : strength) * 0.55;
+
+      var src = c.createBufferSource();
+      src.buffer = noiseBuf;
+      var bp = c.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 2650;
+      bp.Q.value = 8;
+      var g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.0025);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.042);
+      src.connect(bp); bp.connect(g); g.connect(c.destination);
+      src.start(t); src.stop(t + 0.06);
+
+      var o = c.createOscillator();
+      o.type = 'square';
+      o.frequency.setValueAtTime(1450, t);
+      var g2 = c.createGain();
+      g2.gain.setValueAtTime(0.055 * (strength == null ? 1 : strength), t);
+      g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.022);
+      o.connect(g2); g2.connect(c.destination);
+      o.start(t); o.stop(t + 0.03);
+    }
+
+    function scheduleBar(c, t0) {
+      var seq = [
+        [0.00, 1046.50], [0.13, 1318.51], [0.26, 1567.98], [0.39, 2093.00],
+        [0.60, 1567.98], [0.73, 1318.51], [0.86, 1046.50], [0.99, 783.99],
+        [1.20, 1046.50], [1.33, 1567.98], [1.46, 2093.00]
+      ];
+      var lp = c.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 4200;
+      lp.Q.value = 0.6;
+      lp.connect(alarmGain);
+      for (var i = 0; i < seq.length; i++) {
+        var st = t0 + seq[i][0], f = seq[i][1];
+        var o = c.createOscillator();
+        o.type = 'square';
+        o.frequency.setValueAtTime(f, st);
+        var g = c.createGain();
+        g.gain.setValueAtTime(0.0001, st);
+        g.gain.exponentialRampToValueAtTime(0.16, st + 0.012);
+        g.gain.setValueAtTime(0.16, st + 0.075);
+        g.gain.exponentialRampToValueAtTime(0.0001, st + 0.115);
+        o.connect(g); g.connect(lp);
+        o.start(st); o.stop(st + 0.14);
+      }
+      return 1.65;
+    }
+
+    function startAlarm() {
+      if (!S.sound) return;
+      var c = ensure(); if (!c) return;
+      stopAlarm();
+      alarmActive = true;
+      alarmGain = c.createGain();
+      alarmGain.gain.value = 0.9;
+      alarmGain.connect(c.destination);
+
+      var t0 = c.currentTime + 0.03;
+      scheduleBar(c, t0);
+      alarmRepeat = setInterval(function () {
+        if (!alarmActive || !ctx) return;
+        scheduleBar(ctx, ctx.currentTime + 0.03);
+      }, 1700);
+    }
+
+    function stopAlarm() {
+      if (alarmRepeat) clearInterval(alarmRepeat);
+      alarmRepeat = null;
+      if (alarmGain && ctx) {
+        try {
+          var g = alarmGain;
+          g.gain.cancelScheduledValues(ctx.currentTime);
+          g.gain.setValueAtTime(g.gain.value || 0.0001, ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.06);
+          setTimeout(function () { try { g.disconnect(); } catch (e) {} }, 120);
+        } catch (e) {}
+      }
+      alarmGain = null;
+      alarmActive = false;
+    }
+
+    function unlock() { ensure(); }
+
+    return { click: click, startAlarm: startAlarm, stopAlarm: stopAlarm, unlock: unlock };
+  })();
+  function vibrate(pattern) {
+    try {
+      if (navigator.vibrate) navigator.vibrate(pattern);
+    } catch (e) {}
+  }
+
+  /* =========================================================
+     dial scale
+     ========================================================= */
+  var scaleKey = '';
+
+  function svgEl(name, attrs) {
+    var el = document.createElementNS('http://www.w3.org/2000/svg', name);
+    for (var k in attrs) {
+      if (attrs.hasOwnProperty(k)) el.setAttribute(k, attrs[k]);
+    }
+    return el;
+  }
+
+  /* the dial face never changes: 12 major ticks every 30°, four minor ticks
+     between each pair — 60 ticks around a 60-minute circle, whatever the
+     duration (25 min, 90 min, 3 h) */
+  function currentScale() {
+    return { dial: 60, major: 5, minor: 1 };
+  }
+
+  function buildScale() {
+    var sc = currentScale();
+    if (scaleKey === 'm60') return sc;
+    scaleKey = 'm60';
+
+    ticksG.textContent = '';
+    var fragT = document.createDocumentFragment();
+    var n = Math.round(sc.dial / sc.minor);
+    var i;
+    for (i = 0; i < n; i++) {
+      var t = i * sc.minor;
+      var deg = (t / sc.dial) * 360;
+      var isMajor = Math.abs(t / sc.major - Math.round(t / sc.major)) < 1e-6;
+      var p1 = polar(isMajor ? R_MAJ_IN : R_MIN_IN, deg);
+      var p2 = polar(isMajor ? R_MAJ_OUT : R_MIN_OUT, deg);
+      fragT.appendChild(svgEl('line', {
+        x1: p1[0].toFixed(2), y1: p1[1].toFixed(2),
+        x2: p2[0].toFixed(2), y2: p2[1].toFixed(2),
+        stroke: isMajor ? COL.major : COL.minor,
+        'stroke-width': isMajor ? 2.6 : 1.2,
+        'stroke-linecap': 'round'
+      }));
+    }
+    /* start tick — follows the theme colour */
+    var top = polar(R_MAJ_IN - 1, 0), top2 = polar(R_MAJ_OUT + 1, 0);
+    topTickEl = svgEl('line', {
+      x1: top[0].toFixed(2), y1: top[1].toFixed(2),
+      x2: top2[0].toFixed(2), y2: top2[1].toFixed(2),
+      stroke: S.theme,
+      'stroke-width': 2.2, 'stroke-linecap': 'round'
+    });
+    fragT.appendChild(topTickEl);
+    ticksG.appendChild(fragT);
+
+    /* the ring carries ticks only — never a number, at any duration */
+    if (numsG) numsG.textContent = '';
+    return sc;
+  }
+
+  /* a wedge this close to full is drawn as a perfect circle instead — a
+     hair-thin sliver at 12 o'clock read as a seam */
+  var PIE_FULL = 0.9985;
+
+  function wedgePath(f) {
+    if (f >= PIE_FULL) {
+      return 'M ' + CX + ' ' + (CY - R_PIE) +
+        ' A ' + R_PIE + ' ' + R_PIE + ' 0 1 1 ' + CX + ' ' + (CY + R_PIE) +
+        ' A ' + R_PIE + ' ' + R_PIE + ' 0 1 1 ' + CX + ' ' + (CY - R_PIE) + ' Z';
+    }
+    var endDeg = 360 * f;
+    var p = polar(R_PIE, endDeg);
+    var large = endDeg > 180 ? 1 : 0;
+    return 'M ' + CX + ' ' + CY + ' L ' + CX + ' ' + (CY - R_PIE) +
+      ' A ' + R_PIE + ' ' + R_PIE + ' 0 ' + large + ' 1 ' +
+      p[0].toFixed(2) + ' ' + p[1].toFixed(2) + ' Z';
+  }
+
+  /* the outer arc alone — keeps the rim crisp without inking the radial cut */
+  function arcPath(f) {
+    if (f >= PIE_FULL) return '';
+    var endDeg = 360 * f;
+    var p = polar(R_PIE, endDeg);
+    var large = endDeg > 180 ? 1 : 0;
+    return 'M ' + CX + ' ' + (CY - R_PIE) +
+      ' A ' + R_PIE + ' ' + R_PIE + ' 0 ' + large + ' 1 ' +
+      p[0].toFixed(2) + ' ' + p[1].toFixed(2);
+  }
+
+  function pieFraction() {
+    if (S.mode === 'idle') {
+      return S.totalMs > 60 * MIN_MS ? 1 : clampNum(S.totalMs / (60 * MIN_MS), 0, 1);
+    }
+    if (S.mode === 'done') return 0;
+    if (S.totalMs <= 0) return 0;
+    return clampNum(S.remainMs / S.totalMs, 0, 1);
+  }
+
+  function paintPie() {
+    var f = pieFraction();
+    if (!f) {
+      pieEl.setAttribute('d', '');
+      pieEl.setAttribute('opacity', '0');
+      pieEdge.setAttribute('d', '');
+      pieEdge.setAttribute('opacity', '0');
+      pieClipPath.setAttribute('d', '');
+      return;
+    }
+    var d = wedgePath(f);
+    pieEl.setAttribute('opacity', '1');
+    pieEl.setAttribute('d', d);
+    var arc = arcPath(f);
+    pieEdge.setAttribute('opacity', arc ? '1' : '0');
+    pieEdge.setAttribute('d', arc);
+    pieClipPath.setAttribute('d', d);
+  }
+
+  /* =========================================================
+     paint
+     ========================================================= */
+  var csColor = '';
+
+  function paintCs() {
+    var c = (S.mode === 'idle') ? '#A79F92' : S.theme;
+    if (c !== csColor) {
+      csColor = c;
+      setStyle(digitsCs, 'color', c);
+    }
+  }
+
+  function paintTime() {
+    var idle = (S.mode === 'idle');
+    var ms = idle ? S.totalMs : S.remainMs;
+    var p = clockParts(ms);
+    digitsMain.textContent = p.main;
+    digitsCs.textContent = idle ? '.00' : p.cs;
+    setClass(digitsEl, 'hours', p.hours);
+    setClass(lcd, 'is-idle', idle);
+    paintCs();
+
+    if (idle) {
+      var vm = Math.max(60, Math.round(S.totalMs / MIN_MS));
+      dial.setAttribute('aria-valuemax', String(vm));
+      dial.setAttribute('aria-valuenow', String(Math.round(S.totalMs / MIN_MS)));
+      dial.setAttribute('aria-valuetext', humanMin(S.totalMs / MIN_MS));
+    } else {
+      dial.setAttribute('aria-valuemax', '60');
+      dial.setAttribute('aria-valuetext', '남은 ' + humanMin(Math.ceil(S.remainMs / MIN_MS)));
+    }
+    paintDocumentTitle();
+  }
+
+  var lastTitle = '';
+  function paintDocumentTitle() {
+    var t;
+    if (S.mode === 'running' || S.mode === 'paused') {
+      var p = clockParts(S.remainMs);
+      t = (S.mode === 'paused' ? '⏸ ' : '') + p.main + ' · ' + S.name;
+    } else if (S.mode === 'done') {
+      t = "TIME'S UP! · " + S.name;
+    } else {
+      t = (S.name && S.name !== 'FOCUS') ? (S.name + ' · 집중') : '집중 · FOCUS';
+    }
+    if (t !== lastTitle) { lastTitle = t; document.title = t; }
+  }
+
+  function paintAll() {
+    buildScale();
+    paintTime();
+    paintPie();
+    paintModeUI();
+    fitDial();
+  }
+
+  function paintModeUI() {
+    var active = (S.mode === 'running' || S.mode === 'paused' || S.mode === 'done');
+    setClass(document.body, 'is-run', active);
+    setClass(document.body, 'is-running', S.mode === 'running');
+    setClass(document.body, 'is-paused', S.mode === 'paused');
+    setClass(document.body, 'is-done', S.mode === 'done');
+
+    setStyle(nameDot, 'backgroundColor', (S.mode === 'paused') ? '#A79F92' : S.theme);
+
+    nameStatic.textContent = S.name;
+    fitName();
+
+    if (S.mode === 'running') {
+      statusEl.textContent = '';
+      lcd.setAttribute('aria-label', '일시정지 · 길게 누르면 리셋 · 一時停止');
+      lcd.title = '누르면 일시정지 · 길게 누르면 리셋';
+      lcd.removeAttribute('aria-haspopup');
+    } else if (S.mode === 'paused') {
+      statusEl.textContent = '일시정지 · 一時停止';
+      lcd.setAttribute('aria-label', '계속 · 길게 누르면 리셋 · 再開');
+      lcd.title = '누르면 계속 · 길게 누르면 리셋';
+      lcd.removeAttribute('aria-haspopup');
+    } else if (S.mode === 'done') {
+      statusEl.textContent = '완료 · 完了';
+      lcd.setAttribute('aria-label', '완료 · 完了');
+      lcd.title = '';
+      lcd.removeAttribute('aria-haspopup');
+    } else {
+      statusEl.textContent = '';
+      lcd.setAttribute('aria-label', '남은 시간 입력 · 時間入力');
+      lcd.title = '누르면 시간 입력';
+      lcd.setAttribute('aria-haspopup', 'dialog');
+    }
+  }
+
+  /* ---- title: grow to a safe max-width, then shrink the type to fit ---- */
+  function measureName(txt, fs) {
+    nameMeasure.style.fontSize = fs + 'px';
+    nameMeasure.textContent = txt.length ? txt : 'FOCUS';
+    return nameMeasure.getBoundingClientRect().width;
+  }
+
+  function fitName() {
+    if (!nameRow || !nameMeasure) return;
+    var txt = nameInput.value || 'FOCUS';
+    var rowW = nameRow.clientWidth || 320;
+    var maxW = Math.max(150, Math.min(rowW - 24, 430));
+
+    /* idle — input box follows the text, type shrinks past the max width */
+    nameInput.style.fontSize = '';
+    var base = parseFloat(getComputedStyle(nameInput).fontSize) || 22;
+    var fs = base;
+    while (fs > 13 && measureName(txt, fs) > maxW - 12) fs -= 0.5;
+    fs = Math.max(13, fs);
+    var tw = Math.ceil(measureName(txt, fs)) + 10;
+    nameInput.style.fontSize = fs + 'px';
+    nameInput.style.width = Math.min(maxW, Math.max(46, tw)) + 'px';
+
+    /* running — static label keeps one line at the largest size that fits */
+    nameStatic.style.fontSize = '';
+    var baseSt = parseFloat(getComputedStyle(nameStatic).fontSize) || 24;
+    var fsSt = baseSt;
+    while (fsSt > 13 && measureName(txt, fsSt) > maxW) fsSt -= 0.5;
+    nameStatic.style.fontSize = Math.max(13, fsSt) + 'px';
+  }
+
+  /* ---- the dial takes the smaller of the row width and a share of the
+     height left over between the title and the clock (0.65 leaves the
+     spacers around it comfortable and balanced), so the gaps above and
+     below it keep the same proportion in idle and running.
+     In the landscape desk-clock layout the dial owns its own half of the
+     screen, so it simply fills that half up to 560px. ---- */
+  function isWide() {
+    var w = window.innerWidth || document.documentElement.clientWidth || 0;
+    var h = window.innerHeight || document.documentElement.clientHeight || 0;
+    return w >= 700 && w > h;
+  }
+
+  function setDialSize(size) {
+    if (size < 120) size = 120;
+    var px = size + 'px';
+    if (dialWrap.style.width !== px) {
+      dialWrap.style.width = px;
+      dialWrap.style.height = px;
+    }
+  }
+
+  function fitDial() {
+    if (!dialRow || !dialWrap) return;
+    var w, h, size;
+
+    if (isWide()) {
+      w = dialRow.clientWidth;
+      h = dialRow.clientHeight;
+      if (dialRow.style.height) dialRow.style.height = '';
+      if (w > 0 && h > 0) {
+        size = Math.floor(Math.min(w - 14, h - 14, 560));
+        setDialSize(size);
+        return;
+      }
+    } else if (dialRow.style.height) {
+      /* back from landscape: let CSS give the row its 240px again */
+      dialRow.style.height = '';
+    }
+
+    w = dialRow.clientWidth;
+    if (w <= 0) w = dialWrap.clientWidth;
+    if (stageEl) {
+      var fixed = nameRow.offsetHeight + subInput.offsetHeight +
+                  lcd.offsetHeight + statusEl.offsetHeight +
+                  (idleOnly ? idleOnly.offsetHeight + 6 : 0);
+      h = stageEl.clientHeight - fixed;
+    } else {
+      h = dialRow.clientHeight;
+    }
+    if (w <= 0 || h <= 0) return;
+    size = Math.floor(Math.min(w, h * 0.65));
+    setDialSize(size);
+    if (dialRow.style.height !== size + 'px') dialRow.style.height = size + 'px';
+  }
+
+  /* =========================================================
+     timer engine
+     ========================================================= */
+  function clearFinish() {
+    if (S.finishTimer) {
+      clearTimeout(S.finishTimer);
+      S.finishTimer = 0;
+    }
+  }
+
+  function startTimer() {
+    if (S.mode === 'running') return;
+    if (S.mode === 'paused') { resumeTimer(); return; }
+
+    S.name = (nameInput.value || '').replace(/^\s+|\s+$/g, '') || 'FOCUS';
+    if (S.name.length > NAME_MAX) S.name = S.name.slice(0, NAME_MAX);
+    nameInput.value = S.name;
+    fitName();
+
+    if (S.totalMs < MIN_MS) S.totalMs = MIN_MS;
+    S.remainMs = S.totalMs;
+    S.startedAt = Date.now();
+    S.endAt = nowMs() + S.remainMs;
+    S.mode = 'running';
+
+    addRecent(S.name, Math.round(S.totalMs / 1000));
+    AudioKit.unlock();
+    AudioKit.click(1.2);
+    requestNotifyPermission();
+
+    paintAll();
+    dial.setAttribute('aria-valuenow', '0');
+    try {
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      window.scrollTo(0, 0);
+    } catch (e) {}
+    clearFinish();
+    S.finishTimer = setTimeout(function () {
+      if (S.mode === 'running' && nowMs() >= S.endAt) {
+        S.remainMs = 0;
+        complete();
+      }
+    }, S.remainMs + 30);
+
+    caf(S.raf);
+    S.raf = raf(loop);
+  }
+
+  function loop() {
+    if (S.mode !== 'running') return;
+    var now = nowMs();
+    var remain = S.endAt - now;
+    if (remain <= 0) {
+      S.remainMs = 0;
+      paintTime(); paintPie();
+      complete();
+      return;
+    }
+    S.remainMs = remain;
+    paintTime();
+    paintPie();
+    S.raf = raf(loop);
+  }
+
+  function pauseTimer() {
+    if (S.mode !== 'running') return;
+    S.remainMs = Math.max(0, S.endAt - nowMs());
+    S.mode = 'paused';
+    caf(S.raf);
+    clearFinish();
+    AudioKit.click(0.8);
+    vibrate(12);
+    paintAll();
+  }
+
+  function resumeTimer() {
+    if (S.mode !== 'paused') return;
+    S.endAt = nowMs() + S.remainMs;
+    S.mode = 'running';
+    AudioKit.unlock();
+    AudioKit.click(0.9);
+    paintAll();
+    clearFinish();
+    S.finishTimer = setTimeout(function () {
+      if (S.mode === 'running' && nowMs() >= S.endAt) {
+        S.remainMs = 0;
+        complete();
+      }
+    }, S.remainMs + 30);
+    caf(S.raf);
+    S.raf = raf(loop);
+  }
+
+  function stopToIdle() {
+    caf(S.raf);
+    clearFinish();
+    AudioKit.stopAlarm();
+    S.mode = 'idle';
+    S.remainMs = S.totalMs;
+    S.endAt = 0;
+    paintAll();
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+
+  function complete() {
+    if (S.mode === 'done') return;
+    caf(S.raf);
+    clearFinish();
+    S.mode = 'done';
+    S.remainMs = 0;
+    paintAll();
+    AudioKit.startAlarm();
+    vibrate([220, 90, 220, 90, 320]);
+    notifyDone();
+
+    var started = S.startedAt ? new Date(S.startedAt) : null;
+    var startedText = started ? pad2(started.getHours()) + ':' + pad2(started.getMinutes()) : '—';
+    var wrap = document.createElement('div');
+    wrap.innerHTML =
+      '<div class="alarm-head">TIME\u2019S UP</div>' +
+      '<div class="alarm-sub">집중 시간이 끝났습니다 · 集中時間終了</div>' +
+      '<div class="alarm-name"></div>' +
+      '<div class="alarm-grid">' +
+        '<div class="alarm-row"><span>집중 시간</span><b></b></div>' +
+        '<div class="alarm-row"><span>시작</span><b></b></div>' +
+        '<div class="wide">확인을 누르면 알람이 멈춥니다 · 確認で停止</div>' +
+      '</div>';
+    wrap.querySelector('.alarm-name').textContent = S.name;
+    var strongs = wrap.querySelectorAll('.alarm-grid b');
+    strongs[0].textContent = fmtDuration(S.totalMs / 1000);
+    strongs[1].textContent = startedText;
+
+    openPanel({
+      variant: 'dialog',
+      split: true,
+      dismissible: false,
+      title: '집중 완료',
+      titleJp: '完了',
+      node: wrap,
+      buttons: [
+        { label: '확인', jp: '確認', value: 'ok' },
+        { label: '다시 시작', jp: 'もう一度', value: 'restart', primary: true }
+      ]
+    }, function (v) {
+      AudioKit.stopAlarm();
+      S.mode = 'idle';
+      S.remainMs = S.totalMs;
+      if (v === 'restart') {
+        paintAll();
+        startTimer();
+      } else {
+        paintAll();
+      }
+    });
+  }
+
+  function nowMs() {
+    return Date.now();
+  }
+
+  /* =========================================================
+     dial interaction — touch + mouse (no PointerEvent on iOS 9)
+     ========================================================= */
+  var dragging = false;
+
+  function applyMinutes(m, fromDrag) {
+    m = clampNum(Math.round(m), 1, 60);
+    var next = m * MIN_MS;
+    if (next === S.totalMs) return;
+    S.totalMs = next;
+    S.remainMs = next;
+    paintTime();
+    paintPie();
+    if (fromDrag) {
+      AudioKit.click(1);
+      vibrate(10);
+    }
+  }
+
+  function pointToMinutes(clientX, clientY) {
+    var r = dial.getBoundingClientRect();
+    var x = (clientX - r.left) / (r.width || 1) * 400;
+    var y = (clientY - r.top) / (r.height || 1) * 400;
+    var deg = Math.atan2(x - CX, CY - y) * 180 / Math.PI;
+    if (deg < 0) deg += 360;
+    var m = Math.round(deg / 6);
+    if (m === 0) m = 60;
+    return m;
+  }
+
+  function dialBegin(cx, cy) {
+    if (S.mode !== 'idle') return;
+    AudioKit.unlock();
+    dragging = true;
+    setClass(document.body, 'dragging', true);
+    S.lastDragMin = null;
+    var m = pointToMinutes(cx, cy);
+    S.lastDragMin = m;
+    applyMinutes(m, true);
+  }
+
+  function dialMove(cx, cy) {
+    if (!dragging || S.mode !== 'idle') return;
+    var m = pointToMinutes(cx, cy);
+    if (m !== S.lastDragMin) {
+      S.lastDragMin = m;
+      applyMinutes(m, true);
+    }
+  }
+
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    S.lastDragMin = null;
+    setClass(document.body, 'dragging', false);
+  }
+
+  dial.addEventListener('touchstart', function (e) {
+    if (S.mode !== 'idle') return;
+    if (!e.touches || !e.touches.length) return;
+    if (e.preventDefault) e.preventDefault();
+    dialBegin(e.touches[0].clientX, e.touches[0].clientY);
+  }, false);
+
+  dial.addEventListener('touchmove', function (e) {
+    if (!e.touches || !e.touches.length) return;
+    if (e.preventDefault) e.preventDefault();
+    dialMove(e.touches[0].clientX, e.touches[0].clientY);
+  }, false);
+
+  dial.addEventListener('touchend', function () { endDrag(); }, false);
+  dial.addEventListener('touchcancel', function () { endDrag(); }, false);
+
+  dial.addEventListener('mousedown', function (e) {
+    if (S.mode !== 'idle') return;
+    if (e.button != null && e.button !== 0) return;
+    if (e.preventDefault) e.preventDefault();
+    dialBegin(e.clientX, e.clientY);
+  }, false);
+
+  document.addEventListener('mousemove', function (e) {
+    dialMove(e.clientX, e.clientY);
+  }, false);
+
+  document.addEventListener('mouseup', function () { endDrag(); }, false);
+
+  dial.addEventListener('keydown', function (e) {
+    if (S.mode !== 'idle') return;
+    var k = keyName(e);
+    var cur = Math.round(S.totalMs / MIN_MS);
+    var next = null;
+    if (k === 'ArrowUp' || k === 'ArrowRight') next = cur + 1;
+    else if (k === 'ArrowDown' || k === 'ArrowLeft') next = cur - 1;
+    else if (k === 'PageUp') next = cur + 5;
+    else if (k === 'PageDown') next = cur - 5;
+    else if (k === 'Home') next = 1;
+    else if (k === 'End') next = 60;
+    if (next === null) return;
+    e.preventDefault();
+    applyMinutes(next, true);
+  });
+
+  /* =========================================================
+     duration setters
+     ========================================================= */
+  function setTotal(totalMin) {
+    totalMin = clampNum(Math.round(totalMin), 1, 24 * 60);
+    S.totalMs = totalMin * MIN_MS;
+    S.remainMs = S.totalMs;
+    paintAll();
+  }
+
+  function applyManual(h, m) {
+    h = clampNum(parseInt(h, 10) || 0, 0, 24);
+    m = clampNum(parseInt(m, 10) || 0, 0, 59);
+    var total = h * 60 + m;
+    if (h >= 24) total = 24 * 60;
+    if (total < 1) total = 1;
+    S.name = ((nameInput.value || '').replace(/^\s+|\s+$/g, '') || 'FOCUS').slice(0, NAME_MAX);
+    nameInput.value = S.name;
+    fitName();
+    setTotal(total);
+    AudioKit.click(0.9);
+    vibrate(8);
+  }
+
+  /* tap / click the clock to type a time ---------------------- */
+  function openTimeDialog() {
+    if (S.mode !== 'idle') return;
+    var totalMin = Math.round(S.totalMs / MIN_MS);
+    var h0 = Math.floor(totalMin / 60), m0 = totalMin % 60;
+
+    var wrap = document.createElement('div');
+    wrap.className = 'time-dialog';
+    wrap.innerHTML =
+      '<div class="time-row">' +
+        '<label class="time-cell">' +
+          '<input class="time-num" id="tH" type="number" min="0" max="24" step="1" value="' + h0 + '" aria-label="시">' +
+          '<span>시 · 時</span>' +
+        '</label>' +
+        '<span class="time-colon">:</span>' +
+        '<label class="time-cell">' +
+          '<input class="time-num" id="tM" type="number" min="0" max="59" step="1" value="' + pad2(m0) + '" aria-label="분">' +
+          '<span>분 · 分</span>' +
+        '</label>' +
+      '</div>';
+
+    var getH = function () { var el = $('#tH', wrap); return el ? el.value : h0; };
+    var getM = function () { var el = $('#tM', wrap); return el ? el.value : m0; };
+
+    openPanel({
+      variant: 'dialog',
+      split: true,
+      title: '시간 설정',
+      titleJp: '時間設定',
+      node: wrap,
+      buttons: [
+        { label: '취소', jp: 'キャンセル', value: 'cancel' },
+        { label: '적용', jp: '適用', value: 'ok', primary: true }
+      ],
+      onOpen: function () {
+        var tH = $('#tH', wrap), tM = $('#tM', wrap);
+        var both = [tH, tM], i;
+        for (i = 0; i < both.length; i++) {
+          if (!both[i]) continue;
+          both[i].addEventListener('keydown', function (e) {
+            var k = keyName(e);
+            if (k === 'Enter') { e.preventDefault(); closePanel('ok'); }
+            else if (k === 'ArrowUp' || k === 'ArrowDown') { e.preventDefault(); }
+          }, false);
+        }
+        try { if (tH) tH.focus(); } catch (e1) {}
+        try { if (tH) tH.select(); } catch (e2) {}
+      }
+    }, function (v) {
+      if (v === 'ok') applyManual(getH(), getM());
+    });
+  }
+
+  /* ---- clock gestures: tap toggles pause/resume, a held press resets ---- */
+  var holdTimer = 0, holdAt = null, holdFired = false, suppressUntil = 0, resetFlash = 0;
+  var lastTouchAt = 0;
+
+  function holdable() { return S.mode === 'running' || S.mode === 'paused'; }
+
+  function fireHold() {
+    holdTimer = 0;
+    holdAt = null;
+    holdFired = true;
+    setClass(lcd, 'is-hold', false);
+    /* swallow the mouse click / synthetic tap click that follows a reset,
+       but never a fresh tap on the clock */
+    suppressUntil = Date.now() + 450;
+    AudioKit.click(0.6);
+    vibrate([12, 36, 16]);
+    stopToIdle();                         /* straight back to the time screen */
+    setClass(lcd, 'is-reset', true);
+    clearTimeout(resetFlash);
+    resetFlash = setTimeout(function () { setClass(lcd, 'is-reset', false); }, 460);
+  }
+
+  function armHold() {
+    if (!holdable()) return;
+    clearTimeout(resetFlash);
+    setClass(lcd, 'is-reset', false);
+    setClass(lcd, 'is-hold', true);
+    if (holdTimer) clearTimeout(holdTimer);
+    holdTimer = setTimeout(fireHold, HOLD_MS);
+  }
+
+  function cancelHold() {
+    if (holdTimer) { clearTimeout(holdTimer); holdTimer = 0; }
+    holdAt = null;
+    setClass(lcd, 'is-hold', false);
+  }
+
+  function clockTap(fromTouch) {
+    if (!fromTouch && Date.now() < suppressUntil) return;
+    if (S.mode === 'idle') openTimeDialog();
+    else if (S.mode === 'running') pauseTimer();
+    else if (S.mode === 'paused') resumeTimer();
+  }
+
+  lcd.addEventListener('touchstart', function (e) {
+    lastTouchAt = Date.now();
+    if (!holdable()) return;
+    if (!e.touches || !e.touches.length) return;
+    holdAt = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    holdFired = false;
+    armHold();
+  }, false);
+
+  lcd.addEventListener('touchmove', function (e) {
+    if (!holdAt || !e.touches || !e.touches.length) return;
+    if (Math.abs(e.touches[0].clientX - holdAt.x) > 12 ||
+        Math.abs(e.touches[0].clientY - holdAt.y) > 12) cancelHold();
+  }, false);
+
+  lcd.addEventListener('touchend', function (e) {
+    lastTouchAt = Date.now();
+    cancelHold();
+    var fired = holdFired;
+    holdFired = false;
+    if (e.cancelable && e.preventDefault) e.preventDefault();  /* no 300ms tap delay */
+    lastTouchAt = Date.now();
+    if (fired) return;
+    clockTap(true);
+  }, false);
+
+  lcd.addEventListener('touchcancel', function () {
+    lastTouchAt = Date.now();
+    cancelHold();
+    holdFired = false;
+  }, false);
+
+  document.addEventListener('mouseup', function () {
+    if (!holdTimer) return;
+    cancelHold();
+  }, false);
+
+  lcd.addEventListener('mousedown', function (e) {
+    if (e.button != null && e.button !== 0) return;
+    if (!holdable()) return;
+    holdFired = false;
+    armHold();
+  }, false);
+
+  lcd.addEventListener('click', function () {
+    if (Date.now() - lastTouchAt < 1000) return;
+    clockTap();
+  }, false);
+
+  lcd.addEventListener('contextmenu', function (e) {
+    if (holdable() && e.preventDefault) e.preventDefault();
+  }, false);
+
+  lcd.addEventListener('keydown', function (e) {
+    var k = keyName(e);
+    if (k === 'Enter' || k === ' ') {
+      e.preventDefault();
+      e.stopPropagation();
+      clockTap();
+    }
+  }, false);
+
+  /* a small tap helper for the buttons: no 300ms delay, no tap-zoom */
+  function bindTap(el, fn) {
+    if (!el) return;
+    var startAt = null, moved = false;
+    el.addEventListener('touchstart', function (e) {
+      lastTouchAt = Date.now();
+      moved = false;
+      if (e.touches && e.touches.length) {
+        startAt = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      }
+    }, false);
+    el.addEventListener('touchmove', function (e) {
+      if (!startAt || !e.touches || !e.touches.length) return;
+      if (Math.abs(e.touches[0].clientX - startAt.x) > 10 ||
+          Math.abs(e.touches[0].clientY - startAt.y) > 10) moved = true;
+    }, false);
+    el.addEventListener('touchend', function (e) {
+      lastTouchAt = Date.now();
+      startAt = null;
+      if (moved) return;
+      if (e.cancelable && e.preventDefault) e.preventDefault();
+      fn(e);
+    }, false);
+    el.addEventListener('click', function (e) {
+      if (Date.now() - lastTouchAt < 1000) return;
+      fn(e);
+    }, false);
+  }
+
+  /* =========================================================
+     inputs
+     ========================================================= */
+  nameInput.addEventListener('input', function () {
+    fitName();
+    nameStatic.textContent = (nameInput.value || '').replace(/^\s+|\s+$/g, '') || 'FOCUS';
+    S.name = (nameInput.value || '').replace(/^\s+|\s+$/g, '') || 'FOCUS';
+  });
+  nameInput.addEventListener('keydown', function (e) {
+    if (keyName(e) === 'Enter') { e.preventDefault(); nameInput.blur(); }
+  });
+
+  /* subtitle — tap the line under the title and type your own */
+  subInput.addEventListener('input', function () {
+    S.sub = subInput.value.slice(0, 24);
+    writeStore(K_SUB, S.sub);
+  });
+  subInput.addEventListener('blur', function () {
+    var v = subInput.value.replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+    if (!v) v = SUB_DEFAULT;
+    subInput.value = v;
+    S.sub = v;
+    writeStore(K_SUB, v);
+  });
+  subInput.addEventListener('keydown', function (e) {
+    if (keyName(e) === 'Enter') { e.preventDefault(); subInput.blur(); }
+  });
+
+  bindTap(btnStart, function () { startTimer(); });
+  bindTap(menuSettings, function () { openSettings(); });
+  bindTap(menuHistory, function () { openHistory(); });
+  bindTap(panelClose, function () { closePanel('cancel'); });
+
+  /* =========================================================
+     sheets
+     ========================================================= */
+  var panelDone = null;
+  var panelDismissible = true;
+
+  function openPanel(opts, done) {
+    if (panelDone) {
+      var prev = panelDone;
+      panelDone = null;
+      prev('cancel');
+    }
+    panelDone = done || null;
+    panelDismissible = opts.dismissible !== false;
+
+    var isDialog = (opts.variant === 'dialog');
+    setClass(panel, 'is-dialog', isDialog);
+    setClass(overlay, 'is-center', isDialog);
+    panelClose.style.display = panelDismissible ? '' : 'none';
+
+    panelTitle.textContent = '';
+    panelTitle.appendChild(document.createTextNode(opts.title || '알림'));
+    if (opts.titleJp) {
+      var jp = document.createElement('span');
+      jp.className = 'jp';
+      jp.textContent = opts.titleJp;
+      panelTitle.appendChild(jp);
+    }
+
+    panelBody.textContent = '';
+    panelBody.scrollTop = 0;
+    if (opts.node) panelBody.appendChild(opts.node);
+    else if (opts.html) panelBody.innerHTML = opts.html;
+
+    panelFoot.textContent = '';
+    setClass(panelFoot, 'is-split', !!opts.split);
+    var buttons = opts.buttons || [{ label: '닫기', jp: '閉じる', value: 'cancel' }];
+    var i;
+    for (i = 0; i < buttons.length; i++) {
+      (function (b) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn' + (b.primary ? ' primary' : '');
+        btn.appendChild(document.createTextNode(b.label));
+        if (b.jp) {
+          var j = document.createElement('span');
+          j.className = 'jp';
+          j.textContent = b.jp;
+          btn.appendChild(j);
+        }
+        bindTap(btn, function () { closePanel(b.value); });
+        panelFoot.appendChild(btn);
+      })(buttons[i]);
+    }
+    if (isDialog) paintPrimaryButtons();
+
+    overlay.hidden = false;
+    if (opts.onOpen) { try { opts.onOpen(panelBody); } catch (e) {} }
+    var focusTarget = isDialog ? ($('.btn', panelFoot) || panel) : panel;
+    try { if (focusTarget && focusTarget.focus) focusTarget.focus(); } catch (e2) {}
+  }
+
+  function paintPrimaryButtons() {
+    var c = themeColors(S.theme);
+    var prim = $$('.panel-foot .btn.primary'), i;
+    for (i = 0; i < prim.length; i++) {
+      var pb = prim[i];
+      pb.style.backgroundColor = S.theme;
+      pb.style.borderColor = S.theme;
+      pb.style.color = c.on;
+      pb.style.boxShadow = '0 12px 20px -15px ' + c.deep;
+      var jp = pb.querySelector('.jp');
+      if (jp) { jp.style.color = c.on; jp.style.opacity = '.72'; }
+    }
+  }
+
+  function closePanel(value) {
+    overlay.hidden = true;
+    setClass(panel, 'is-dialog', false);
+    setClass(panelFoot, 'is-split', false);
+    setClass(overlay, 'is-center', false);
+    var r = panelDone;
+    panelDone = null;
+    if (r) r(value);
+  }
+
+  overlay.addEventListener('click', function (e) {
+    if (e.target === overlay && panelDismissible) closePanel('cancel');
+  }, false);
+
+  document.addEventListener('keydown', function (e) {
+    if (!overlay.hidden && keyName(e) === 'Escape') {
+      e.preventDefault();
+      if (panelDismissible) closePanel('cancel');
+    }
+  }, false);
+
+  /* ---- settings ---- */
+  function openSettings() {
+    var wrap = document.createElement('div');
+    wrap.innerHTML =
+      '<section class="sec">' +
+        '<h3 class="sec-h">테마 색 <span class="jp">テーマ</span></h3>' +
+        '<div class="swatches" id="swatches"></div>' +
+        '<div class="custom-row">' +
+          '<input class="color-native" id="colorNative" type="color" value="' + S.theme.toLowerCase() + '" aria-label="색상 선택 · 色">' +
+          '<input class="hex-in" id="hexIn" type="text" maxlength="7" spellcheck="false" autocomplete="off" aria-label="색상 코드 · カラーコード" value="' + S.theme + '">' +
+        '</div>' +
+      '</section>' +
+      '<section class="sec">' +
+        '<h3 class="sec-h">타이머 배경 <span class="jp">タイマー背景</span></h3>' +
+        '<div class="toggle-row">' +
+          '<div class="toggle-text">' +
+            '<b>배경 패턴<span class="jp">背景</span></b>' +
+            '<small>프리셋 색에서만 표시 · プリセットのみ</small>' +
+          '</div>' +
+          '<button class="switch" id="bgSwitch" type="button" role="switch" aria-checked="' + (S.bg ? 'true' : 'false') + '" aria-label="타이머 배경 · タイマー背景"></button>' +
+        '</div>' +
+      '</section>' +
+      '<section class="sec">' +
+        '<h3 class="sec-h">소리 <span class="jp">サウンド</span></h3>' +
+        '<div class="toggle-row">' +
+          '<div class="toggle-text">' +
+            '<b>타이머 소리<span class="jp">音</span></b>' +
+            '<small>틱 소리와 완료 알람 · 音とアラーム</small>' +
+          '</div>' +
+          '<button class="switch" id="soundSwitch" type="button" role="switch" aria-checked="' + (S.sound ? 'true' : 'false') + '" aria-label="타이머 소리 · 音"></button>' +
+        '</div>' +
+      '</section>';
+
+    openPanel({
+      title: '설정',
+      titleJp: '設定',
+      node: wrap,
+      buttons: [{ label: '닫기', jp: '閉じる', value: 'cancel' }],
+      onOpen: function (body) {
+        var swWrap = $('#swatches', body);
+        var colorNative = $('#colorNative', body), hexIn = $('#hexIn', body);
+        var bgSwitch = $('#bgSwitch', body);
+        var soundSwitch = $('#soundSwitch', body);
+
+        bindTap(soundSwitch, function () {
+          S.sound = !S.sound;
+          writeStore(K_SOUND, S.sound ? '1' : '0');
+          soundSwitch.setAttribute('aria-checked', S.sound ? 'true' : 'false');
+          paintSwitchChrome();
+          if (!S.sound) AudioKit.stopAlarm();
+          else { AudioKit.unlock(); AudioKit.click(1); }
+          vibrate(6);
+        });
+
+        bindTap(bgSwitch, function () {
+          S.bg = !S.bg;
+          writeStore(K_BG, S.bg ? '1' : '0');
+          bgSwitch.setAttribute('aria-checked', S.bg ? 'true' : 'false');
+          paintSwitchChrome();
+          applyBackground();
+          AudioKit.click(0.7);
+          vibrate(6);
+        });
+
+        var i;
+        for (i = 0; i < THEMES.length; i++) {
+          (function (t) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'sw';
+            b.setAttribute('data-hex', t.hex);
+            b.setAttribute('aria-pressed', t.hex === S.theme ? 'true' : 'false');
+            b.title = t.hex;
+            var dot = document.createElement('i');
+            dot.style.backgroundColor = t.hex;
+            var ko = document.createElement('b');
+            ko.textContent = t.ko;
+            var jp = document.createElement('small');
+            jp.textContent = t.jp;
+            b.appendChild(dot);
+            b.appendChild(ko);
+            b.appendChild(jp);
+            bindTap(b, function () {
+              applyTheme(t.hex, true);
+              AudioKit.click(0.8);
+            });
+            swWrap.appendChild(b);
+          })(THEMES[i]);
+        }
+        paintSwatchChrome();
+        if (!colorSupported()) setClass(document.body, 'no-color-picker', true);
+
+        if (colorNative) {
+          colorNative.addEventListener('input', function () {
+            var hex = normHex(colorNative.value);
+            if (!hex) return;
+            applyTheme(hex, true);
+          }, false);
+        }
+
+        if (hexIn) {
+          hexIn.addEventListener('input', function () {
+            var hex = normHex(hexIn.value);
+            if (hex) {
+              applyTheme(hex, true);
+              if (colorNative) colorNative.value = hex.toLowerCase();
+              hexIn.setAttribute('aria-invalid', 'false');
+            } else {
+              hexIn.setAttribute('aria-invalid', 'true');
+            }
+          }, false);
+          hexIn.addEventListener('keydown', function (e) {
+            if (keyName(e) === 'Enter') { e.preventDefault(); hexIn.blur(); }
+          }, false);
+        }
+      }
+    });
+  }
+
+  /* iOS 9 Safari has no <input type="color"> */
+  function colorSupported() {
+    try {
+      var i = document.createElement('input');
+      i.setAttribute('type', 'color');
+      if (!i.type) return false;
+      i.value = '#000000';
+      return (i.type === 'color' && i.value === '#000000');
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /* ---- recents ---- */
+  function openHistory() {
+    var wrap = document.createElement('div');
+    var list = document.createElement('ul');
+    list.className = 'recent-list';
+    list.id = 'recentList';
+    wrap.appendChild(list);
+
+    var clearBtn = document.createElement('button');
+    clearBtn.type = 'button';
+    clearBtn.className = 'link-btn';
+    clearBtn.textContent = '전체 삭제 · 全削除';
+    bindTap(clearBtn, function () {
+      if (!recents.length) return;
+      openPanel({
+        variant: 'dialog',
+        split: true,
+        title: '기록 삭제',
+        titleJp: '履歴削除',
+        html: '<p class="confirm-lead">최근 타이머를 모두 지울까요?</p>' +
+              '<p class="confirm-sub">이 기기에 저장된 기록 ' + recents.length + '개가 삭제됩니다.</p>',
+        buttons: [
+          { label: '취소', jp: 'キャンセル', value: 'cancel' },
+          { label: '모두 삭제', jp: '全削除', value: 'clear', primary: true }
+        ]
+      }, function (v) {
+        if (v === 'clear') {
+          recents = [];
+          saveRecents();
+          renderRecents(list);
+          openHistory();
+        }
+      });
+    });
+    wrap.appendChild(clearBtn);
+
+    openPanel({
+      title: '기록',
+      titleJp: '履歴',
+      node: wrap,
+      buttons: [{ label: '닫기', jp: '閉じる', value: 'cancel' }]
+    });
+    renderRecents(list);
+  }
+
+  /* =========================================================
+     recents data
+     ========================================================= */
+  var recents = [];
+
+  function loadRecents() {
+    var raw = readStore(K_RECENTS);
+    if (!raw) return [];
+    var arr;
+    try { arr = JSON.parse(raw); } catch (e) { return []; }
+    if (!arr || typeof arr.length !== 'number') return [];
+    var out = [];
+    var i;
+    for (i = 0; i < arr.length && out.length < 10; i++) {
+      var r = arr[i];
+      if (r && typeof r.name === 'string' && typeof r.durationSeconds === 'number' &&
+          isFinite(r.durationSeconds) && r.durationSeconds > 0) {
+        out.push(r);
+      }
+    }
+    return out;
+  }
+
+  function saveRecents() {
+    try { writeStore(K_RECENTS, JSON.stringify(recents)); } catch (e) {}
+  }
+
+  function addRecent(name, seconds) {
+    var n = (name || 'FOCUS').replace(/^\s+|\s+$/g, '') || 'FOCUS';
+    var out = [];
+    var i;
+    for (i = 0; i < recents.length; i++) {
+      var r = recents[i];
+      if (r.name.toLowerCase() === n.toLowerCase() &&
+          Math.round(r.durationSeconds) === Math.round(seconds)) continue;
+      out.push(r);
+    }
+    out.unshift({ name: n, durationSeconds: Math.round(seconds), timestamp: Date.now() });
+    recents = out.slice(0, 10);
+    saveRecents();
+  }
+
+  function relTime(ts) {
+    var d = new Date(ts);
+    var now = new Date();
+    if (d.toDateString() === now.toDateString()) {
+      return '오늘 ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    }
+    var y = new Date(now.getTime() - 86400000);
+    if (d.toDateString() === y.toDateString()) return '어제';
+    return (d.getMonth() + 1) + '/' + d.getDate();
+  }
+
+  function renderRecents(listEl) {
+    listEl = listEl || $('#recentList');
+    if (!listEl) return;
+    listEl.textContent = '';
+    if (!recents.length) {
+      var li0 = document.createElement('li');
+      li0.className = 'recent-empty';
+      li0.textContent = '아직 기록이 없습니다 · 記録なし';
+      listEl.appendChild(li0);
+      return;
+    }
+    var i;
+    for (i = 0; i < recents.length; i++) {
+      (function (r, idx) {
+        var li = document.createElement('li');
+        li.className = 'recent-row';
+        if (S.mode === 'idle' &&
+            r.name.toLowerCase() === S.name.toLowerCase() &&
+            Math.round(r.durationSeconds * 1000) === Math.round(S.totalMs)) {
+          li.className += ' active';
+        }
+
+        var main = document.createElement('button');
+        main.type = 'button';
+        main.className = 'recent-main';
+        main.title = relTime(r.timestamp);
+        var dot = document.createElement('span');
+        dot.className = 'r-dot';
+        dot.setAttribute('aria-hidden', 'true');
+        var nm = document.createElement('span');
+        nm.className = 'r-name';
+        nm.textContent = r.name;
+        var tm = document.createElement('span');
+        tm.className = 'r-time';
+        tm.textContent = fmtDuration(r.durationSeconds);
+        main.appendChild(dot);
+        main.appendChild(nm);
+        main.appendChild(tm);
+        bindTap(main, function () {
+          loadRecent(idx);
+          closePanel('ok');
+        });
+
+        var play = document.createElement('button');
+        play.type = 'button';
+        play.className = 'mini';
+        play.textContent = '▶';
+        play.title = '바로 시작';
+        play.setAttribute('aria-label', r.name + ' ' + fmtDuration(r.durationSeconds) + ' 바로 시작');
+        bindTap(play, function () {
+          loadRecent(idx);
+          closePanel('ok');
+          startTimer();
+        });
+
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'mini';
+        del.textContent = '×';
+        del.title = '삭제';
+        del.setAttribute('aria-label', '기록 삭제');
+        bindTap(del, function () {
+          recents.splice(idx, 1);
+          saveRecents();
+          renderRecents(listEl);
+        });
+
+        li.appendChild(main);
+        li.appendChild(play);
+        li.appendChild(del);
+        listEl.appendChild(li);
+      })(recents[i], i);
+    }
+  }
+
+  function loadRecent(idx) {
+    var r = recents[idx];
+    if (!r) return;
+    S.name = r.name.slice(0, NAME_MAX);
+    S.totalMs = clampNum(r.durationSeconds * 1000, MIN_MS, DAY_MS);
+    S.remainMs = S.totalMs;
+    nameInput.value = S.name;
+    fitName();
+    paintAll();
+    AudioKit.click(0.9);
+  }
+
+  /* =========================================================
+     keyboard shortcuts
+     ========================================================= */
+  document.addEventListener('keydown', function (e) {
+    if (!overlay.hidden) return;
+    var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    var k = keyName(e);
+    if (k === ' ' && tag === 'button') return;
+    if (k === ' ') {
+      e.preventDefault();
+      if (S.mode === 'idle') startTimer();
+      else if (S.mode === 'running') pauseTimer();
+      else if (S.mode === 'paused') resumeTimer();
+      return;
+    }
+    if (k === 'r' || k === 'R') {
+      e.preventDefault();
+      if (S.mode === 'idle') setTotal(25);
+      else if (S.mode !== 'done') stopToIdle();
+    }
+  }, false);
+
+  /* =========================================================
+     notifications
+     ========================================================= */
+  var notifyAsked = false;
+
+  function requestNotifyPermission() {
+    if (notifyAsked) return;
+    notifyAsked = true;
+    try {
+      if (!('Notification' in window)) return;
+      if (Notification.permission === 'default') {
+        var p = Notification.requestPermission();
+        if (p && p.catch) p.catch(function () {});
+      }
+    } catch (e) {}
+  }
+
+  function notifyDone() {
+    try {
+      if (!('Notification' in window)) return;
+      if (Notification.permission !== 'granted') return;
+      if (!document.hidden) return;
+      var n = new Notification("TIME'S UP", {
+        body: S.name + ' · ' + fmtDuration(S.totalMs / 1000) + ' 집중 완료',
+        tag: 'japandi-focus-timer',
+        silent: true
+      });
+      n.onclick = function () { try { window.focus(); n.close(); } catch (e) {} };
+    } catch (e) {}
+  }
+
+  /* =========================================================
+     visibility — keep the clock honest when returning
+     ========================================================= */
+  document.addEventListener('visibilitychange', function () {
+    if (S.mode === 'running') {
+      var remain = S.endAt - nowMs();
+      if (remain <= 0) {
+        S.remainMs = 0;
+        paintTime(); paintPie();
+        complete();
+      } else {
+        S.remainMs = remain;
+        paintTime(); paintPie();
+        caf(S.raf);
+        S.raf = raf(loop);
+      }
+    }
+  }, false);
+
+  /* =========================================================
+     first-gesture audio unlock (iOS Safari)
+     ========================================================= */
+  function unlockOnce() {
+    AudioKit.unlock();
+    document.removeEventListener('touchstart', unlockOnce, false);
+    document.removeEventListener('touchend', unlockOnce, false);
+    document.removeEventListener('mousedown', unlockOnce, false);
+    document.removeEventListener('keydown', unlockOnce, false);
+  }
+  document.addEventListener('touchstart', unlockOnce, false);
+  document.addEventListener('touchend', unlockOnce, false);
+  document.addEventListener('mousedown', unlockOnce, false);
+  document.addEventListener('keydown', unlockOnce, false);
+
+  /* =========================================================
+     layout
+     ========================================================= */
+  function fitViewport() {
+    if (!app) return;
+    var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+    var vw = window.innerWidth || document.documentElement.clientWidth || 0;
+    if (!vh) return;
+    var h = vh - 12;                       /* body padding, 6px top + 6px bottom */
+    if (vw >= 520 && h > 860) h = 860;     /* the framed card on big screens */
+    var px = Math.round(h) + 'px';
+    if (app.style.height !== px) app.style.height = px;
+  }
+
+  var fitQueued = false;
+  function queueFit() {
+    if (fitQueued) return;
+    fitQueued = true;
+    raf(function () {
+      fitQueued = false;
+      fitViewport();
+      fitName();
+      fitDial();
+    });
+  }
+
+  window.addEventListener('resize', queueFit, false);
+  window.addEventListener('orientationchange', function () {
+    queueFit();
+    setTimeout(function () { fitViewport(); fitDial(); }, 240);
+    setTimeout(function () { fitViewport(); fitDial(); }, 600);
+  }, false);
+
+  /* =========================================================
+     init
+     ========================================================= */
+  function init() {
+    S.name = 'FOCUS';
+    S.totalMs = 25 * MIN_MS;
+    S.remainMs = S.totalMs;
+    nameInput.value = 'FOCUS';
+    subInput.value = S.sub || SUB_DEFAULT;
+    recents = loadRecents();
+
+    buildScale();
+    applyTheme(S.theme, false);
+    paintAll();
+    fitViewport();
+    fitName();
+    fitDial();
+
+    setTimeout(function () { fitViewport(); fitName(); fitDial(); }, 80);
+    setTimeout(function () { fitViewport(); fitName(); fitDial(); }, 500);
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
