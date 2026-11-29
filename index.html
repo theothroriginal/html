@@ -193,17 +193,44 @@ body{
 }
 .wfoot .ft-time{ color:rgba(240,246,255,.86); }
 .wfoot .sep{ margin:0 .5em; opacity:.34; }
-.wfoot #ftPct{
+/* 숫자는 한 글자씩 고정폭 인라인 블록에 넣는다. 값이 바뀌어도 칸 폭이 그대로여서
+   매 프레임 좌우로 떨리지 않는다 (font-variant-numeric 이 없는 Safari 9 에서도
+   흔들리지 않는다). 글꼴이 바뀌지 않아 디자인도 그대로다. */
+.wfoot .dg,
+.wfoot .ds,
+.wfoot .dd{
   display:inline-block;
-  min-width:2.6em;
+  text-align:center;
+  letter-spacing:0;
+  -webkit-box-sizing:border-box;
+  box-sizing:border-box;
+}
+.wfoot .dg{ width:.57em; }
+.wfoot .ds{ width:.34em; }
+.wfoot .dd{ width:.28em; }
+.wfoot .pcsign{
+  display:inline-block;
+  width:.82em;
+  text-align:right;
+  letter-spacing:0;
+}
+.wfoot #ftPct{
+  display:none;
   text-align:center;
   font-weight:500;
+  white-space:nowrap;
+  letter-spacing:0;
+  -webkit-font-feature-settings:"tnum" 1;
+  font-variant-numeric:tabular-nums;
 }
 .wfoot #ftRem{
-  display:inline-block;
-  min-width:3.6em;
+  display:none;
   text-align:center;
   font-weight:500;
+  white-space:nowrap;
+  letter-spacing:0;
+  -webkit-font-feature-settings:"tnum" 1;
+  font-variant-numeric:tabular-nums;
 }
 .wfoot #ftOff{
   display:inline-block;
@@ -217,6 +244,8 @@ body{
 .calhead{
   position:relative;
   z-index:2;
+  -webkit-flex:0 0 auto;
+  flex:0 0 auto;
   display:-webkit-flex;
   display:flex;
   -webkit-align-items:flex-start;
@@ -383,6 +412,8 @@ body{
 .calfoot{
   position:relative;
   z-index:2;
+  -webkit-flex:0 0 auto;
+  flex:0 0 auto;
   text-align:center;
   padding:.72em .5em .92em .5em;
   font-size:.86em;
@@ -437,21 +468,19 @@ body{
   justify-content:space-between;
 }
 /* 좌(월)·우(요일) 배지: 글꼴 크기를 상속시키고(버튼 기본 13px 방지)
-   같은 width/height 로 두 배지를 완전히 같은 크기로 맞춘다 */
+   같은 width/height 로 두 배지를 완전히 같은 크기로 맞춘다.
+   ★ Safari 9 / iOS 9.3.5 는 <button> 을 flex 컨테이너로 만들지 못한다
+     (자식이 위쪽에 붙는다). 그래서 배지 상자는 display:block 로 두고
+     안쪽 .dbin(표) + .dbcell(표 칸, vertical-align:middle)이 세로 중앙을
+     맡는다. 버튼/디브 모두 같은 구조라 좌우 배지가 똑같이 정렬된다. */
 .dbadge{
   -webkit-flex:0 0 auto;
   flex:0 0 auto;
+  display:block;
   width:4.3em;
   height:4.3em;
   padding:0;
-  display:-webkit-flex;
-  display:flex;
-  -webkit-flex-direction:column;
-  flex-direction:column;
-  -webkit-align-items:center;
-  align-items:center;
-  -webkit-justify-content:center;
-  justify-content:center;
+  margin:0;
   border:1px solid rgba(255,255,255,.15);
   border-radius:.66em;
   background:rgba(255,255,255,.035);
@@ -460,8 +489,25 @@ body{
   line-height:1;
   color:#F4F8FF;
   text-align:center;
+  overflow:hidden;
   -webkit-box-sizing:border-box;
   box-sizing:border-box;
+}
+.dbin{
+  display:table;
+  width:100%;
+  height:100%;
+  table-layout:fixed;
+  border-collapse:collapse;
+  margin:0;
+  padding:0;
+}
+.dbcell{
+  display:table-cell;
+  vertical-align:middle;
+  text-align:center;
+  margin:0;
+  padding:0;
 }
 button.dbadge{
   -webkit-appearance:none;
@@ -470,6 +516,13 @@ button.dbadge{
   -webkit-tap-highlight-color:rgba(0,0,0,0);
 }
 button.dbadge:active{ background:rgba(255,255,255,.09); }
+/* 월 배지는 <div role="button"> 이다 — 구형 Safari 에서 <button> 안의
+   레이아웃(표 칸 정렬)이 어긎날 수 있는 경우를 아예 피한다 */
+.dmbadge{
+  cursor:pointer;
+  -webkit-tap-highlight-color:rgba(0,0,0,0);
+}
+.dmbadge:active{ background:rgba(255,255,255,.09); }
 /* 숫자(11)와 한자(日)는 잉크 높이가 비슷해 보이도록 크기를 조금 다르게,
    아래 캡션은 두 배지 모두 같은 크기로 둔다 */
 .dbnum{
@@ -1212,7 +1265,7 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
     </div>
 
     <div class="wfoot" id="clockFoot">
-      <span class="ft-time" id="ftTime">06:04:15</span><span class="sep" id="ftSep1">·</span><span id="ftPct">0%</span><span class="sep" id="ftSep2">·</span><span id="ftRem">-00:00</span><span id="ftOff">OFF</span>
+      <span class="ft-time" id="ftTime"></span><span class="sep" id="ftSep1">·</span><span id="ftPct"></span><span class="sep" id="ftSep2">·</span><span id="ftRem"></span><span id="ftOff">OFF</span>
     </div>
   </section>
 
@@ -1220,7 +1273,7 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
   <section class="widget w-cal" id="cardCal">
     <div class="aura"></div>
 
-    <div class="calhead">
+    <div class="calhead" id="calHead">
       <button class="mblock" id="btnMonth" type="button" aria-label="일력 보기로 전환">
         <span class="mrow"><span id="mNum">11</span><span class="munit">월</span></span>
         <span class="yyear"><span id="yNum">2026</span></span>
@@ -1232,17 +1285,19 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
       </div>
     </div>
 
-    <div class="calwrap">
+    <div class="calwrap" id="calWrap">
       <div class="calgrid" id="calGrid"></div>
     </div>
 
     <!-- ===== 일력(하루) 보기: 월 제목을 누르면 이 화면, 월 배지를 누르면 월별로 ===== -->
     <div class="dview" id="dailyView">
       <div class="dtop">
-        <button class="dbadge dmbadge" id="btnMonthBadge" type="button" aria-label="월별 달력으로 전환">
-          <span class="dbnum" id="dMon">11</span>
-          <span class="dbcap" id="dMonEn">NOV</span>
-        </button>
+        <div class="dbadge dmbadge" id="btnMonthBadge" role="button" tabindex="0" aria-label="월별 달력으로 전환">
+          <span class="dbin"><span class="dbcell">
+            <span class="dbnum" id="dMon">11</span>
+            <span class="dbcap" id="dMonEn">NOV</span>
+          </span></span>
+        </div>
 
         <div class="dmini">
           <div class="dmhead"><span class="dmy" id="dMiniY">2026</span></div>
@@ -1250,8 +1305,10 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
         </div>
 
         <div class="dbadge dwbadge" id="dWkBadge">
-          <span class="dbhan" id="dHan">日</span>
-          <span class="dbcap" id="dDowEn">SUN</span>
+          <span class="dbin"><span class="dbcell">
+            <span class="dbhan" id="dHan">日</span>
+            <span class="dbcap" id="dDowEn">SUN</span>
+          </span></span>
         </div>
       </div>
 
@@ -1593,6 +1650,8 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
   var elFtOff = document.getElementById('ftOff');
 
   var elGrid = document.getElementById('calGrid');
+  var elCalHead = document.getElementById('calHead');
+  var elCalWrap = document.getElementById('calWrap');
   var elMonthNum = document.getElementById('mNum');
   var elYearNum = document.getElementById('yNum');
   var elCalFoot = document.getElementById('calFoot');
@@ -1763,6 +1822,22 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
       guard++;
       el.style.fontSize = px.toFixed(1) + 'px';
     }
+  }
+
+  /* 시계 아래 상태줄: 가장 긴 상태(진행 중 = 시각 · % · 잔여)의 폭으로 글자 크기를 맞춘다.
+   OFF 상태에서 맞추면 진행 중에 넘치므로 잠시 진행 중 모양으로 측정한다. */
+  function fitClockFoot() {
+    if (!elClockFoot) { return; }
+    var d1 = elFtPct.style.display;
+    var d2 = elFtRem.style.display;
+    var d3 = elFtOff.style.display;
+    elFtPct.style.display = 'inline-block';
+    elFtRem.style.display = 'inline-block';
+    elFtOff.style.display = 'none';
+    fitFoot(elClockFoot);
+    elFtPct.style.display = d1;
+    elFtRem.style.display = d2;
+    elFtOff.style.display = d3;
   }
 
   /* ==========================================================
@@ -2007,11 +2082,93 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
     return null;
   }
 
-  function renderFoot(now, s) {
+  /* ---- 상태 표시줄 ----------------
+     %는 소수점 둘째 자리(64.25%), 잔여는 '-' 없이 1/100초까지(HH:MM:SS.cc).
+     숫자는 한 글자씩 고정폭 칸(span)에 넣고 바뀐 글자만 갈아 끼운다.
+     칸 폭이 고정이므로 값이 아무리 빨리 바뀌어도 글자가 좌우로 떨리지 않고,
+     갱신도 textContent 정도의 가벼운 DOM 쓰기만 한다(아이패드 미니 1 배려). */
+  var slotTime = [], slotPct = [], slotRem = [];
+
+  function fillSlots(el, tpl) {
+    while (el.firstChild) { el.removeChild(el.firstChild); }
+    var out = [], i, ch, sp;
+    for (i = 0; i < tpl.length; i++) {
+      ch = tpl.charAt(i);
+      sp = document.createElement('span');
+      sp.className = (ch === ':') ? 'ds' : ((ch === '.') ? 'dd' : 'dg');
+      sp.appendChild(document.createTextNode(ch));
+      sp._c = ch;
+      el.appendChild(sp);
+      out.push(sp);
+    }
+    return out;
+  }
+
+  function putSlots(arr, str) {
+    if (!arr || arr.length !== str.length) { return; }
+    var i, sp, ch;
+    for (i = 0; i < arr.length; i++) {
+      ch = str.charAt(i);
+      sp = arr[i];
+      if (sp._c !== ch) {
+        sp._c = ch;
+        sp.firstChild.nodeValue = ch;
+      }
+    }
+  }
+
+  function buildFoot() {
+    slotTime = fillSlots(elFtTime, '00:00:00');
+    slotPct = fillSlots(elFtPct, '00.00');
+    var s = document.createElement('span');
+    s.className = 'pcsign';
+    s.appendChild(document.createTextNode('%'));
+    elFtPct.appendChild(s);
+    slotRem = fillSlots(elFtRem, '00:00:00.00');
+  }
+
+  function two(n) {
+    n = Math.floor(n);
+    return n < 10 ? '0' + n : '' + n;
+  }
+
+  var lastFootMode = '';
+
+  function paintWork(now, s) {
     var pl = pal();
-    elFtTime.textContent = pad2(now.getHours()) + ':' + pad2(now.getMinutes()) + ':' + pad2(now.getSeconds());
+
+    /* % : 소수점 둘째 자리까지, 끝나기 전에 100.00 이 되지 않게 내림 */
+    var pv = s.prog * 100;
+    if (pv > 99.99) { pv = 99.99; }
+    if (pv < 0) { pv = 0; }
+    var cs = Math.floor(pv * 100 + 0.0000001);
+    if (cs > 9999) { cs = 9999; }
+    putSlots(slotPct, two(Math.floor(cs / 100)) + '.' + two(cs % 100));
+
+    /* 잔여 : 1/100초 단위 HH:MM:SS.cc ('-' 없음) */
+    var remMs = (s.end - s.cur) * 60000;
+    if (remMs < 0) { remMs = 0; }
+    var hc = Math.floor(remMs / 10);
+    var hh = Math.floor(hc / 360000);
+    hc -= hh * 360000;
+    var mm = Math.floor(hc / 6000);
+    hc -= mm * 6000;
+    var ss = Math.floor(hc / 100);
+    var cc = hc - ss * 100;
+    putSlots(slotRem, two(hh) + ':' + two(mm) + ':' + two(ss) + '.' + two(cc));
+
+    if (lastFootMode !== s.mode) {
+      lastFootMode = s.mode;
+      elFtPct.style.color = (s.mode === 'am') ? pl.c1t : pl.c2t;
+      elFtRem.style.color = (s.mode === 'am') ? pl.c2t : pl.c1t;
+    }
+  }
+
+  function renderFoot(now, s) {
+    putSlots(slotTime, two(now.getHours()) + ':' + two(now.getMinutes()) + ':' + two(now.getSeconds()));
 
     if (!s) {
+      lastFootMode = '';
       elFtSep1.style.display = 'inline';
       elFtPct.style.display = 'none';
       elFtSep2.style.display = 'none';
@@ -2020,22 +2177,20 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
       return;
     }
 
-    var pct = Math.floor(s.prog * 100);
-    if (pct > 99) { pct = 99; }
-    if (pct < 0) { pct = 0; }
-    var rem = Math.ceil(s.end - s.cur);
-    if (rem < 0) { rem = 0; }
-
-    elFtPct.textContent = pct + '%';
-    elFtPct.style.color = (s.mode === 'am') ? pl.c1t : pl.c2t;
-    elFtRem.textContent = '-' + pad2(Math.floor(rem / 60)) + ':' + pad2(rem % 60);
-    elFtRem.style.color = (s.mode === 'am') ? pl.c2t : pl.c1t;
+    paintWork(now, s);
 
     elFtSep1.style.display = 'inline';
     elFtPct.style.display = 'inline-block';
     elFtSep2.style.display = 'inline';
     elFtRem.style.display = 'inline-block';
     elFtOff.style.display = 'none';
+  }
+
+  /* 40ms 마다: 글자 칸의 숫자만 바꾼다 (레이아웃을 다시 계산하지 않는다) */
+  function footFast() {
+    var now = new Date();
+    var s = sessionAt(now);
+    if (s) { paintWork(now, s); }
   }
 
   var lastDayKey = '';
@@ -2092,14 +2247,15 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
 
     cell = 0;
     for (r = 0; r < 6; r++) {
-      html += '<tr class="crow">';
+      var cells = '', hasDay = false;
       for (i = 0; i < 7; i++) {
         cell++;
         dayNum = cell - firstDow;
         if (dayNum < 1 || dayNum > dim) {
-          html += '<td class="cc"></td>';
+          cells += '<td class="cc"></td>';
           continue;
         }
+        hasDay = true;
         cls = 'cc';
         if (i === 0) { cls += ' sun'; }
         if (i === 6) { cls += ' sat'; }
@@ -2107,11 +2263,13 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
         if (hname) { cls += ' hol'; }
         isToday = (y === ty && m === tm && dayNum === td);
         if (isToday) { cls += ' today'; }
-        html += '<td class="' + cls + '"' +
+        cells += '<td class="' + cls + '"' +
                 (hname ? ' title="' + hname + '"' : '') +
                 '><span class="dn">' + dayNum + '</span></td>';
       }
-      html += '</tr>';
+      /* 날짜가 없는 마지막 줄은 넣지 않는다 — 줄이 통째로 비면
+         표 높이를 나누는 계산에서 그 줄이 여백을 먹어 하단에 빈 칸이 생긴다 */
+      if (hasDay) { html += '<tr class="crow">' + cells + '</tr>'; }
     }
     html += '</tbody></table>';
 
@@ -2125,6 +2283,8 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
     var atMax = (y === MAX_Y && m === 11);
     elBtnPrev.disabled = atMin;
     elBtnNext.disabled = atMax;
+
+    fitCalendar();
   }
 
   function clampView(y, m) {
@@ -2227,6 +2387,7 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
 
     elRemNum = document.getElementById('remNum');
     fitFoot(elCalFoot);
+    fitCalendar();
   }
 
   function updateRem(now) {
@@ -2362,11 +2523,62 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
     }
   }
 
+  /* 월력 보기에서 달력 표가 위젯 높이를 꽉 차게 만든다.
+     Safari 9 / iOS 9.3.5 는 flex 자식 안의 height:100% 를 계산하지 못해
+     표가 내용 높이만큼만 차지하고 위로 붙어버린다(아래가 비어 보임).
+     게다가 남는 높이를 주마다 나누는 방식도 브라우저마다 달라서
+     하단에 빈 띠가 생긴다. 그래서 주(tr) 높이를 직접 계산해 넣고,
+     헤더·달력표·하단 D-day 가 위젯 안에서 꽉 차게 나눠지도록 한다. */
+  function fitCalendar() {
+    if (!elCalCard || !elCalHead || !elCalWrap || !elCalFoot) { return; }
+    var tbl = elGrid.getElementsByTagName('table')[0];
+    var rows = (tbl && tbl.tBodies && tbl.tBodies[0]) ?
+               tbl.tBodies[0].getElementsByTagName('tr') : [];
+    var i;
+
+    if (state.calView === 'daily') {
+      elCalWrap.style.height = '';
+      if (tbl) { tbl.style.height = ''; }
+      for (i = 0; i < rows.length; i++) { rows[i].style.height = ''; }
+      return;
+    }
+    if (!tbl || !rows.length) { return; }
+
+    var cardH = elCalCard.clientHeight;
+    if (cardH <= 0) { return; }
+    var avail = cardH - elCalHead.offsetHeight - elCalFoot.offsetHeight;
+    if (avail < 90) { return; }
+
+    elCalWrap.style.height = avail + 'px';
+
+    var cs = getComputedStyle(elCalWrap);
+    var pt = parseFloat(cs.paddingTop) || 0;
+    var pb = parseFloat(cs.paddingBottom) || 0;
+    var th = Math.floor(avail - pt - pb) - 1;
+    if (th < 60) { th = 60; }
+
+    /* 표 높이는 auto 로 두고 주 높이만 지정한다 → 남는 높이가 남지 않는다 */
+    tbl.style.height = 'auto';
+    for (i = 0; i < rows.length; i++) { rows[i].style.height = ''; }
+
+    var headH = 0;
+    var ths = tbl.getElementsByTagName('thead');
+    if (ths[0]) { headH = ths[0].offsetHeight; }
+
+    var rowH = Math.floor((th - headH) / rows.length);
+    if (rowH < 18) { rowH = 18; }
+    var extra = (th - headH) - rowH * rows.length;
+    for (i = 0; i < rows.length; i++) {
+      rows[i].style.height = (rowH + (i < extra ? 1 : 0)) + 'px';
+    }
+  }
+
   function applyView() {
     if (state.calView === 'daily') { addClass(elCalCard, 'daily'); }
     else { removeClass(elCalCard, 'daily'); }
     if (state.calView === 'daily') { renderDaily(); }
     fitHero();
+    fitCalendar();
   }
 
   function setView(v) {
@@ -2374,6 +2586,7 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
     save();
     applyView();
     fitFoot(elCalFoot);
+    fitCalendar();
   }
 
   /* ==========================================================
@@ -2435,6 +2648,7 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
     layoutRingRef();
     paintTimeColors();
     renderCalFoot();
+    lastFootMode = '';
     tick();
     ringMode = '';
     ringFramesReset();
@@ -2816,13 +3030,15 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
       cards[i].style.fontSize = fs + 'px';
     }
 
-    fitFoot(elClockFoot);
+    fitClockFoot();
     fitFoot(elCalFoot);
     fitHero();
+    fitCalendar();
   }
 
   function boot() {
     load();
+    buildFoot();
 
     var now = new Date();
     var v0 = clampView(now.getFullYear(), now.getMonth());
@@ -2846,9 +3062,16 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
     /* 일력 ↔ 월별 전환: 월 제목 / 월 배지를 누를 때 */
     elBtnMonth.onclick = function () { setView('daily'); };
     elBtnMonthBadge.onclick = function () { setView('month'); };
+    elBtnMonthBadge.onkeydown = function (e) {
+      var k = e.keyCode || e.which;
+      if (k === 13 || k === 32) {
+        if (e.preventDefault) { e.preventDefault(); }
+        setView('month');
+      }
+    };
 
     layout();
-    fitFoot(elClockFoot);
+    fitClockFoot();
     fitFoot(elCalFoot);
     renderCalFoot();
     applyView();
@@ -2856,10 +3079,11 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
     ringLoop();
 
     window.setInterval(tick, 1000);
+    window.setInterval(footFast, 40);
     window.setInterval(ringLoop, 80);
 
-    document.addEventListener('visibilitychange', function () { tick(); ringLoop(); });
-    window.addEventListener('focus', function () { tick(); ringLoop(); });
+    document.addEventListener('visibilitychange', function () { tick(); footFast(); ringLoop(); });
+    window.addEventListener('focus', function () { tick(); footFast(); ringLoop(); });
     window.addEventListener('resize', layout);
     window.addEventListener('orientationchange', function () {
       layout();
