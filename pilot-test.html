@@ -249,7 +249,7 @@ body.toc-pinned .sidebar .inner{opacity:1}
 
 /* ---------------- stage ---------------- */
 .stage{position:relative; overflow-y:auto; overflow-x:hidden; scroll-behavior:smooth; padding:0 0 0}
-.page{min-height:100%; padding:26px 32px 92px; display:flex; flex-direction:column; gap:14px;
+.page{min-height:100%; padding:26px 32px 92px; display:flex; flex-direction:column; gap:14px; justify-content:space-between;
   position:relative; scroll-margin-top:0}
 .page + .page{border-top:1px solid var(--line-soft)}
 .page-head{display:flex; align-items:flex-end; justify-content:space-between; gap:24px; padding:0 2px}
@@ -303,8 +303,8 @@ h1 .thin{font-weight:400; color:var(--sub); letter-spacing:-.02em}
 .note .mini-star{color:var(--star); font-size:10.5px; margin-left:4px; white-space:nowrap}
 
 /* page 1 grid */
-.bands{display:flex; flex-direction:column; gap:12px; flex:1; min-height:0}
-.band{display:grid; grid-template-columns:238px minmax(0,1fr); gap:24px; align-items:center; flex:1;
+.bands{display:flex; flex-direction:column; gap:12px; flex:0 0 auto}
+.band{display:grid; grid-template-columns:238px minmax(0,1fr); gap:24px; align-items:center; min-height:104px;
   position:relative; padding:18px 22px; border-radius:18px; border:1px solid var(--line); background:var(--panel);
   backdrop-filter:var(--blur); -webkit-backdrop-filter:var(--blur); box-shadow:var(--shadow), var(--inner);
   transition:border-color .2s var(--ease), background .3s var(--ease)}
@@ -332,7 +332,7 @@ h1 .thin{font-weight:400; color:var(--sub); letter-spacing:-.02em}
   font-size:12.9px; color:var(--sub); line-height:1.55}
 .band-notes .bn b{color:var(--ink); font-weight:640}
 .band-notes .mini-star{color:var(--star); margin-left:5px; white-space:nowrap; font-weight:600}
-.band-notes .mini-star svg{vertical-align:-1px; margin-right:2px}
+.band-notes .mini-star svg{width:11px;height:11px;display:inline-block;vertical-align:-1px; margin-right:2px}
 .flow{display:flex; align-items:center; gap:0; padding:15px 18px; border-radius:var(--r-md); border:1px solid var(--line);
   background:var(--panel); backdrop-filter:var(--blur); box-shadow:var(--inner)}
 .flow .lbl{font-size:10.5px; letter-spacing:.12em; color:var(--faint); font-weight:640; text-transform:uppercase;
@@ -412,6 +412,8 @@ html[data-theme="paper"] .bb-no{color:#2E5FA8; border-color:#C9D9F0; background:
 .mnemonic .spark{color:var(--star); font-size:10px; margin-left:-3px}
 .note .mini-star svg{vertical-align:-1px; margin-right:2px}
 
+.band-notes svg, .mn svg{width:11px;height:11px;flex:0 0 auto}
+svg{flex-shrink:0}
 /* highlight marks */
 mark, .hl{background:var(--mark); color:inherit; padding:0 .1em; border-radius:2px; -webkit-box-decoration-break:clone; box-decoration-break:clone}
 mark.key{background:var(--mark-strong)}
