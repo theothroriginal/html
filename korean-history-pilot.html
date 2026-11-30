@@ -529,6 +529,7 @@ html[data-theme="neo"] .toc-group.cur .toc-gh,html[data-theme="paper"] .toc-grou
   display:flex; flex-direction:column; justify-content:center; gap:2px}
 .tlcell.cent .c{font-family:var(--mono); font-size:12.8px; font-weight:640; color:var(--ink-strong)}
 .tlcell.cent .u{font-size:9px; letter-spacing:.1em; color:var(--faint); text-transform:uppercase}
+.ev{display:flex; flex-direction:column; gap:6px}
 .ev-item{font-size:12.4px; line-height:1.5; color:var(--ink); padding-left:9px; position:relative}
 .ev-item + .ev-item{border-top:1px solid var(--line-soft); padding-top:6px; margin-top:6px}
 .ev-item:before{content:""; position:absolute; left:0; top:.62em; width:3px;height:3px; border-radius:50%; background:var(--faint)}
@@ -590,10 +591,7 @@ html[data-theme="neo"] .ev-item .yr,html[data-theme="paper"] .ev-item .yr{color:
       <span id="pillTitle">선사 시대</span>
       <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
     </button>
-    <div class="pillmore" id="pillMore">
-      <button class="pillitem on" data-goto="p1"><span class="n">01</span>선사 시대</button>
-      <button class="pillitem" data-goto="p2"><span class="n">02</span>고조선 · 여러 나라</button>
-    </div>
+    <div class="pillmore" id="pillMore"></div>
   </nav>
 
   <!-- tidy single control bar -->
@@ -940,7 +938,9 @@ const TL = {
 const $  = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => [...r.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const strip = h => String(h).replace(/<[^>]+>/g,'');
+const strip = h => String(h).replace(/<[^>]+>/g,'')
+  .replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>')
+  .replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&nbsp;/g,' ');
 
 const I = {
   expand:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5M15 20h5v-5M20 9V4h-5M4 15v5h5"/></svg>',
@@ -1105,9 +1105,8 @@ function buildThemeCards(){
   $('#themeCards').innerHTML = THEMES.map(t=>`
     <button class="tcard${currentTheme()===t.id?' on':''}" data-th="${t.id}">
       <div class="tpv" data-th="${t.id}">
+        <div class="prow"><i class="acc"></i><i></i></div>
         <div class="prow"><i></i><i></i></div>
-        <div class="prow"><i class="acc"></i></div>
-        <div class="prow"><i></i></div>
         <div class="pbot"><i></i><i class="acc"></i></div>
       </div>
       <div class="tct"><b>${t.name}</b><span>${t.desc}</span></div>
@@ -1173,7 +1172,7 @@ function markText(text, terms){
 
 function openSearch(){
   searchScroll = stage.scrollTop;
-  document.querySelectorAll('.navpill.open').forEach(p=>p.classList.remove('open'));
+  closePill();
   openOv('searchOvl');
   const inp = $('#searchInput');
   inp.value = '';
@@ -1321,13 +1320,23 @@ function gotoPage(pid){
   stage.scrollTo({top: pg.offsetTop - 6, behavior:'smooth'});
 }
 
+const PAGES = [
+  {id:'p1', no:'01', label:'선사 시대'},
+  {id:'p2', no:'02', label:'고조선 · 여러 나라'}
+];
+let pillPage = null;
 function setPill(pid){
-  const num = pid==='p2' ? '02' : '01';
-  const label = pid==='p2' ? '고조선 · 여러 나라' : '선사 시대';
-  const pn = $('#pillNo'), pt = $('#pillTitle');
-  if(pn.textContent !== num) pn.textContent = num;
-  if(pt.textContent !== label) pt.textContent = label;
-  $$('.pillitem').forEach(b=>b.classList.toggle('on', b.dataset.goto===pid));
+  if(pillPage === pid) return;
+  pillPage = pid;
+  const cur = PAGES.find(p=>p.id===pid) || PAGES[0];
+  $('#pillNo').textContent = cur.no;
+  $('#pillTitle').textContent = cur.label;
+  $('#pillMore').innerHTML = PAGES.filter(p=>p.id!==pid).map(p=>
+    `<button class="pillitem" data-goto="${p.id}"><span class="n">${p.no}</span>${p.label}</button>`).join('');
+}
+function closePill(){
+  $('#navPill').classList.remove('open');
+  $('#pillMain').setAttribute('aria-expanded','false');
 }
 
 function setupSpy(){
@@ -1436,7 +1445,7 @@ function renderTL(){
         <div class="tlcell cent"><span class="c">${esc(r.c)}</span>${d.unit==='구분'?`<span class="u">${d.unit}</span>`:''}</div>
         ${r.cells.map(cell=>{
           if(isGhost) return `<div class="tlcell ghost">${esc(d.ghostMsg||'')}</div>`;
-          return `<div class="tlcell"><div class="ev">${cell.map(e=>`<div class="ev-item">${e.y?`<span class="yr">${e.y}</span>`:''}${e.t}</div>`).join('')}</div>`;
+          return `<div class="tlcell"><div class="ev">${cell.map(e=>`<div class="ev-item">${e.y?`<span class="yr">${e.y}</span>`:''}${e.t}</div>`).join('')}</div></div>`;
         }).join('')}
       `).join('')}
     </div>`;
@@ -1458,16 +1467,10 @@ function wire(){
     const open = $('#navPill').classList.toggle('open');
     $('#pillMain').setAttribute('aria-expanded', open ? 'true' : 'false');
   });
-  $$('.pillitem').forEach(b=>b.addEventListener('click', ()=>{
-    gotoPage(b.dataset.goto);
-    $('#navPill').classList.remove('open');
-    $('#pillMain').setAttribute('aria-expanded','false');
-  }));
   document.addEventListener('click', e=>{
-    if(!e.target.closest('.navpill')){
-      $('#navPill').classList.remove('open');
-      $('#pillMain').setAttribute('aria-expanded','false');
-    }
+    const it = e.target.closest('.pillitem');
+    if(it){ gotoPage(it.dataset.goto); closePill(); return; }
+    if(!e.target.closest('.navpill')) closePill();
   });
 
   // search
