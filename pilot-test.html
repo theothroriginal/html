@@ -249,7 +249,7 @@ body.toc-pinned .sidebar .inner{opacity:1}
 
 /* ---------------- stage ---------------- */
 .stage{position:relative; overflow-y:auto; overflow-x:hidden; scroll-behavior:smooth; padding:0 0 0}
-.page{min-height:100%; padding:26px 30px 96px; display:flex; flex-direction:column; gap:16px;
+.page{min-height:100%; padding:26px 32px 92px; display:flex; flex-direction:column; gap:14px;
   position:relative; scroll-margin-top:0}
 .page + .page{border-top:1px solid var(--line-soft)}
 .page-head{display:flex; align-items:flex-end; justify-content:space-between; gap:24px; padding:0 2px}
@@ -270,7 +270,7 @@ h1 .thin{font-weight:400; color:var(--sub); letter-spacing:-.02em}
 /* card primitives */
 .card{position:relative; border:1px solid var(--line); border-radius:var(--r-lg); background:var(--panel);
   backdrop-filter:var(--blur); -webkit-backdrop-filter:var(--blur); box-shadow:var(--shadow), var(--inner);
-  padding:18px 19px 17px; display:flex; flex-direction:column; min-width:0;
+  padding:20px 20px 18px; display:flex; flex-direction:column; min-width:0;
   transition:border-color .2s var(--ease), transform .25s var(--ease), background .3s var(--ease)}
 .card:hover{border-color:var(--badge-line)}
 .card.flash{animation:flash 1.5s var(--ease)}
@@ -278,46 +278,48 @@ h1 .thin{font-weight:400; color:var(--sub); letter-spacing:-.02em}
 .card-h{display:flex; align-items:center; gap:9px; margin-bottom:13px}
 .card-no{font-family:var(--mono); font-size:10.5px; letter-spacing:.06em; color:var(--faint); padding:3px 6px;
   border-radius:6px; border:1px solid var(--line); background:var(--chip-bg); flex:0 0 auto}
-.card-t{font-size:15.5px; font-weight:680; letter-spacing:-.02em; color:var(--ink-strong); line-height:1.3}
+.card-t{font-size:16.5px; font-weight:690; letter-spacing:-.02em; color:var(--ink-strong); line-height:1.3}
 .badge{margin-left:auto; font-size:10.5px; font-weight:640; letter-spacing:.01em; padding:3px 9px; border-radius:999px;
   border:1px solid var(--badge-line); background:var(--badge-bg); color:var(--ink); white-space:nowrap; flex:0 0 auto}
 .badge.eq{border-color:var(--line); background:var(--chip-bg); color:var(--sub)}
-.mnemonic{display:flex; align-items:center; gap:8px; margin:-3px 0 12px; padding:7px 10px; border-radius:10px;
+.mnemonic{display:flex; align-items:center; gap:8px; margin:-1px 0 15px; padding:8px 11px; border-radius:10px;
   background:linear-gradient(90deg, var(--accent-soft), transparent 92%); border:1px solid var(--badge-line);
   border-left-width:2px}
 .mnemonic .star{color:var(--star); font-size:13px; line-height:1}
-.mnemonic .txt{font-size:13px; font-weight:660; letter-spacing:.01em; color:var(--ink-strong)}
+.mnemonic .txt{font-size:14px; font-weight:660; letter-spacing:.01em; color:var(--ink-strong)}
 .mnemonic .cap{margin-left:auto; font-size:9.5px; letter-spacing:.1em; color:var(--faint); text-transform:uppercase; font-weight:600}
 
-.rows{display:flex; flex-direction:column; gap:7px; flex:1}
-.row{display:grid; grid-template-columns:34px 1fr; gap:9px; align-items:baseline; font-size:13.4px; line-height:1.55;
+.rows{display:flex; flex-direction:column; gap:9px; flex:0 0 auto}
+.row{display:grid; grid-template-columns:auto 1fr; gap:12px; align-items:baseline; font-size:15px; line-height:1.6;
   color:var(--ink)}
-.row .k{font-size:11.5px; font-weight:700; color:var(--sub); letter-spacing:-.01em; padding-top:1px; text-align:left}
+.row .k{font-size:12px; font-weight:700; color:var(--sub); letter-spacing:-.01em; padding-top:2px; text-align:left;
+  white-space:nowrap; min-width:36px}
 .row .v{min-width:0}
 .row.dash .v{color:var(--faint)}
-.notes{display:flex; flex-direction:column; gap:6px; margin-top:12px; padding-top:11px; border-top:1px dashed var(--line-soft)}
-.note{display:grid; grid-template-columns:16px 1fr; gap:7px; font-size:12.4px; line-height:1.55; color:var(--sub)}
+.notes{display:flex; flex-direction:column; gap:7px; margin-top:auto; padding-top:14px; border-top:1px dashed var(--line-soft)}
+.note{display:grid; grid-template-columns:14px 1fr; gap:7px; font-size:13.4px; line-height:1.6; color:var(--sub)}
 .note .m{color:var(--faint); font-size:11px; padding-top:1px}
 .note b{color:var(--ink); font-weight:640}
 .note .mini-star{color:var(--star); font-size:10.5px; margin-left:4px; white-space:nowrap}
 
 /* page 1 grid */
-.grid-eras{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:13px; flex:1}
-.flow{display:flex; align-items:center; gap:0; padding:12px 16px; border-radius:var(--r-md); border:1px solid var(--line);
+.grid-eras{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:14px; flex:1;
+  align-content:center; align-items:stretch}
+.flow{display:flex; align-items:center; gap:0; padding:15px 18px; border-radius:var(--r-md); border:1px solid var(--line);
   background:var(--panel); backdrop-filter:var(--blur); box-shadow:var(--inner)}
 .flow .lbl{font-size:10.5px; letter-spacing:.12em; color:var(--faint); font-weight:640; text-transform:uppercase;
   padding-right:16px; margin-right:4px; border-right:1px solid var(--line-soft); flex:0 0 auto}
 .flow ol{display:flex; align-items:center; gap:0; margin:0; padding:0; list-style:none; flex:1; min-width:0}
-.flow li{display:flex; align-items:center; gap:8px; flex:1; min-width:0; font-size:12.6px; color:var(--sub)}
+.flow li{display:flex; align-items:center; gap:9px; flex:1; min-width:0; font-size:13.4px; color:var(--sub)}
 .flow li .idx{font-family:var(--mono); font-size:10px; color:var(--faint); flex:0 0 auto}
 .flow li .nm{font-weight:620; color:var(--ink); white-space:nowrap}
-.flow li .tool{color:var(--sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:12px}
+.flow li .tool{color:var(--sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:12.8px}
 .flow li .arrow{margin-left:auto; padding:0 12px; color:var(--faint); flex:0 0 auto}
 .flow li .arrow svg{width:13px;height:13px; display:block}
 .flow li:last-child .arrow{display:none}
 
 /* page 2 grid */
-.grid-gj{display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:13px; flex:1; align-content:start}
+.grid-gj{display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:14px; flex:1; align-content:center; align-items:stretch}
 .gj{grid-column:span 6}
 .gj-body{display:grid; grid-template-columns:1fr 1.15fr; gap:22px}
 .gj-col{min-width:0}
@@ -377,7 +379,7 @@ html[data-theme="paper"] .bb-no{color:#2E5FA8; border-color:#C9D9F0; background:
 .bb-right{margin-left:auto; display:flex; gap:7px; flex:0 0 auto}
 .bb-chip{font-size:10.5px; letter-spacing:.05em; padding:4px 9px; border-radius:999px; border:1px solid var(--line);
   color:var(--sub); background:var(--chip-bg); font-family:var(--mono)}
-.paren{font-size:12px; color:var(--sub); font-weight:560; white-space:nowrap}
+.paren{font-size:12.5px; color:var(--sub); font-weight:560; white-space:nowrap; margin-left:-3px}
 .mnemonic .bulb{width:14px;height:14px; color:var(--star); flex:0 0 auto}
 .mnemonic .spark{color:var(--star); font-size:10px; margin-left:-3px}
 .note .mini-star svg{vertical-align:-1px; margin-right:2px}
@@ -902,7 +904,7 @@ function renderEra(s){
       ${s.paren?`<span class="paren">${esc(s.paren)}</span>`:''}
     </div>
     <div class="mnemonic">
-      <svg class="bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.5.4.8 1 .8 1.6V17h5.4v-1.5c0-.6.3-1.2.8-1.6A6 6 0 0 0 12 3z"/></svg>
+      <svg class="bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="10" r="5.4"/><path d="M9.8 16.4h4.4M10.4 19h3.2"/></svg>
       <span class="txt">${esc(s.mnemonic)}</span>
       <span class="spark">✦</span>
       <span class="cap">두문자</span>
@@ -911,7 +913,7 @@ function renderEra(s){
       ${s.rows.map(r=>`<div class="row ${r.dash?'dash':''}"><div class="k">${esc(r.k)}</div><div class="v">${r.v}</div></div>`).join('')}
     </div>
     <div class="notes">
-      ${s.notes.map(n=>`<div class="note"><span class="m">*</span><span><b>${esc(n.t)}</b>: ${n.v}${n.star?`<span class="mini-star"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.5.4.8 1 .8 1.6V17h5.4v-1.5c0-.6.3-1.2.8-1.6A6 6 0 0 0 12 3z"/></svg>${esc(n.star)} ✦</span>`:''}</span></div>`).join('')}
+      ${s.notes.map(n=>`<div class="note"><span class="m">*</span><span><b>${esc(n.t)}</b>: ${n.v}${n.star?`<span class="mini-star"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="10" r="5.4"/><path d="M9.8 16.4h4.4M10.4 19h3.2"/></svg>${esc(n.star)} ✦</span>`:''}</span></div>`).join('')}
     </div>
   </article>`;
 }
@@ -951,7 +953,7 @@ function renderNationBlock(s){
         <div class="nat-h"><span class="num">${n.num}</span><span class="nm">${esc(n.nm)}</span></div>
         <p class="lead">${n.lead}</p>
         ${n.list?`<ul>${n.list.map(l=>`<li>${l}</li>`).join('')}</ul>`:''}
-        ${n.mn?`<div class="mn"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.5.4.8 1 .8 1.6V17h5.4v-1.5c0-.6.3-1.2.8-1.6A6 6 0 0 0 12 3z"/></svg>${esc(n.mn)} ✦</div>`:''}
+        ${n.mn?`<div class="mn"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="10" r="5.4"/><path d="M9.8 16.4h4.4M10.4 19h3.2"/></svg>${esc(n.mn)} ✦</div>`:''}
       </div>`).join('')}</div>
   </article>`;
 }
