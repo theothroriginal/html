@@ -371,12 +371,12 @@ html[data-theme="paper"] .bb-no{color:#2E5FA8; border-color:#C9D9F0; background:
 
 /* page 2 : 고조선 + 여러 나라 */
 .p2grid{display:grid; grid-template-columns:minmax(0,.92fr) minmax(0,1.38fr); gap:14px; flex:1; align-items:stretch}
-.gjcol{justify-content:center; gap:0}
-.facts{display:flex; flex-direction:column; gap:12px; margin:2px 0 18px}
+.gjcol{justify-content:space-between; gap:0}
+.facts{display:flex; flex-direction:column; gap:16px; margin:6px 0 0}
 .fact{display:flex; flex-direction:column; gap:3px}
 .fact .fk{font-size:10.6px; letter-spacing:.06em; color:var(--faint); font-weight:640}
 .fact .fv{font-size:14.4px; line-height:1.55; color:var(--ink); letter-spacing:-.005em}
-.epochs{display:flex; flex-direction:column; gap:16px; padding-top:16px; border-top:1px solid var(--line-soft)}
+.epochs{display:flex; flex-direction:column; gap:22px; padding-top:20px; border-top:1px solid var(--line-soft); margin-top:18px}
 .epoch{position:relative; padding-left:16px}
 .epoch:before{content:""; position:absolute; left:0; top:4px; bottom:2px; width:1px; background:var(--line)}
 .epoch .eh{display:flex; align-items:center; gap:8px; margin-bottom:7px}
@@ -390,9 +390,9 @@ html[data-theme="paper"] .epoch .eh .num{color:#9A7400}
 .epoch li{font-size:13px; color:var(--sub); line-height:1.55; padding-left:11px; position:relative}
 .epoch li:before{content:""; position:absolute; left:0; top:.68em; width:4px;height:1px; background:var(--faint)}
 
-.nats{justify-content:center}
-.natrows{display:flex; flex-direction:column; gap:0; margin-top:2px}
-.natrow{display:grid; grid-template-columns:126px minmax(0,1fr); gap:20px; padding:13px 0; align-items:baseline}
+.nats{justify-content:flex-start}
+.natrows{display:flex; flex-direction:column; gap:0; margin-top:2px; flex:1; justify-content:space-evenly}
+.natrow{display:grid; grid-template-columns:122px minmax(0,1fr); gap:20px; padding:12px 0; align-items:baseline}
 .natrow + .natrow{border-top:1px solid var(--line-soft)}
 .nr-name{display:flex; align-items:baseline; gap:7px}
 .nr-name .num{font-family:var(--mono); font-size:11px; color:var(--faint)}
