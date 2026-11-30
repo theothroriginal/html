@@ -346,74 +346,42 @@ h1 .thin{font-weight:400; color:var(--sub); letter-spacing:-.02em}
 .flow li .arrow svg{width:13px;height:13px; display:block}
 .flow li:last-child .arrow{display:none}
 
-/* page 2 grid */
-.grid-gj{display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:14px; flex:1; align-content:stretch; align-items:stretch}
-.gj{grid-column:span 6}
-.gj-body{display:grid; grid-template-columns:1fr 1.05fr; gap:26px; align-items:center; flex:1}
-.gj-col{min-width:0}
-.gj-facts{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px 18px; margin-bottom:2px}
-.fact{display:flex; flex-direction:column; gap:3px; font-size:14.2px; line-height:1.55; color:var(--ink)}
-.fact .fk{font-size:10.8px; letter-spacing:.05em; color:var(--faint); font-weight:640}
-.epoch{position:relative; padding:0 0 0 15px; border-left:1px solid var(--line)}
-.epoch + .epoch{margin-top:14px}
-.epoch .eh{display:flex; align-items:center; gap:8px; margin-bottom:6px}
-.epoch .eh .num{font-family:var(--mono); font-size:10.5px; color:var(--accent); font-weight:600; letter-spacing:.04em}
-.epoch .eh .nm{font-size:13.4px; font-weight:680; color:var(--ink-strong); letter-spacing:-.01em}
-.epoch .eh .era{font-size:10.5px; padding:1px 7px; border-radius:999px; border:1px solid var(--line); color:var(--sub);
+/* page 2 : 고조선 + 여러 나라 */
+.p2grid{display:grid; grid-template-columns:minmax(0,.92fr) minmax(0,1.38fr); gap:14px; flex:1; align-items:stretch}
+.gjcol{justify-content:center; gap:0}
+.facts{display:flex; flex-direction:column; gap:12px; margin:2px 0 18px}
+.fact{display:flex; flex-direction:column; gap:3px}
+.fact .fk{font-size:10.6px; letter-spacing:.06em; color:var(--faint); font-weight:640}
+.fact .fv{font-size:14.4px; line-height:1.55; color:var(--ink); letter-spacing:-.005em}
+.epochs{display:flex; flex-direction:column; gap:16px; padding-top:16px; border-top:1px solid var(--line-soft)}
+.epoch{position:relative; padding-left:16px}
+.epoch:before{content:""; position:absolute; left:0; top:4px; bottom:2px; width:1px; background:var(--line)}
+.epoch .eh{display:flex; align-items:center; gap:8px; margin-bottom:7px}
+.epoch .eh .num{font-family:var(--mono); font-size:11px; color:var(--accent); font-weight:640; letter-spacing:.03em}
+html[data-theme="paper"] .epoch .eh .num{color:#9A7400}
+.epoch .eh .nm{font-size:14.6px; font-weight:690; color:var(--ink-strong); letter-spacing:-.02em}
+.epoch .eh .era{font-size:10.5px; padding:1px 8px; border-radius:999px; border:1px solid var(--line); color:var(--sub);
   background:var(--chip-bg); font-weight:600}
-.epoch .eh:before{content:""; position:absolute; left:-6px; margin-top:5px; width:5px;height:5px;border-radius:50%;
-  background:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
-.epoch .lead{font-size:13px; color:var(--ink); line-height:1.55; margin:0 0 5px}
-.epoch ul{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:3px}
-.epoch li{font-size:12.4px; color:var(--sub); line-height:1.5; padding-left:11px; position:relative}
-.epoch li:before{content:""; position:absolute; left:0; top:.62em; width:4px;height:1px; background:var(--faint)}
-.nat{grid-column:span 2}
-.nat.two{grid-column:span 6}
-.nat .nat-h{display:flex; align-items:baseline; gap:8px; margin-bottom:9px}
-.nat .nat-h .num{font-family:var(--mono); font-size:10.5px; color:var(--faint)}
-.nat .nat-h .nm{font-size:14.5px; font-weight:690; color:var(--ink-strong); letter-spacing:-.02em}
-.nat .nat-h .role{margin-left:auto; font-size:10px; color:var(--faint); letter-spacing:.04em}
-.nat ul{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:5px}
-.nat li{font-size:12.7px; line-height:1.55; color:var(--ink); padding-left:10px; position:relative}
-.nat li:before{content:""; position:absolute; left:1px; top:.6em; width:3px;height:3px;border-radius:50%; background:var(--faint)}
-.nat li.dim{color:var(--sub)}
-.nat .mn{display:inline-flex; align-items:flex-start; gap:4px; margin-top:9px; font-size:10.8px; line-height:1.4; color:var(--star);
-  padding:4px 8px; border-radius:7px; background:var(--accent-soft); border:1px solid var(--badge-line)}
-.mj-grid{display:grid; grid-template-columns:1.1fr 1.32fr .86fr .96fr 1fr; gap:0}
-.nat-one{padding:0 15px; border-left:1px solid var(--line-soft); min-width:0; display:flex; flex-direction:column}
-.nat-one:first-child{padding-left:0; border-left:0}
-.nat-one:last-child{padding-right:0}
-.nat-one .lead{font-size:12.7px; line-height:1.5; color:var(--ink); margin:0 0 6px}
-.nat-one ul{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:4px}
-.nat-one li{font-size:12.2px; line-height:1.45; color:var(--sub); padding-left:9px; position:relative}
-.nat-one li:before{content:""; position:absolute; left:0; top:.62em; width:4px;height:1px; background:var(--faint)}
-.nat-one .mn{margin-top:10px; align-self:flex-start}
+.epoch .lead{font-size:13.8px; color:var(--ink); line-height:1.6; margin:0 0 6px}
+.epoch ul{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:4px}
+.epoch li{font-size:13px; color:var(--sub); line-height:1.55; padding-left:11px; position:relative}
+.epoch li:before{content:""; position:absolute; left:0; top:.68em; width:4px;height:1px; background:var(--faint)}
 
+.nats{justify-content:center}
+.natrows{display:flex; flex-direction:column; gap:0; margin-top:2px}
+.natrow{display:grid; grid-template-columns:126px minmax(0,1fr); gap:20px; padding:13px 0; align-items:baseline}
+.natrow + .natrow{border-top:1px solid var(--line-soft)}
+.nr-name{display:flex; align-items:baseline; gap:7px}
+.nr-name .num{font-family:var(--mono); font-size:11px; color:var(--faint)}
+.nr-name .nm{font-size:15.4px; font-weight:700; letter-spacing:-.02em; color:var(--ink-strong)}
+.nr-body{min-width:0}
+.nr-body .org{font-size:13.8px; line-height:1.6; color:var(--ink); margin:0}
+.nr-body .ln{font-size:13.2px; line-height:1.6; color:var(--sub); margin:4px 0 0; padding-left:10px; position:relative}
+.nr-body .ln:before{content:""; position:absolute; left:0; top:.7em; width:4px;height:1px; background:var(--faint)}
+.nr-body .mn{display:inline-flex; align-items:center; gap:5px; margin-top:7px; font-size:11px; font-weight:620;
+  color:var(--star); padding:3px 9px; border-radius:7px; background:var(--accent-soft); border:1px solid var(--badge-line)}
+.nr-body .mn svg{width:11px;height:11px;flex:0 0 auto}
 
-/* book banner */
-.book-banner{display:flex; align-items:center; gap:16px; padding:12px 18px 12px 12px; border-radius:16px;
-  border:1px solid var(--line); background:linear-gradient(90deg, var(--accent-soft), transparent 70%), var(--panel);
-  backdrop-filter:var(--blur); box-shadow:var(--inner); position:relative; overflow:hidden}
-.book-banner:before{content:""; position:absolute; left:0; top:0; bottom:0; width:2px; background:var(--accent)}
-.bb-no{display:flex; align-items:baseline; gap:2px; font-family:var(--mono); font-size:26px; font-weight:700;
-  letter-spacing:-.04em; color:var(--badge-blue, #6E9BE8); padding:2px 12px; border-radius:11px;
-  border:1px solid rgba(110,155,232,.35); background:rgba(110,155,232,.10); line-height:1}
-.bb-no span{font-size:11px; font-weight:600; opacity:.85}
-html[data-theme="paper"] .bb-no{color:#2E5FA8; border-color:#C9D9F0; background:#EEF4FC}
-.bb-main{display:flex; flex-direction:column; gap:3px; min-width:0}
-.bb-title{font-size:clamp(18px,1.55vw,23px); font-weight:720; letter-spacing:-.03em; color:var(--ink-strong);
-  white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.bb-sub{font-size:12px; color:var(--sub)}
-.bb-right{margin-left:auto; display:flex; gap:7px; flex:0 0 auto}
-.bb-chip{font-size:10.5px; letter-spacing:.05em; padding:4px 9px; border-radius:999px; border:1px solid var(--line);
-  color:var(--sub); background:var(--chip-bg); font-family:var(--mono)}
-.paren{font-size:12.5px; color:var(--sub); font-weight:560; white-space:nowrap; margin-left:-3px}
-.mnemonic .bulb{width:14px;height:14px; color:var(--star); flex:0 0 auto}
-.mnemonic .spark{color:var(--star); font-size:10px; margin-left:-3px}
-.note .mini-star svg{vertical-align:-1px; margin-right:2px}
-
-.band-notes svg, .mn svg{width:11px;height:11px;flex:0 0 auto}
-svg{flex-shrink:0}
 /* highlight marks */
 mark, .hl{background:var(--mark); color:inherit; padding:0 .1em; border-radius:2px; -webkit-box-decoration-break:clone; box-decoration-break:clone}
 mark.key{background:var(--mark-strong)}
@@ -675,7 +643,7 @@ html[data-theme="paper"] .ev-item .yr{color:#9A7400}
         </div>
       </div>
 
-      <div class="grid-gj" id="gjGrid"></div>
+      <div class="p2grid" id="gjGrid"></div>
     </section>
   </main>
 </div>
@@ -809,7 +777,7 @@ const DATA = {
       id:'p2', page:2, label:'고조선 · 여러 나라',
       sections:[
         {
-          id:'s5', no:'05', title:'고조선', paren:'', badge:'최초의 국가', tag:'고조선', kind:'gj',
+          id:'s5', no:'05', title:'고조선', badge:'최초의 국가', tag:'고조선', kind:'gj',
           facts:[
             {k:'한반도 최초의 국가', v:'B.C. 2333, 청동기~철기'},
             {k:'마지막 수도', v:'왕검성'},
@@ -823,25 +791,20 @@ const DATA = {
           ]
         },
         {
-          id:'s6', no:'06', title:'철기 시대 여러 나라', paren:'', badge:'☆ 부고/옥동/삼', tag:'여러 나라', kind:'nat',
+          id:'s6', no:'06', title:'철기 시대 여러 나라', badge:'☆ 부고/옥동/삼', tag:'여러 나라', kind:'nat',
           mnemonic:'부고/옥동/삼',
           nations:[
-            {num:'1.', nm:'부여', role:'5부족 연맹',
-              lead:'5부족 연맹(왕&amp;마가/우가/저가/구가–<span class="hl">사출도</span>)',
-              list:['영고(12월), 1책 12법(절도), 순장, 형사취수제, 우제 점법']},
-            {num:'2.', nm:'고구려', role:'5부족 연맹',
-              lead:'5부족 연맹–<span class="hl">제가 회의</span>',
-              list:['<span class="hl">동맹(10월)</span>, <span class="hl">서옥제</span>, 형사취수제, 부경(창고–약탈)','왕 아래 상가/고추가/대로/패자/사자/조의/선인–욕살/처려근지(후기 지방관)']},
-            {num:'3.', nm:'옥저', role:'',
-              lead:'읍군/삼로(군장)',
-              list:['<span class="hl">민며느리제</span>, 가족 공동묘(<span class="hl">골장제</span>)']},
-            {num:'4.', nm:'동예', role:'',
-              lead:'읍군/삼로(군장)',
-              list:['무천(10월), <span class="hl">책화</span>(부족 경계), 족외혼, 단궁/과하마/반어피'],
+            {num:'1.', nm:'부여', org:'5부족 연맹(왕&amp;마가/우가/저가/구가–<span class="hl">사출도</span>)',
+              lines:['영고(12월), 1책 12법(절도), 순장, 형사취수제, 우제 점법']},
+            {num:'2.', nm:'고구려', org:'5부족 연맹–<span class="hl">제가 회의</span>',
+              lines:['<span class="hl">동맹(10월)</span>, <span class="hl">서옥제</span>, 형사취수제, 부경(창고–약탈)','왕 아래 상가/고추가/대로/패자/사자/조의/선인–욕살/처려근지(후기 지방관)']},
+            {num:'3.', nm:'옥저', org:'읍군/삼로(군장)',
+              lines:['<span class="hl">민며느리제</span>, 가족 공동묘(<span class="hl">골장제</span>)']},
+            {num:'4.', nm:'동예', org:'읍군/삼로(군장)',
+              lines:['무천(10월), <span class="hl">책화</span>(부족 경계), 족외혼, 단궁/과하마/반어피'],
               mn:'동무랑 책 들고 단과반'},
-            {num:'5.', nm:'삼한', role:'',
-              lead:'신지/읍차(군장), 천군(제사장, 소도) → <span class="hl">제정 분리</span>',
-              list:['계절제(5월, 10월)','변한의 철: <span class="hl">덩이쇠(화폐)</span> 수출–낙랑/왜']}
+            {num:'5.', nm:'삼한', org:'신지/읍차(군장), 천군(제사장, 소도) → <span class="hl">제정 분리</span>',
+              lines:['계절제(5월, 10월)','변한의 철: <span class="hl">덩이쇠(화폐)</span> 수출–낙랑/왜']}
           ]
         }
       ]
@@ -958,42 +921,42 @@ function renderBand(s){
 }
 
 function renderGj(s){
-  return `<article class="card gj" id="${s.id}" data-sec="${s.id}">
+  return `<article class="card gjcol" id="${s.id}" data-sec="${s.id}">
     <div class="card-h">
       <span class="card-no">${s.no}</span>
       <span class="card-t">${esc(s.title)}</span>
       <span class="badge">${esc(s.badge)}</span>
     </div>
-    <div class="gj-body">
-      <div class="gj-col">
-        <div class="gj-facts">
-          ${s.facts.map(f=>`<div class="fact"><span class="fk">${esc(f.k)}</span><span>${f.v}</span></div>`).join('')}
-        </div>
-      </div>
-      <div class="gj-col">
-        ${s.epochs.map(e=>`<div class="epoch">
-          <div class="eh"><span class="num">${e.num}</span><span class="nm">${esc(e.nm)}</span><span class="era">${esc(e.era)}</span></div>
-          <p class="lead">${e.lead}</p>
-          ${e.list?`<ul>${e.list.map(l=>`<li>${l}</li>`).join('')}</ul>`:''}
-        </div>`).join('')}
-      </div>
+    <div class="facts">
+      ${s.facts.map(f=>`<div class="fact"><span class="fk">${esc(f.k)}</span><span class="fv">${f.v}</span></div>`).join('')}
+    </div>
+    <div class="epochs">
+      ${s.epochs.map(e=>`<div class="epoch">
+        <div class="eh"><span class="num">${e.num}</span><span class="nm">${esc(e.nm)}</span><span class="era">${esc(e.era)}</span></div>
+        <p class="lead">${e.lead}</p>
+        ${e.list?`<ul>${e.list.map(l=>`<li>${l}</li>`).join('')}</ul>`:''}
+      </div>`).join('')}
     </div>
   </article>`;
 }
 
 function renderNationBlock(s){
-  return `<article class="card nat two" id="${s.id}" data-sec="${s.id}">
+  return `<article class="card nats" id="${s.id}" data-sec="${s.id}">
     <div class="card-h">
       <span class="card-no">${s.no}</span>
       <span class="card-t">${esc(s.title)}</span>
       <span class="badge">${esc(s.badge)}</span>
     </div>
-    <div class="mj-grid">${s.nations.map(n=>`<div class="nat-one">
-        <div class="nat-h"><span class="num">${n.num}</span><span class="nm">${esc(n.nm)}</span></div>
-        <p class="lead">${n.lead}</p>
-        ${n.list?`<ul>${n.list.map(l=>`<li>${l}</li>`).join('')}</ul>`:''}
-        ${n.mn?`<div class="mn"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="10" r="5.4"/><path d="M9.8 16.4h4.4M10.4 19h3.2"/></svg>${esc(n.mn)} ✦</div>`:''}
-      </div>`).join('')}</div>
+    <div class="natrows">
+      ${s.nations.map(n=>`<div class="natrow">
+        <div class="nr-name"><span class="num">${n.num}</span><span class="nm">${esc(n.nm)}</span></div>
+        <div class="nr-body">
+          <p class="org">${n.org}</p>
+          ${n.lines.map(l=>`<p class="ln">${l}</p>`).join('')}
+          ${n.mn?`<span class="mn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="10" r="5.4"/><path d="M9.8 16.4h4.4M10.4 19h3.2"/></svg>${esc(n.mn)} ✦</span>`:''}
+        </div>
+      </div>`).join('')}
+    </div>
   </article>`;
 }
 
