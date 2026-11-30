@@ -157,8 +157,8 @@ html[data-theme="neo"] .pillbtn .n,html[data-theme="paper"] .pillbtn .n{color:#9
 .cbtn .kbd{font-family:var(--mono); font-size:9.5px; padding:2px 5px; border-radius:5px;
   border:1px solid var(--line); background:var(--panel); color:var(--faint); letter-spacing:.02em}
 .cbtn.ico{width:30px; justify-content:center; padding:0}
-.cbtn.on{color:var(--brand-ink); background:var(--accent); border-color:transparent}
-.cbtn.on:hover{color:var(--brand-ink); background:var(--accent)}
+.cbtn.on{color:var(--accent); background:var(--accent-soft); border-color:var(--accent-line)}
+.cbtn.on:hover{color:var(--accent); background:var(--accent-soft)}
 .csep{width:1px; height:16px; background:var(--line); margin:0 3px; flex:0 0 auto}
 .read-progress{position:absolute; left:0; bottom:-1px; height:2px; width:0; background:var(--accent);
   box-shadow:0 0 12px rgba(255,230,0,.5); transition:width .18s linear; z-index:2}
@@ -202,6 +202,8 @@ html[data-theme="paper"] .bno{color:#2E5FA8; border-color:#C9D9F0; background:#E
 /* ---------------- BENTO ---------------- */
 .bento{display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:12px; grid-auto-flow:dense; align-items:stretch}
 .t3{grid-column:span 3}.t4{grid-column:span 4}.t5{grid-column:span 5}.t6{grid-column:span 6}.t7{grid-column:span 7}
+.tgj{grid-column:span 6; grid-row:span 2}
+#bento1{min-height:calc(100dvh - 200px)}
 .tile{position:relative; display:flex; flex-direction:column; gap:10px; min-width:0;
   padding:16px 17px 15px; border-radius:var(--r-lg); border:1px solid var(--line); background:var(--panel);
   backdrop-filter:var(--blur); -webkit-backdrop-filter:var(--blur);
@@ -286,7 +288,7 @@ html[data-theme="neo"] .eph .en,html[data-theme="paper"] .eph .en{color:#9A7400}
 .tile.accent .tpar{color:#5A4C00}
 .tile.accent .texp{color:#5A4C00}
 .tile.accent .texp:hover{color:#17130A; background:rgba(255,255,255,.42); border-color:rgba(0,0,0,.15)}
-.mngrid{display:flex; flex-direction:column; gap:8px; margin-top:1px}
+.mngrid{display:flex; flex-direction:column; gap:8px; margin-top:1px; flex:1; justify-content:space-evenly}
 .mnr{display:grid; grid-template-columns:auto minmax(0,1fr); gap:9px; align-items:baseline}
 .mnr .e{font-size:10.8px; font-weight:700; color:#5A4C00; letter-spacing:-.01em; white-space:nowrap}
 .mnr b{font-size:14.6px; font-weight:750; color:#17130A; letter-spacing:-.01em}
@@ -297,7 +299,7 @@ html[data-theme="neo"] .eph .en,html[data-theme="paper"] .eph .en{color:#9A7400}
 .mnline b{font-weight:750; font-size:11.5px; color:#5A4C00}
 
 /* flow tile */
-.steps{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:0}
+.steps{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:0; flex:1; justify-content:space-evenly}
 .steps li{display:grid; grid-template-columns:19px minmax(0,1fr) auto; gap:9px; align-items:center;
   padding:5px 0; position:relative}
 .steps li:not(:last-child):after{content:""; position:absolute; left:9px; top:25px; bottom:-4px; width:1px; background:var(--line)}
@@ -544,6 +546,7 @@ html[data-theme="neo"] .ev-item .yr,html[data-theme="paper"] .ev-item .yr{color:
   .brand .tt{font-size:13.8px}
   .bento{grid-template-columns:repeat(6,minmax(0,1fr))}
   .t3{grid-column:span 3}.t4{grid-column:span 3}.t5{grid-column:span 6}.t6{grid-column:span 6}.t7{grid-column:span 6}
+  .tgj{grid-column:span 6; grid-row:auto}
   .cbtn .lbl{display:none}
   .tcards{grid-template-columns:1fr}
 }
@@ -551,7 +554,7 @@ html[data-theme="neo"] .ev-item .yr,html[data-theme="paper"] .ev-item .yr{color:
   .brand .div,.chap{display:none}
   .brand .tt{font-size:13px}
   .bento{grid-template-columns:1fr}
-  .t3,.t4,.t5,.t6,.t7{grid-column:span 1}
+  .t3,.t4,.t5,.t6,.t7,.tgj{grid-column:span 1; grid-row:auto}
   .page{padding:16px 13px 40px}
   .banner{flex-wrap:wrap; gap:10px}
   .br{display:none}
@@ -954,7 +957,7 @@ const P1 = DATA.pages[0].sections;
 const GJ = DATA.pages[1].sections.find(s=>s.kind==='gj');
 const NAT = DATA.pages[1].sections.find(s=>s.kind==='nat');
 const SPAN1 = {s1:'t3', s2:'t4', s3:'t5', s4:'t5'};
-const SPAN_NAT = ['t5','t4','t4','t4','t6'];
+const SPAN_NAT = ['t3','t3','t3','t3','t6'];
 const MODS = [];
 
 function eraTile(s){
@@ -978,7 +981,7 @@ function eraTile(s){
 }
 
 function gjTile(s){
-  return `<article class="tile t7" data-mod="${s.id}">
+  return `<article class="tile tgj" data-mod="${s.id}">
     <div class="th">
       <span class="tno">${s.no}</span>
       <div class="tht"><h3 class="ttl">${esc(s.title)}</h3><span class="tpar">${esc(s.badge)}</span></div>
