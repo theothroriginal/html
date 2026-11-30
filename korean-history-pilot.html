@@ -359,6 +359,29 @@ h1 .thin{font-weight:400; color:var(--sub); letter-spacing:-.02em}
 .nat-one li:before{content:""; position:absolute; left:0; top:.62em; width:4px;height:1px; background:var(--faint)}
 .nat-one .mn{margin-top:auto}
 
+
+/* book banner */
+.book-banner{display:flex; align-items:center; gap:16px; padding:12px 18px 12px 12px; border-radius:16px;
+  border:1px solid var(--line); background:linear-gradient(90deg, var(--accent-soft), transparent 70%), var(--panel);
+  backdrop-filter:var(--blur); box-shadow:var(--inner); position:relative; overflow:hidden}
+.book-banner:before{content:""; position:absolute; left:0; top:0; bottom:0; width:2px; background:var(--accent)}
+.bb-no{display:flex; align-items:baseline; gap:2px; font-family:var(--mono); font-size:26px; font-weight:700;
+  letter-spacing:-.04em; color:var(--badge-blue, #6E9BE8); padding:2px 12px; border-radius:11px;
+  border:1px solid rgba(110,155,232,.35); background:rgba(110,155,232,.10); line-height:1}
+.bb-no span{font-size:11px; font-weight:600; opacity:.85}
+html[data-theme="paper"] .bb-no{color:#2E5FA8; border-color:#C9D9F0; background:#EEF4FC}
+.bb-main{display:flex; flex-direction:column; gap:3px; min-width:0}
+.bb-title{font-size:clamp(18px,1.55vw,23px); font-weight:720; letter-spacing:-.03em; color:var(--ink-strong);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.bb-sub{font-size:12px; color:var(--sub)}
+.bb-right{margin-left:auto; display:flex; gap:7px; flex:0 0 auto}
+.bb-chip{font-size:10.5px; letter-spacing:.05em; padding:4px 9px; border-radius:999px; border:1px solid var(--line);
+  color:var(--sub); background:var(--chip-bg); font-family:var(--mono)}
+.paren{font-size:12px; color:var(--sub); font-weight:560; white-space:nowrap}
+.mnemonic .bulb{width:14px;height:14px; color:var(--star); flex:0 0 auto}
+.mnemonic .spark{color:var(--star); font-size:10px; margin-left:-3px}
+.note .mini-star svg{vertical-align:-1px; margin-right:2px}
+
 /* highlight marks */
 mark, .hl{background:var(--mark); color:inherit; padding:0 .1em; border-radius:2px; -webkit-box-decoration-break:clone; box-decoration-break:clone}
 mark.key{background:var(--mark-strong)}
@@ -577,15 +600,15 @@ html[data-theme="paper"] .ev-item .yr{color:#9A7400}
   <main class="stage" id="stage">
     <!-- ---------- PAGE 1 ---------- -->
     <section class="page" id="p1" data-page="1">
-      <div class="page-head">
-        <div>
-          <div class="page-kicker"><span class="bar"></span>01강 · PAGE 01 / 02</div>
-          <h1>선사 시대 <span class="thin">— 도구가 바뀌면 사회가 바뀐다</span></h1>
-          <p class="page-desc">구석기 <b>평등</b> → 신석기 <b>평등</b> → 청동기 <b>계급</b> → 철기. 시대별 <b>의·식·주·도구</b>를 같은 자리에 놓고 비교합니다.</p>
+      <div class="book-banner">
+        <div class="bb-no">01<span>강</span></div>
+        <div class="bb-main">
+          <div class="bb-title">선사(先史) 시대와 여러 나라의 성장</div>
+          <div class="bb-sub">교재 원문 그대로 · 2페이지</div>
         </div>
-        <div class="hd-right">
-          <div class="stat-chip"><span class="k">SECTION</span><span class="v">4<em>개 시대</em></span></div>
-          <div class="stat-chip"><span class="k">암기</span><span class="v">☆ 4<em>두문자</em></span></div>
+        <div class="bb-right">
+          <span class="bb-chip">PAGE 01 / 02</span>
+          <span class="bb-chip">구석기 → 철기</span>
         </div>
       </div>
 
@@ -601,9 +624,9 @@ html[data-theme="paper"] .ev-item .yr{color:#9A7400}
     <section class="page" id="p2" data-page="2">
       <div class="page-head">
         <div>
-          <div class="page-kicker"><span class="bar"></span>01강 · PAGE 02 / 02</div>
-          <h1>고조선과 여러 나라 <span class="thin">— 국가의 등장</span></h1>
-          <p class="page-desc">고조선(청동기) → 위만 조선(철기) → <b>부·고·옥·동·삼</b>. 나라마다 <b>군장·제사·법·특산</b>을 대응시켜 외웁니다.</p>
+          <div class="page-kicker"><span class="bar"></span>01강 이어서 · PAGE 02 / 02</div>
+          <h1>고조선과 여러 나라 <span class="thin">— 최초의 국가, 그리고 부고/옥동/삼</span></h1>
+          <p class="page-desc">고조선(청동기) → 위만 조선(철기) → 다섯 나라. <b>군장 · 제사 · 법 · 특산</b>을 나란히 놓고 외웁니다.</p>
         </div>
         <div class="hd-right">
           <div class="stat-chip"><span class="k">SECTION</span><span class="v">2<em>개</em></span></div>
@@ -682,61 +705,61 @@ html[data-theme="paper"] .ev-item .yr{color:#9A7400}
    0. CONTENT — 01강 2페이지 (교재 원문 기준, 보충 설명 없음)
    ============================================================ */
 const DATA = {
-  chapter: {no:'01강', title:'선사 시대와 여러 나라의 성장'},
+  chapter: {no:'01강', title:'선사(先史) 시대와 여러 나라의 성장', source:'교재 원문 01강 · 2페이지'},
   pages: [
     {
-      id:'p1', page:1, label:'선사 시대',
+      id:'p1', page:1, label:'선사 시대', banner:true,
       sections:[
         {
-          id:'s1', no:'01', title:'구석기 시대', badge:'평등 사회', badgeKind:'eq', tag:'선사',
+          id:'s1', no:'01', title:'구석기 시대', paren:'(평등 사회)', tag:'선사',
           mnemonic:'웰컴구동막개',
           rows:[
             {k:'의', v:'동물의 가죽'},
             {k:'식', v:'수렵, 채집'},
-            {k:'주', v:'동굴, 막집 – <span class="hl">이동 생활</span>'},
-            {k:'도구', v:'뗀석기 – <span class="hl">주먹도끼</span>와 찍개, 슴베찌르개'}
+            {k:'주', v:'동굴, 막집–<span class="hl">이동 생활</span>'},
+            {k:'도구', v:'뗀석기–<span class="hl">주먹도끼</span>와 찍개, 슴베찌르개'}
           ],
           notes:[
-            {m:'※', t:'유적지', v:'공주 석장리, 연천 전곡리, 단양 수양개', star:'공연단'}
+            {t:'유적지', v:'<span class="hl">공주 석장리</span>, <span class="hl">연천 전곡리</span>, <span class="hl">단양 수양개</span>', star:'공연단'}
           ]
         },
         {
-          id:'s2', no:'02', title:'신석기 시대', badge:'평등 사회', badgeKind:'eq', tag:'선사',
+          id:'s2', no:'02', title:'신석기 시대', paren:'(평등 사회)', tag:'선사',
           mnemonic:'농삼신라빗',
           rows:[
-            {k:'의', v:'옷 만들어 입음, 가락바퀴와 뼈바늘'},
-            {k:'식', v:'농경(밭농사 – 조, 피, 수수)과 목축 시작 → <span class="hl">신석기 혁명</span>'},
-            {k:'주', v:'움집(해안, 강가 – 패총) – <span class="hl">정착 생활</span>'},
-            {k:'도구', v:'간석기 – 갈돌과 갈판, <span class="hl">빗살무늬 토기</span>, 이른 민무늬 토기'}
+            {k:'의', v:'옷 만들어 입음, <span class="hl">가라악(락)바퀴</span>와 뼈바늘'},
+            {k:'식', v:'농경(<span class="hl">밭농사</span>–조, 피, 수수)과 목축 시작 → 신석기 혁명'},
+            {k:'주', v:'움집(해안, 강가–패총)–<span class="hl">정착 생활</span>'},
+            {k:'도구', v:'간석기–<span class="hl">갈돌과 갈판</span>, <span class="hl">빗살무늬 토기</span>, 이른 민무늬 토기'}
           ],
           notes:[
-            {m:'※', t:'유적지', v:'부산 동삼동, 서울 암사동', star:'삼사'},
-            {m:'※', t:'신앙', v:'토테미즘(동식물), 애니미즘(정령), 샤머니즘(무속)'}
+            {t:'유적지', v:'부산 동삼동, 서울 암사동', star:'삼사'},
+            {t:'신앙', v:'토테미즘(동식물), 애니미즘(정령), 샤머니즘(무속)'}
           ]
         },
         {
-          id:'s3', no:'03', title:'청동기 시대', badge:'계급 사회', tag:'선사',
+          id:'s3', no:'03', title:'청동기 시대', paren:'(계급 사회)', tag:'선사',
           mnemonic:'청계고비벼반',
           rows:[
             {k:'의', v:'–', dash:true},
-            {k:'식', v:'<span class="hl">벼농사</span> 시작(반달 돌칼) → 생산력 증가, 잉여 생산물 발생 → 사유 재산, 전쟁, <span class="hl">계급 출현</span>'},
-            {k:'주', v:'움집(구릉 쪽으로 이동), 목책/환호 – 전쟁'},
-            {k:'도구', v:'반달 돌칼, 민무늬 토기, 미송리식 토기, <span class="hl">비파형 동검</span>'}
+            {k:'식', v:'<span class="hl">벼농사</span> 시작(<span class="hl">반달 돌칼</span>) → 생산력 증가, 잉여 생산물 발생 → 사유 재산, 전쟁, 계급 출현'},
+            {k:'주', v:'움집(구릉 쪽으로 이동), 목책/환호–전쟁'},
+            {k:'도구/무기', v:'반달 돌칼, 민무늬 토기, 미송리식 토기, <span class="hl">비파형 동검</span>'}
           ],
           notes:[
-            {m:'※', t:'무덤', v:'<span class="hl">고인돌</span>(지배자 – 계급, 유네스코 세계유산), 돌널무덤'}
+            {t:'무덤', v:'<span class="hl">고인돌</span>(지배자–계급, 유네스코 세계유산), 돌널무덤'}
           ]
         },
         {
-          id:'s4', no:'04', title:'철기 시대', badge:'계급 사회', tag:'선사',
+          id:'s4', no:'04', title:'철기 시대', paren:'', tag:'선사',
           mnemonic:'철세중독',
           rows:[
-            {k:'의식주', v:'–', dash:true},
-            {k:'도구', v:'철제 농기구, <span class="hl">세형 동검</span>'},
-            {k:'교류', v:'중국과의 교류 – 오수전, 명도전, 반량전'}
+            {k:'의, 식, 주', v:'–', dash:true},
+            {k:'도구/무기', v:'<span class="hl">철제 농기구</span>, <span class="hl">세형 동검</span>'},
+            {k:'중국과의 교류', v:'<span class="hl">오수전</span>, <span class="hl">명도전</span>, <span class="hl">반량전</span>'}
           ],
           notes:[
-            {m:'※', t:'무덤', v:'독무덤, 덧널무덤'}
+            {t:'무덤', v:'독무덤, 덧널무덤'}
           ]
         }
       ]
@@ -745,38 +768,39 @@ const DATA = {
       id:'p2', page:2, label:'고조선 · 여러 나라',
       sections:[
         {
-          id:'s5', no:'05', title:'고조선', badge:'최초의 국가', tag:'고조선', kind:'gj',
+          id:'s5', no:'05', title:'고조선', paren:'', badge:'최초의 국가', tag:'고조선', kind:'gj',
           facts:[
-            {k:'최초의 국가', v:'B.C. 2333, 청동기~철기'},
+            {k:'한반도 최초의 국가', v:'B.C. 2333, 청동기~철기'},
             {k:'마지막 수도', v:'왕검성'},
             {k:'건국 신화', v:'『삼국유사』, 『제왕운기』'},
-            {k:'지배 구조', v:'제정일치 – 단군(제사장)·왕검(지배자), 왕 아래 상/대부/장군, <span class="hl">8조법</span>(범금 8조)'}
+            {k:'제정일치', v:'단군(제사장)·왕검(지배자), 왕 아래 상/대부/장군, <span class="hl">8조법(범금 8조)</span>'}
           ],
           epochs:[
-            {num:'1', nm:'고조선', era:'청동기', lead:'부왕/준왕(부자 세습), 중국 연과 대등 성장, 연 장수 진개 침략'},
-            {num:'2', nm:'위만 조선', era:'철기', lead:'연에서 망명 후 준왕을 속여 몰아내고 즉위',
-              list:['본격 철기 수용','진번/임둔 복속','한과 진국 사이 중계 무역','한 무제의 침략 – 우거왕 때 <span class="hl">왕검성 함락(B.C. 108)</span>, 한 군현 설치']}
+            {num:'1.', nm:'고조선', era:'청동기', lead:'부왕/준왕(부자 세습), 중국 연과 대등 성장, 연 장수 진개 침략'},
+            {num:'2.', nm:'위만 조선', era:'철기', lead:'연에서 망명 후 준왕을 속여 몰아내고 즉위',
+              list:['본격 철기 수용','진번/임둔 복속','한과 진국 사이 중계 무역','한 무제의 침략–우거왕 때 <span class="hl">왕검성 함락(B.C. 108)</span>, 한 군현 설치']}
           ]
         },
         {
-          id:'s6', no:'06', title:'철기 시대 여러 나라', badge:'☆ 부고/옥동/삼', tag:'여러 나라', kind:'nat', span:2,
+          id:'s6', no:'06', title:'철기 시대 여러 나라', paren:'', badge:'☆ 부고/옥동/삼', tag:'여러 나라', kind:'nat',
           mnemonic:'부고/옥동/삼',
           nations:[
-            {num:'1', nm:'부여', role:'5부족 연맹',
-              lead:'왕 & 마가/우가/저가/구가 – <span class="hl">사출도</span>',
-              list:['영고(12월)','1책 12법(절도)','순장','형사취수제','우제 점법']},
-            {num:'2', nm:'고구려', role:'5부족 연맹',
-              lead:'제가 회의',
-              list:['동맹(10월)','서옥제','형사취수제','부경(창고 – 약탈)','왕 아래 상가/고추가/대로/패자/사자/조의/선인 – 욕살/처려근지(후기 지방관)']},
-            {num:'3', nm:'옥저', role:'읍군/삼로(군장)',
-              lead:'민며느리제', list:['가족 공동묘(골장제)']},
-            {num:'4', nm:'동예', role:'읍군/삼로(군장)',
-              lead:'무천(10월), 책화(부족 경계)',
-              list:['족외혼','단궁 / 과하마 / 반어피'],
+            {num:'1.', nm:'부여', role:'5부족 연맹',
+              lead:'5부족 연맹(왕&amp;마가/우가/저가/구가–<span class="hl">사출도</span>)',
+              list:['영고(12월), 1책 12법(절도), 순장, 형사취수제, 우제 점법']},
+            {num:'2.', nm:'고구려', role:'5부족 연맹',
+              lead:'5부족 연맹–<span class="hl">제가 회의</span>',
+              list:['<span class="hl">동맹(10월)</span>, <span class="hl">서옥제</span>, 형사취수제, 부경(창고–약탈)','왕 아래 상가/고추가/대로/패자/사자/조의/선인–욕살/처려근지(후기 지방관)']},
+            {num:'3.', nm:'옥저', role:'',
+              lead:'읍군/삼로(군장)',
+              list:['<span class="hl">민며느리제</span>, 가족 공동묘(<span class="hl">골장제</span>)']},
+            {num:'4.', nm:'동예', role:'',
+              lead:'읍군/삼로(군장)',
+              list:['무천(10월), <span class="hl">책화</span>(부족 경계), 족외혼, 단궁/과하마/반어피'],
               mn:'동무랑 책 들고 단과반'},
-            {num:'5', nm:'삼한', role:'신지/읍차(군장)', half:true,
-              lead:'천군(제사장, 소도) → <span class="hl">제정 분리</span>',
-              list:['계절제(5월, 10월)','변한의 철: 덩이쇠(화폐) 수출 – 낙랑/왜']}
+            {num:'5.', nm:'삼한', role:'',
+              lead:'신지/읍차(군장), 천군(제사장, 소도) → <span class="hl">제정 분리</span>',
+              list:['계절제(5월, 10월)','변한의 철: <span class="hl">덩이쇠(화폐)</span> 수출–낙랑/왜']}
           ]
         }
       ]
@@ -875,14 +899,19 @@ function renderEra(s){
     <div class="card-h">
       <span class="card-no">${s.no}</span>
       <span class="card-t">${esc(s.title)}</span>
-      <span class="badge ${s.badgeKind==='eq'?'eq':''}">${esc(s.badge)}</span>
+      ${s.paren?`<span class="paren">${esc(s.paren)}</span>`:''}
     </div>
-    <div class="mnemonic"><span class="star">☆</span><span class="txt">${esc(s.mnemonic)}</span><span class="cap">두문자</span></div>
+    <div class="mnemonic">
+      <svg class="bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.5.4.8 1 .8 1.6V17h5.4v-1.5c0-.6.3-1.2.8-1.6A6 6 0 0 0 12 3z"/></svg>
+      <span class="txt">${esc(s.mnemonic)}</span>
+      <span class="spark">✦</span>
+      <span class="cap">두문자</span>
+    </div>
     <div class="rows">
       ${s.rows.map(r=>`<div class="row ${r.dash?'dash':''}"><div class="k">${esc(r.k)}</div><div class="v">${r.v}</div></div>`).join('')}
     </div>
     <div class="notes">
-      ${s.notes.map(n=>`<div class="note"><span class="m">${n.m}</span><span><b>${esc(n.t)}</b> ${n.v}${n.star?`<span class="mini-star">☆ ${esc(n.star)}</span>`:''}</span></div>`).join('')}
+      ${s.notes.map(n=>`<div class="note"><span class="m">*</span><span><b>${esc(n.t)}</b>: ${n.v}${n.star?`<span class="mini-star"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.5.4.8 1 .8 1.6V17h5.4v-1.5c0-.6.3-1.2.8-1.6A6 6 0 0 0 12 3z"/></svg>${esc(n.star)} ✦</span>`:''}</span></div>`).join('')}
     </div>
   </article>`;
 }
@@ -917,13 +946,12 @@ function renderNationBlock(s){
       <span class="card-no">${s.no}</span>
       <span class="card-t">${esc(s.title)}</span>
       <span class="badge">${esc(s.badge)}</span>
-      <span class="sr-only">부여 · 고구려 · 옥저 · 동예 · 삼한</span>
     </div>
     <div class="mj-grid">${s.nations.map(n=>`<div class="nat-one">
-        <div class="nat-h"><span class="num">${n.num}</span><span class="nm">${esc(n.nm)}</span><span class="role">${esc(n.role)}</span></div>
+        <div class="nat-h"><span class="num">${n.num}</span><span class="nm">${esc(n.nm)}</span></div>
         <p class="lead">${n.lead}</p>
         ${n.list?`<ul>${n.list.map(l=>`<li>${l}</li>`).join('')}</ul>`:''}
-        ${n.mn?`<div class="mn">☆ ${esc(n.mn)}</div>`:''}
+        ${n.mn?`<div class="mn"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.5.4.8 1 .8 1.6V17h5.4v-1.5c0-.6.3-1.2.8-1.6A6 6 0 0 0 12 3z"/></svg>${esc(n.mn)} ✦</div>`:''}
       </div>`).join('')}</div>
   </article>`;
 }
