@@ -249,7 +249,7 @@ body.toc-pinned .sidebar .inner{opacity:1}
 
 /* ---------------- stage ---------------- */
 .stage{position:relative; overflow-y:auto; overflow-x:hidden; scroll-behavior:smooth; padding:0 0 0}
-.page{min-height:100%; padding:26px 30px 96px; display:flex; flex-direction:column; gap:16px;
+.page{min-height:100%; padding:26px 32px 92px; display:flex; flex-direction:column; gap:14px; justify-content:space-between;
   position:relative; scroll-margin-top:0}
 .page + .page{border-top:1px solid var(--line-soft)}
 .page-head{display:flex; align-items:flex-end; justify-content:space-between; gap:24px; padding:0 2px}
@@ -270,7 +270,7 @@ h1 .thin{font-weight:400; color:var(--sub); letter-spacing:-.02em}
 /* card primitives */
 .card{position:relative; border:1px solid var(--line); border-radius:var(--r-lg); background:var(--panel);
   backdrop-filter:var(--blur); -webkit-backdrop-filter:var(--blur); box-shadow:var(--shadow), var(--inner);
-  padding:18px 19px 17px; display:flex; flex-direction:column; min-width:0;
+  padding:20px 20px 18px; display:flex; flex-direction:column; min-width:0;
   transition:border-color .2s var(--ease), transform .25s var(--ease), background .3s var(--ease)}
 .card:hover{border-color:var(--badge-line)}
 .card.flash{animation:flash 1.5s var(--ease)}
@@ -278,109 +278,134 @@ h1 .thin{font-weight:400; color:var(--sub); letter-spacing:-.02em}
 .card-h{display:flex; align-items:center; gap:9px; margin-bottom:13px}
 .card-no{font-family:var(--mono); font-size:10.5px; letter-spacing:.06em; color:var(--faint); padding:3px 6px;
   border-radius:6px; border:1px solid var(--line); background:var(--chip-bg); flex:0 0 auto}
-.card-t{font-size:15.5px; font-weight:680; letter-spacing:-.02em; color:var(--ink-strong); line-height:1.3}
+.card-t{font-size:16.5px; font-weight:690; letter-spacing:-.02em; color:var(--ink-strong); line-height:1.3}
 .badge{margin-left:auto; font-size:10.5px; font-weight:640; letter-spacing:.01em; padding:3px 9px; border-radius:999px;
   border:1px solid var(--badge-line); background:var(--badge-bg); color:var(--ink); white-space:nowrap; flex:0 0 auto}
 .badge.eq{border-color:var(--line); background:var(--chip-bg); color:var(--sub)}
-.mnemonic{display:flex; align-items:center; gap:8px; margin:-3px 0 12px; padding:7px 10px; border-radius:10px;
+.mnemonic{display:flex; align-items:center; gap:8px; margin:-1px 0 15px; padding:8px 11px; border-radius:10px;
   background:linear-gradient(90deg, var(--accent-soft), transparent 92%); border:1px solid var(--badge-line);
   border-left-width:2px}
 .mnemonic .star{color:var(--star); font-size:13px; line-height:1}
-.mnemonic .txt{font-size:13px; font-weight:660; letter-spacing:.01em; color:var(--ink-strong)}
+.mnemonic .txt{font-size:14px; font-weight:660; letter-spacing:.01em; color:var(--ink-strong)}
 .mnemonic .cap{margin-left:auto; font-size:9.5px; letter-spacing:.1em; color:var(--faint); text-transform:uppercase; font-weight:600}
 
-.rows{display:flex; flex-direction:column; gap:7px; flex:1}
-.row{display:grid; grid-template-columns:34px 1fr; gap:9px; align-items:baseline; font-size:13.4px; line-height:1.55;
+.rows{display:flex; flex-direction:column; gap:9px; flex:1; justify-content:space-evenly}
+.row{display:grid; grid-template-columns:auto 1fr; gap:12px; align-items:baseline; font-size:15px; line-height:1.6;
   color:var(--ink)}
-.row .k{font-size:11.5px; font-weight:700; color:var(--sub); letter-spacing:-.01em; padding-top:1px; text-align:left}
+.row .k{font-size:12px; font-weight:700; color:var(--sub); letter-spacing:-.01em; padding-top:2px; text-align:left;
+  white-space:nowrap; min-width:36px}
 .row .v{min-width:0}
 .row.dash .v{color:var(--faint)}
-.notes{display:flex; flex-direction:column; gap:6px; margin-top:12px; padding-top:11px; border-top:1px dashed var(--line-soft)}
-.note{display:grid; grid-template-columns:16px 1fr; gap:7px; font-size:12.4px; line-height:1.55; color:var(--sub)}
+.notes{display:flex; flex-direction:column; gap:7px; margin-top:10px; padding-top:14px; border-top:1px dashed var(--line-soft)}
+.note{display:grid; grid-template-columns:14px 1fr; gap:7px; font-size:13.4px; line-height:1.6; color:var(--sub)}
 .note .m{color:var(--faint); font-size:11px; padding-top:1px}
 .note b{color:var(--ink); font-weight:640}
 .note .mini-star{color:var(--star); font-size:10.5px; margin-left:4px; white-space:nowrap}
 
 /* page 1 grid */
-.grid-eras{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:13px; flex:1}
-.flow{display:flex; align-items:center; gap:0; padding:12px 16px; border-radius:var(--r-md); border:1px solid var(--line);
+.bands{display:flex; flex-direction:column; gap:12px; flex:0 0 auto}
+.band{display:grid; grid-template-columns:238px minmax(0,1fr); gap:24px; align-items:center; min-height:104px;
+  position:relative; padding:18px 22px; border-radius:18px; border:1px solid var(--line); background:var(--panel);
+  backdrop-filter:var(--blur); -webkit-backdrop-filter:var(--blur); box-shadow:var(--shadow), var(--inner);
+  transition:border-color .2s var(--ease), background .3s var(--ease)}
+.band:hover{border-color:var(--badge-line)}
+.band.flash{animation:flash 1.5s var(--ease)}
+.band-rail{display:flex; flex-direction:column; gap:8px; align-self:stretch; justify-content:center;
+  padding-right:22px; border-right:1px solid var(--line-soft); min-width:0}
+.band-head{display:flex; align-items:baseline; gap:8px}
+.band-no{font-family:var(--mono); font-size:11px; letter-spacing:.08em; color:var(--faint)}
+.band-paren{font-size:11.5px; color:var(--sub); font-weight:600}
+.band-title{font-size:19px; font-weight:720; letter-spacing:-.025em; color:var(--ink-strong); line-height:1.25}
+.band-mnemonic{display:inline-flex; align-items:center; gap:6px; align-self:flex-start; margin-top:2px;
+  padding:5px 10px; border-radius:9px; border:1px solid var(--badge-line); background:var(--accent-soft);
+  font-size:12.5px; font-weight:660; color:var(--ink-strong); letter-spacing:.01em}
+.band-mnemonic svg{width:13px;height:13px;color:var(--star); flex:0 0 auto}
+.band-mnemonic .spark{color:var(--star); font-size:9px; margin-left:-2px}
+.band-body{display:flex; flex-direction:column; gap:11px; min-width:0}
+.band-cells{display:grid; grid-template-columns:.62fr 1.30fr 1.05fr 1.45fr; gap:20px; align-items:start}
+.band-cells.iron{grid-template-columns:.68fr 1.05fr 1.45fr}
+.cell{min-width:0}
+.cell .ck{display:block; font-size:11px; font-weight:700; color:var(--sub); letter-spacing:-.005em; margin-bottom:4px}
+.cell .cv{display:block; font-size:14.6px; line-height:1.62; color:var(--ink); letter-spacing:-.005em}
+.cell.dash .cv{color:var(--faint)}
+.band-notes{display:flex; flex-wrap:wrap; gap:6px 22px; padding-top:10px; border-top:1px dashed var(--line-soft);
+  font-size:12.9px; color:var(--sub); line-height:1.55}
+.band-notes .bn b{color:var(--ink); font-weight:640}
+.band-notes .mini-star{color:var(--star); margin-left:5px; white-space:nowrap; font-weight:600}
+.band-notes .mini-star svg{width:11px;height:11px;display:inline-block;vertical-align:-1px; margin-right:2px}
+.flow{display:flex; align-items:center; gap:0; padding:15px 18px; border-radius:var(--r-md); border:1px solid var(--line);
   background:var(--panel); backdrop-filter:var(--blur); box-shadow:var(--inner)}
 .flow .lbl{font-size:10.5px; letter-spacing:.12em; color:var(--faint); font-weight:640; text-transform:uppercase;
   padding-right:16px; margin-right:4px; border-right:1px solid var(--line-soft); flex:0 0 auto}
 .flow ol{display:flex; align-items:center; gap:0; margin:0; padding:0; list-style:none; flex:1; min-width:0}
-.flow li{display:flex; align-items:center; gap:8px; flex:1; min-width:0; font-size:12.6px; color:var(--sub)}
+.flow li{display:flex; align-items:center; gap:9px; flex:1; min-width:0; font-size:13.4px; color:var(--sub)}
 .flow li .idx{font-family:var(--mono); font-size:10px; color:var(--faint); flex:0 0 auto}
 .flow li .nm{font-weight:620; color:var(--ink); white-space:nowrap}
-.flow li .tool{color:var(--sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:12px}
+.flow li .tool{color:var(--sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:12.8px}
 .flow li .arrow{margin-left:auto; padding:0 12px; color:var(--faint); flex:0 0 auto}
 .flow li .arrow svg{width:13px;height:13px; display:block}
 .flow li:last-child .arrow{display:none}
 
-/* page 2 grid */
-.grid-gj{display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:13px; flex:1; align-content:start}
-.gj{grid-column:span 6}
-.gj-body{display:grid; grid-template-columns:1fr 1.15fr; gap:22px}
-.gj-col{min-width:0}
-.gj-facts{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px 18px; margin-bottom:2px}
-.fact{display:grid; grid-template-columns:0; gap:2px; font-size:13px; line-height:1.5; color:var(--ink)}
-.fact .fk{font-size:10.5px; letter-spacing:.04em; color:var(--faint); font-weight:620}
-.epoch{position:relative; padding:0 0 0 15px; border-left:1px solid var(--line)}
-.epoch + .epoch{margin-top:14px}
-.epoch .eh{display:flex; align-items:center; gap:8px; margin-bottom:6px}
-.epoch .eh .num{font-family:var(--mono); font-size:10.5px; color:var(--accent); font-weight:600; letter-spacing:.04em}
-.epoch .eh .nm{font-size:13.4px; font-weight:680; color:var(--ink-strong); letter-spacing:-.01em}
-.epoch .eh .era{font-size:10.5px; padding:1px 7px; border-radius:999px; border:1px solid var(--line); color:var(--sub);
-  background:var(--chip-bg); font-weight:600}
-.epoch .eh:before{content:""; position:absolute; left:-6px; margin-top:5px; width:5px;height:5px;border-radius:50%;
-  background:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
-.epoch .lead{font-size:13px; color:var(--ink); line-height:1.55; margin:0 0 5px}
-.epoch ul{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:3px}
-.epoch li{font-size:12.4px; color:var(--sub); line-height:1.5; padding-left:11px; position:relative}
-.epoch li:before{content:""; position:absolute; left:0; top:.62em; width:4px;height:1px; background:var(--faint)}
-.nat{grid-column:span 2}
-.nat.two{grid-column:span 3}
-.nat .nat-h{display:flex; align-items:baseline; gap:8px; margin-bottom:9px}
-.nat .nat-h .num{font-family:var(--mono); font-size:10.5px; color:var(--faint)}
-.nat .nat-h .nm{font-size:14.5px; font-weight:690; color:var(--ink-strong); letter-spacing:-.02em}
-.nat .nat-h .role{margin-left:auto; font-size:10px; color:var(--faint); letter-spacing:.04em}
-.nat ul{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:5px}
-.nat li{font-size:12.7px; line-height:1.55; color:var(--ink); padding-left:10px; position:relative}
-.nat li:before{content:""; position:absolute; left:1px; top:.6em; width:3px;height:3px;border-radius:50%; background:var(--faint)}
-.nat li.dim{color:var(--sub)}
-.nat .mn{display:inline-flex; align-items:flex-start; gap:4px; margin-top:9px; font-size:10.8px; line-height:1.4; color:var(--star);
-  padding:4px 8px; border-radius:7px; background:var(--accent-soft); border:1px solid var(--badge-line)}
-.mj-grid{display:grid; grid-template-columns:1.1fr 1.32fr .86fr .96fr 1fr; gap:0}
-.nat-one{padding:0 15px; border-left:1px solid var(--line-soft); min-width:0; display:flex; flex-direction:column}
-.nat-one:first-child{padding-left:0; border-left:0}
-.nat-one:last-child{padding-right:0}
-.nat-one .lead{font-size:12.7px; line-height:1.5; color:var(--ink); margin:0 0 6px}
-.nat-one ul{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:4px}
-.nat-one li{font-size:12.2px; line-height:1.45; color:var(--sub); padding-left:9px; position:relative}
-.nat-one li:before{content:""; position:absolute; left:0; top:.62em; width:4px;height:1px; background:var(--faint)}
-.nat-one .mn{margin-top:auto}
-
-
-/* book banner */
-.book-banner{display:flex; align-items:center; gap:16px; padding:12px 18px 12px 12px; border-radius:16px;
-  border:1px solid var(--line); background:linear-gradient(90deg, var(--accent-soft), transparent 70%), var(--panel);
-  backdrop-filter:var(--blur); box-shadow:var(--inner); position:relative; overflow:hidden}
+/* book banner (교재 01강 머리띠) */
+.book-banner{display:flex; align-items:center; gap:18px; padding:13px 20px 13px 13px; border-radius:16px;
+  border:1px solid var(--line); background:var(--panel);
+  backdrop-filter:var(--blur); -webkit-backdrop-filter:var(--blur); box-shadow:var(--inner); position:relative; overflow:hidden; flex:0 0 auto}
 .book-banner:before{content:""; position:absolute; left:0; top:0; bottom:0; width:2px; background:var(--accent)}
-.bb-no{display:flex; align-items:baseline; gap:2px; font-family:var(--mono); font-size:26px; font-weight:700;
-  letter-spacing:-.04em; color:var(--badge-blue, #6E9BE8); padding:2px 12px; border-radius:11px;
-  border:1px solid rgba(110,155,232,.35); background:rgba(110,155,232,.10); line-height:1}
+.bb-no{display:flex; align-items:baseline; gap:2px; font-family:var(--mono); font-size:27px; font-weight:700;
+  letter-spacing:-.04em; color:#8FB2F2; padding:4px 13px; border-radius:11px; line-height:1;
+  border:1px solid rgba(143,178,242,.45); background:rgba(143,178,242,.16)}
 .bb-no span{font-size:11px; font-weight:600; opacity:.85}
+html[data-theme="neo"] .bb-no{color:#3670C9; border-color:rgba(54,112,201,.28); background:rgba(54,112,201,.09)}
 html[data-theme="paper"] .bb-no{color:#2E5FA8; border-color:#C9D9F0; background:#EEF4FC}
 .bb-main{display:flex; flex-direction:column; gap:3px; min-width:0}
-.bb-title{font-size:clamp(18px,1.55vw,23px); font-weight:720; letter-spacing:-.03em; color:var(--ink-strong);
+.bb-title{font-size:clamp(19px,1.6vw,24px); font-weight:730; letter-spacing:-.035em; color:var(--ink-strong);
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.bb-sub{font-size:12px; color:var(--sub)}
+.bb-sub{font-size:12.2px; color:var(--sub); letter-spacing:.01em}
 .bb-right{margin-left:auto; display:flex; gap:7px; flex:0 0 auto}
-.bb-chip{font-size:10.5px; letter-spacing:.05em; padding:4px 9px; border-radius:999px; border:1px solid var(--line);
+.bb-chip{font-size:10.5px; letter-spacing:.05em; padding:5px 10px; border-radius:999px; border:1px solid var(--line);
   color:var(--sub); background:var(--chip-bg); font-family:var(--mono)}
-.paren{font-size:12px; color:var(--sub); font-weight:560; white-space:nowrap}
+.paren{font-size:12.5px; color:var(--sub); font-weight:560; white-space:nowrap}
 .mnemonic .bulb{width:14px;height:14px; color:var(--star); flex:0 0 auto}
 .mnemonic .spark{color:var(--star); font-size:10px; margin-left:-3px}
 .note .mini-star svg{vertical-align:-1px; margin-right:2px}
+
+/* page 2 : 고조선 + 여러 나라 */
+.p2grid{display:grid; grid-template-columns:minmax(0,.92fr) minmax(0,1.38fr); gap:14px; flex:1; align-items:start; align-content:center}
+.gjcol{justify-content:flex-start; gap:0}
+.gjcol .facts{margin-top:16px}
+.facts{display:flex; flex-direction:column; gap:20px; margin:4px 0 0}
+.fact{display:flex; flex-direction:column; gap:3px}
+.fact .fk{font-size:10.6px; letter-spacing:.06em; color:var(--faint); font-weight:640}
+.fact .fv{font-size:14.4px; line-height:1.55; color:var(--ink); letter-spacing:-.005em}
+.epochs{display:flex; flex-direction:column; gap:26px; padding-top:22px; border-top:1px solid var(--line-soft); margin-top:0}
+.epoch{position:relative; padding-left:16px}
+.epoch:before{content:""; position:absolute; left:0; top:4px; bottom:2px; width:1px; background:var(--line)}
+.epoch .eh{display:flex; align-items:center; gap:8px; margin-bottom:7px}
+.epoch .eh .num{font-family:var(--mono); font-size:11px; color:var(--accent); font-weight:640; letter-spacing:.03em}
+html[data-theme="paper"] .epoch .eh .num{color:#9A7400}
+.epoch .eh .nm{font-size:14.6px; font-weight:690; color:var(--ink-strong); letter-spacing:-.02em}
+.epoch .eh .era{font-size:10.5px; padding:1px 8px; border-radius:999px; border:1px solid var(--line); color:var(--sub);
+  background:var(--chip-bg); font-weight:600}
+.epoch .lead{font-size:13.8px; color:var(--ink); line-height:1.6; margin:0 0 6px}
+.epoch ul{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:4px}
+.epoch li{font-size:13px; color:var(--sub); line-height:1.55; padding-left:11px; position:relative}
+.epoch li:before{content:""; position:absolute; left:0; top:.68em; width:4px;height:1px; background:var(--faint)}
+
+.nats{justify-content:flex-start}
+.nats .natrows{flex:0 0 auto}
+.natrows{display:flex; flex-direction:column; gap:0; margin-top:2px; flex:1; justify-content:space-evenly}
+.natrow{display:grid; grid-template-columns:122px minmax(0,1fr); gap:20px; padding:12px 0; align-items:baseline}
+.natrow + .natrow{border-top:1px solid var(--line-soft)}
+.nr-name{display:flex; align-items:baseline; gap:7px}
+.nr-name .num{font-family:var(--mono); font-size:11px; color:var(--faint)}
+.nr-name .nm{font-size:15.4px; font-weight:700; letter-spacing:-.02em; color:var(--ink-strong)}
+.nr-body{min-width:0}
+.nr-body .org{font-size:13.8px; line-height:1.6; color:var(--ink); margin:0}
+.nr-body .ln{font-size:13.2px; line-height:1.6; color:var(--sub); margin:4px 0 0; padding-left:10px; position:relative}
+.nr-body .ln:before{content:""; position:absolute; left:0; top:.7em; width:4px;height:1px; background:var(--faint)}
+.nr-body .mn{display:inline-flex; align-items:center; gap:5px; margin-top:7px; font-size:11px; font-weight:620;
+  color:var(--star); padding:3px 9px; border-radius:7px; background:var(--accent-soft); border:1px solid var(--badge-line)}
+.nr-body .mn svg{width:11px;height:11px;flex:0 0 auto}
 
 /* highlight marks */
 mark, .hl{background:var(--mark); color:inherit; padding:0 .1em; border-radius:2px; -webkit-box-decoration-break:clone; box-decoration-break:clone}
@@ -484,7 +509,7 @@ body.tl-open .tl-view{transform:none; opacity:1; pointer-events:auto}
 .tl-tab:hover{color:var(--ink)}
 .tl-tab.on{background:var(--panel-hi); color:var(--ink-strong); box-shadow:var(--inner)}
 .tl-body{flex:1; overflow:auto; padding:22px 26px 34px}
-.tl-grid{display:grid; gap:13px; max-width:1600px; margin:0 auto}
+.tl-grid{display:grid; gap:13px; max-width:1600px; margin:0 auto; min-height:calc(100dvh - 230px); align-content:stretch}
 .tl-note{display:flex; align-items:center; gap:9px; max-width:1600px; margin:0 auto 14px; padding:10px 14px; border-radius:11px;
   border:1px dashed var(--line); color:var(--sub); font-size:12.3px; background:var(--panel)}
 .tl-note .dot{width:6px;height:6px;border-radius:50%;background:var(--accent); flex:0 0 auto}
@@ -506,7 +531,7 @@ body.tl-open .tl-view{transform:none; opacity:1; pointer-events:auto}
 .ev-item + .ev-item{border-top:1px solid var(--line-soft); padding-top:6px}
 .ev-item:before{content:""; position:absolute; left:0; top:.62em; width:3px;height:3px; border-radius:50%; background:var(--faint)}
 .ev-item b{font-weight:680; color:var(--ink-strong)}
-.ev-item .yr{font-family:var(--mono); font-size:10.5px; color:var(--accent); margin-right:5px}
+.ev-item .yr{font-family:var(--mono); font-size:11px; font-weight:600; color:var(--accent); margin-right:7px; letter-spacing:.01em}
 html[data-theme="paper"] .ev-item .yr{color:#9A7400}
 .ev-item .sub-ev{color:var(--sub); font-size:11.8px}
 .tl-cell.ghost{border-style:dashed; background:transparent; box-shadow:none; display:flex; align-items:center;
@@ -518,7 +543,9 @@ html[data-theme="paper"] .ev-item .yr{color:#9A7400}
 /* ---------------- responsive ---------------- */
 @media (max-width:1320px){
   .page{padding:22px 22px 92px}
-  .grid-eras{gap:11px}
+  .band{grid-template-columns:206px minmax(0,1fr); gap:20px; padding:15px 18px}
+  .band-cells{gap:16px}
+  .cell .cv{font-size:14px}
   .card{padding:16px 15px 15px}
   .row{font-size:12.8px}
   .flow li .tool{font-size:11.3px}
@@ -526,10 +553,12 @@ html[data-theme="paper"] .ev-item .yr{color:#9A7400}
 @media (max-width:1180px){
   .brand .sub{display:none}
   .page-tabs{display:none}
-  .grid-eras{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .band{grid-template-columns:168px minmax(0,1fr)}
+  .band-cells{grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 18px}
+  .band-cells.iron{grid-template-columns:repeat(2,minmax(0,1fr))}
   .gj-body{grid-template-columns:1fr; gap:16px}
   .nat{grid-column:span 3}
-  .nat.two{grid-column:span 3}
+  .nat.two{grid-column:span 6}
   .dock-btn .lbl{display:none}
   .dock-btn{padding:0 12px}
   .tl-3col, .tl-era{grid-template-columns:84px repeat(3,minmax(0,1fr))}
@@ -538,6 +567,11 @@ html[data-theme="paper"] .ev-item .yr{color:#9A7400}
   .page{padding-top:18px; padding-bottom:84px; gap:12px}
   h1{font-size:26px}
   .card{padding:14px 15px 13px}
+  .band{padding:12px 16px; gap:16px}
+  .band-title{font-size:17px}
+  .cell .cv{font-size:13.6px}
+  .band-notes{font-size:12.2px; padding-top:8px}
+  .flow{padding:9px 14px}
   .card-h{margin-bottom:9px}
   .mnemonic{margin-bottom:9px; padding:5px 9px}
   .rows{gap:5px}
@@ -612,7 +646,7 @@ html[data-theme="paper"] .ev-item .yr{color:#9A7400}
         </div>
       </div>
 
-      <div class="grid-eras" id="eraGrid"></div>
+      <div class="bands" id="eraGrid"></div>
 
       <div class="flow">
         <span class="lbl">시대 흐름</span>
@@ -634,7 +668,7 @@ html[data-theme="paper"] .ev-item .yr{color:#9A7400}
         </div>
       </div>
 
-      <div class="grid-gj" id="gjGrid"></div>
+      <div class="p2grid" id="gjGrid"></div>
     </section>
   </main>
 </div>
@@ -768,7 +802,7 @@ const DATA = {
       id:'p2', page:2, label:'고조선 · 여러 나라',
       sections:[
         {
-          id:'s5', no:'05', title:'고조선', paren:'', badge:'최초의 국가', tag:'고조선', kind:'gj',
+          id:'s5', no:'05', title:'고조선', badge:'최초의 국가', tag:'고조선', kind:'gj',
           facts:[
             {k:'한반도 최초의 국가', v:'B.C. 2333, 청동기~철기'},
             {k:'마지막 수도', v:'왕검성'},
@@ -782,25 +816,20 @@ const DATA = {
           ]
         },
         {
-          id:'s6', no:'06', title:'철기 시대 여러 나라', paren:'', badge:'☆ 부고/옥동/삼', tag:'여러 나라', kind:'nat',
+          id:'s6', no:'06', title:'철기 시대 여러 나라', badge:'☆ 부고/옥동/삼', tag:'여러 나라', kind:'nat',
           mnemonic:'부고/옥동/삼',
           nations:[
-            {num:'1.', nm:'부여', role:'5부족 연맹',
-              lead:'5부족 연맹(왕&amp;마가/우가/저가/구가–<span class="hl">사출도</span>)',
-              list:['영고(12월), 1책 12법(절도), 순장, 형사취수제, 우제 점법']},
-            {num:'2.', nm:'고구려', role:'5부족 연맹',
-              lead:'5부족 연맹–<span class="hl">제가 회의</span>',
-              list:['<span class="hl">동맹(10월)</span>, <span class="hl">서옥제</span>, 형사취수제, 부경(창고–약탈)','왕 아래 상가/고추가/대로/패자/사자/조의/선인–욕살/처려근지(후기 지방관)']},
-            {num:'3.', nm:'옥저', role:'',
-              lead:'읍군/삼로(군장)',
-              list:['<span class="hl">민며느리제</span>, 가족 공동묘(<span class="hl">골장제</span>)']},
-            {num:'4.', nm:'동예', role:'',
-              lead:'읍군/삼로(군장)',
-              list:['무천(10월), <span class="hl">책화</span>(부족 경계), 족외혼, 단궁/과하마/반어피'],
+            {num:'1.', nm:'부여', org:'5부족 연맹(왕&amp;마가/우가/저가/구가–<span class="hl">사출도</span>)',
+              lines:['영고(12월), 1책 12법(절도), 순장, 형사취수제, 우제 점법']},
+            {num:'2.', nm:'고구려', org:'5부족 연맹–<span class="hl">제가 회의</span>',
+              lines:['<span class="hl">동맹(10월)</span>, <span class="hl">서옥제</span>, 형사취수제, 부경(창고–약탈)','왕 아래 상가/고추가/대로/패자/사자/조의/선인–욕살/처려근지(후기 지방관)']},
+            {num:'3.', nm:'옥저', org:'읍군/삼로(군장)',
+              lines:['<span class="hl">민며느리제</span>, 가족 공동묘(<span class="hl">골장제</span>)']},
+            {num:'4.', nm:'동예', org:'읍군/삼로(군장)',
+              lines:['무천(10월), <span class="hl">책화</span>(부족 경계), 족외혼, 단궁/과하마/반어피'],
               mn:'동무랑 책 들고 단과반'},
-            {num:'5.', nm:'삼한', role:'',
-              lead:'신지/읍차(군장), 천군(제사장, 소도) → <span class="hl">제정 분리</span>',
-              list:['계절제(5월, 10월)','변한의 철: <span class="hl">덩이쇠(화폐)</span> 수출–낙랑/왜']}
+            {num:'5.', nm:'삼한', org:'신지/읍차(군장), 천군(제사장, 소도) → <span class="hl">제정 분리</span>',
+              lines:['계절제(5월, 10월)','변한의 철: <span class="hl">덩이쇠(화폐)</span> 수출–낙랑/왜']}
           ]
         }
       ]
@@ -827,7 +856,7 @@ const TL = {
     ],
     rows:[
       {c:'3세기', cells:[
-        [{y:'2C', t:'고국천왕 <b>진대법</b> (을파소)'},{y:'3C', t:'동천왕 – 위 관구검 침입, 환도성 함락'}],
+        [{y:'2C', t:'고국천왕 <b>진대법</b> (을파소) → 3C까지'},{y:'3C', t:'동천왕 – 위 관구검 침입, 환도성 함락'}],
         [{y:'3C', t:'고이왕 – 6좌평·16관등제 정비, 공복 제정'}],
         [{y:'', t:'(박/석/김 교대 왕위 계승 → 내물 마립간 대)'}]
       ]},
@@ -894,70 +923,70 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 
 const stripTags = h => h.replace(/<[^>]+>/g,'');
 
-function renderEra(s){
-  return `<article class="card" id="${s.id}" data-sec="${s.id}">
-    <div class="card-h">
-      <span class="card-no">${s.no}</span>
-      <span class="card-t">${esc(s.title)}</span>
-      ${s.paren?`<span class="paren">${esc(s.paren)}</span>`:''}
+function renderBand(s){
+  const n = s.rows.length;
+  return `<article class="band" id="${s.id}" data-sec="${s.id}">
+    <div class="band-rail">
+      <div class="band-head"><span class="band-no">${s.no}</span>${s.paren?`<span class="band-paren">${esc(s.paren)}</span>`:''}</div>
+      <div class="band-title">${esc(s.title)}</div>
+      <div class="band-mnemonic">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="10" r="5.4"/><path d="M9.8 16.4h4.4M10.4 19h3.2"/></svg>
+        <span>${esc(s.mnemonic)}</span><span class="spark">✦</span>
+      </div>
     </div>
-    <div class="mnemonic">
-      <svg class="bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.5.4.8 1 .8 1.6V17h5.4v-1.5c0-.6.3-1.2.8-1.6A6 6 0 0 0 12 3z"/></svg>
-      <span class="txt">${esc(s.mnemonic)}</span>
-      <span class="spark">✦</span>
-      <span class="cap">두문자</span>
-    </div>
-    <div class="rows">
-      ${s.rows.map(r=>`<div class="row ${r.dash?'dash':''}"><div class="k">${esc(r.k)}</div><div class="v">${r.v}</div></div>`).join('')}
-    </div>
-    <div class="notes">
-      ${s.notes.map(n=>`<div class="note"><span class="m">*</span><span><b>${esc(n.t)}</b>: ${n.v}${n.star?`<span class="mini-star"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.5.4.8 1 .8 1.6V17h5.4v-1.5c0-.6.3-1.2.8-1.6A6 6 0 0 0 12 3z"/></svg>${esc(n.star)} ✦</span>`:''}</span></div>`).join('')}
+    <div class="band-body">
+      <div class="band-cells ${n===3?'iron':''}">
+        ${s.rows.map(r=>`<div class="cell ${r.dash?'dash':''}"><span class="ck">${esc(r.k)}</span><span class="cv">${r.v}</span></div>`).join('')}
+      </div>
+      <div class="band-notes">
+        ${s.notes.map(nt=>`<span class="bn"><b>*${esc(nt.t)}:</b> ${nt.v}${nt.star?`<span class="mini-star"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="10" r="5.4"/><path d="M9.8 16.4h4.4M10.4 19h3.2"/></svg>${esc(nt.star)} ✦</span>`:''}</span>`).join('')}
+      </div>
     </div>
   </article>`;
 }
 
 function renderGj(s){
-  return `<article class="card gj" id="${s.id}" data-sec="${s.id}">
+  return `<article class="card gjcol" id="${s.id}" data-sec="${s.id}">
     <div class="card-h">
       <span class="card-no">${s.no}</span>
       <span class="card-t">${esc(s.title)}</span>
       <span class="badge">${esc(s.badge)}</span>
     </div>
-    <div class="gj-body">
-      <div class="gj-col">
-        <div class="gj-facts">
-          ${s.facts.map(f=>`<div class="fact"><span class="fk">${esc(f.k)}</span><span>${f.v}</span></div>`).join('')}
-        </div>
-      </div>
-      <div class="gj-col">
-        ${s.epochs.map(e=>`<div class="epoch">
-          <div class="eh"><span class="num">${e.num}</span><span class="nm">${esc(e.nm)}</span><span class="era">${esc(e.era)}</span></div>
-          <p class="lead">${e.lead}</p>
-          ${e.list?`<ul>${e.list.map(l=>`<li>${l}</li>`).join('')}</ul>`:''}
-        </div>`).join('')}
-      </div>
+    <div class="facts">
+      ${s.facts.map(f=>`<div class="fact"><span class="fk">${esc(f.k)}</span><span class="fv">${f.v}</span></div>`).join('')}
+    </div>
+    <div class="epochs">
+      ${s.epochs.map(e=>`<div class="epoch">
+        <div class="eh"><span class="num">${e.num}</span><span class="nm">${esc(e.nm)}</span><span class="era">${esc(e.era)}</span></div>
+        <p class="lead">${e.lead}</p>
+        ${e.list?`<ul>${e.list.map(l=>`<li>${l}</li>`).join('')}</ul>`:''}
+      </div>`).join('')}
     </div>
   </article>`;
 }
 
 function renderNationBlock(s){
-  return `<article class="card nat two" id="${s.id}" data-sec="${s.id}">
+  return `<article class="card nats" id="${s.id}" data-sec="${s.id}">
     <div class="card-h">
       <span class="card-no">${s.no}</span>
       <span class="card-t">${esc(s.title)}</span>
       <span class="badge">${esc(s.badge)}</span>
     </div>
-    <div class="mj-grid">${s.nations.map(n=>`<div class="nat-one">
-        <div class="nat-h"><span class="num">${n.num}</span><span class="nm">${esc(n.nm)}</span></div>
-        <p class="lead">${n.lead}</p>
-        ${n.list?`<ul>${n.list.map(l=>`<li>${l}</li>`).join('')}</ul>`:''}
-        ${n.mn?`<div class="mn"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.5.4.8 1 .8 1.6V17h5.4v-1.5c0-.6.3-1.2.8-1.6A6 6 0 0 0 12 3z"/></svg>${esc(n.mn)} ✦</div>`:''}
-      </div>`).join('')}</div>
+    <div class="natrows">
+      ${s.nations.map(n=>`<div class="natrow">
+        <div class="nr-name"><span class="num">${n.num}</span><span class="nm">${esc(n.nm)}</span></div>
+        <div class="nr-body">
+          <p class="org">${n.org}</p>
+          ${n.lines.map(l=>`<p class="ln">${l}</p>`).join('')}
+          ${n.mn?`<span class="mn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="10" r="5.4"/><path d="M9.8 16.4h4.4M10.4 19h3.2"/></svg>${esc(n.mn)} ✦</span>`:''}
+        </div>
+      </div>`).join('')}
+    </div>
   </article>`;
 }
 
 function render(){
-  $('#eraGrid').innerHTML = DATA.pages[0].sections.map(renderEra).join('');
+  $('#eraGrid').innerHTML = DATA.pages[0].sections.map(renderBand).join('');
   $('#gjGrid').innerHTML = DATA.pages[1].sections.map(s=> s.kind==='gj'?renderGj(s):renderNationBlock(s)).join('');
   $('#flowList').innerHTML = FLOW.map((f,i)=>`<li><span class="idx">0${i+1}</span><span class="nm">${f.nm}</span><span class="tool">${f.dot}</span><span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span></li>`).join('');
 }
@@ -1054,7 +1083,7 @@ function wireToc(root=document){
   $$('.theme-chip', root).forEach(c=>c.addEventListener('click',()=>{ applyTheme(c.dataset.th); refreshProgress(); }));
   const pin = $('.pinBtn', root);
   if(pin) pin.addEventListener('click', togglePin);
-  $$('.toc-x', root).forEach(b=>b.addEventListener('click',()=>closeToc(true)));
+  $$('.toc-x', root).forEach(b=>b.addEventListener('click',()=>{ if(document.body.classList.contains('toc-pinned')) togglePin(); else closeToc(); }));
 }
 
 function refreshProgress(){
@@ -1073,7 +1102,7 @@ function renderTocs(){
   applyTheme(currentTheme(), false);
 }
 
-function openToc(){ document.body.classList.add('toc-open'); $('#dockToc').classList.add('on'); }
+function openToc(){ if(document.body.classList.contains('toc-pinned')) return; document.body.classList.add('toc-open'); $('#dockToc').classList.add('on'); }
 function closeToc(){ document.body.classList.remove('toc-open'); if(!document.body.classList.contains('toc-pinned')) $('#dockToc').classList.remove('on'); }
 function togglePin(){
   const on = document.body.classList.toggle('toc-pinned');
@@ -1240,7 +1269,7 @@ function renderTL(){
       <div class="tl-cell head"><span class="h" style="font-size:11px;letter-spacing:.1em;color:var(--faint)">${d.unit}</span></div>
       ${d.cols.map(c=>`<div class="tl-cell head"><span class="swatch" style="background:${c.color}"></span><span class="h">${esc(c.nm)}</span></div>`).join('')}
       ${d.rows.map(r=>`
-        <div class="tl-cell cent"><span class="c">${esc(r.c)}</span><span class="u">${d.unit}</span></div>
+        <div class="tl-cell cent"><span class="c">${esc(r.c)}</span>${d.unit==='구분'?`<span class="u">${d.unit}</span>`:''}</div>
         ${r.cells.map(cell=>{
           if(isGhost) return `<div class="tl-cell ghost">${esc(d.ghostMsg||'')}</div>`;
           return `<div class="tl-cell"><div class="ev">${cell.map(e=>`<div class="ev-item">${e.y?`<span class="yr">${e.y}</span>`:''}${e.t}</div>`).join('')}</div></div>`;
