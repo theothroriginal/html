@@ -349,7 +349,7 @@ h1 .thin{font-weight:400; color:var(--sub); letter-spacing:-.02em}
 /* page 2 grid */
 .grid-gj{display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:14px; flex:1; align-content:stretch; align-items:stretch}
 .gj{grid-column:span 6}
-.gj-body{display:grid; grid-template-columns:1fr 1.05fr; gap:26px; align-items:start}
+.gj-body{display:grid; grid-template-columns:1fr 1.05fr; gap:26px; align-items:center; flex:1}
 .gj-col{min-width:0}
 .gj-facts{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px 18px; margin-bottom:2px}
 .fact{display:flex; flex-direction:column; gap:3px; font-size:14.2px; line-height:1.55; color:var(--ink)}
@@ -368,7 +368,7 @@ h1 .thin{font-weight:400; color:var(--sub); letter-spacing:-.02em}
 .epoch li{font-size:12.4px; color:var(--sub); line-height:1.5; padding-left:11px; position:relative}
 .epoch li:before{content:""; position:absolute; left:0; top:.62em; width:4px;height:1px; background:var(--faint)}
 .nat{grid-column:span 2}
-.nat.two{grid-column:span 3}
+.nat.two{grid-column:span 6}
 .nat .nat-h{display:flex; align-items:baseline; gap:8px; margin-bottom:9px}
 .nat .nat-h .num{font-family:var(--mono); font-size:10.5px; color:var(--faint)}
 .nat .nat-h .nm{font-size:14.5px; font-weight:690; color:var(--ink-strong); letter-spacing:-.02em}
@@ -387,7 +387,7 @@ h1 .thin{font-weight:400; color:var(--sub); letter-spacing:-.02em}
 .nat-one ul{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:4px}
 .nat-one li{font-size:12.2px; line-height:1.45; color:var(--sub); padding-left:9px; position:relative}
 .nat-one li:before{content:""; position:absolute; left:0; top:.62em; width:4px;height:1px; background:var(--faint)}
-.nat-one .mn{margin-top:auto}
+.nat-one .mn{margin-top:10px; align-self:flex-start}
 
 
 /* book banner */
@@ -565,7 +565,7 @@ html[data-theme="paper"] .ev-item .yr{color:#9A7400}
   .band-cells.iron{grid-template-columns:repeat(2,minmax(0,1fr))}
   .gj-body{grid-template-columns:1fr; gap:16px}
   .nat{grid-column:span 3}
-  .nat.two{grid-column:span 3}
+  .nat.two{grid-column:span 6}
   .dock-btn .lbl{display:none}
   .dock-btn{padding:0 12px}
   .tl-3col, .tl-era{grid-template-columns:84px repeat(3,minmax(0,1fr))}
