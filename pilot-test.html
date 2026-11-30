@@ -507,7 +507,7 @@ body.tl-open .tl-view{transform:none; opacity:1; pointer-events:auto}
 .tl-tab:hover{color:var(--ink)}
 .tl-tab.on{background:var(--panel-hi); color:var(--ink-strong); box-shadow:var(--inner)}
 .tl-body{flex:1; overflow:auto; padding:22px 26px 34px}
-.tl-grid{display:grid; gap:13px; max-width:1600px; margin:0 auto}
+.tl-grid{display:grid; gap:13px; max-width:1600px; margin:0 auto; min-height:calc(100dvh - 230px); align-content:stretch}
 .tl-note{display:flex; align-items:center; gap:9px; max-width:1600px; margin:0 auto 14px; padding:10px 14px; border-radius:11px;
   border:1px dashed var(--line); color:var(--sub); font-size:12.3px; background:var(--panel)}
 .tl-note .dot{width:6px;height:6px;border-radius:50%;background:var(--accent); flex:0 0 auto}
@@ -1081,7 +1081,7 @@ function wireToc(root=document){
   $$('.theme-chip', root).forEach(c=>c.addEventListener('click',()=>{ applyTheme(c.dataset.th); refreshProgress(); }));
   const pin = $('.pinBtn', root);
   if(pin) pin.addEventListener('click', togglePin);
-  $$('.toc-x', root).forEach(b=>b.addEventListener('click',()=>closeToc(true)));
+  $$('.toc-x', root).forEach(b=>b.addEventListener('click',()=>{ if(document.body.classList.contains('toc-pinned')) togglePin(); else closeToc(); }));
 }
 
 function refreshProgress(){
@@ -1100,7 +1100,7 @@ function renderTocs(){
   applyTheme(currentTheme(), false);
 }
 
-function openToc(){ document.body.classList.add('toc-open'); $('#dockToc').classList.add('on'); }
+function openToc(){ if(document.body.classList.contains('toc-pinned')) return; document.body.classList.add('toc-open'); $('#dockToc').classList.add('on'); }
 function closeToc(){ document.body.classList.remove('toc-open'); if(!document.body.classList.contains('toc-pinned')) $('#dockToc').classList.remove('on'); }
 function togglePin(){
   const on = document.body.classList.toggle('toc-pinned');
