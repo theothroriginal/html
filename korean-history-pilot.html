@@ -144,7 +144,7 @@ html[data-theme="neo"] .pillbtn .n,html[data-theme="paper"] .pillbtn .n{color:#9
 .pillitem{height:26px; padding:0 12px; border-radius:999px; font-size:12.3px; font-weight:600;
   color:var(--sub); white-space:nowrap; transition:.16s var(--ease)}
 .pillitem:hover{color:var(--ink-strong); background:var(--panel-hi)}
-.pillitem.on{background:var(--accent); color:var(--brand-ink)}
+.pillitem.on{background:var(--brand); color:var(--brand-ink)}
 .pillitem .n{font-family:var(--mono); font-size:9.5px; opacity:.72; margin-right:5px; letter-spacing:.04em}
 
 /* tidy control bar */
@@ -349,7 +349,7 @@ html[data-theme="neo"] .toc-group.cur .toc-gh,html[data-theme="paper"] .toc-grou
 .tsec .box{width:14px;height:14px;border-radius:4px; border:1.4px solid var(--line); flex:0 0 auto;
   display:grid; place-items:center; transition:.16s var(--ease)}
 .tsec .box svg{width:9px;height:9px; opacity:0; transform:scale(.6); transition:.16s var(--ease); color:var(--brand-ink)}
-.tsec.done .box{background:var(--accent); border-color:var(--accent)}
+.tsec.done .box{background:var(--brand); border-color:var(--brand)}
 .tsec.done .box svg{opacity:1; transform:scale(1)}
 .tsec.done .lbl{color:var(--faint); text-decoration:line-through; text-decoration-color:var(--faint)}
 .tsec .lbl{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
@@ -445,7 +445,7 @@ html[data-theme="neo"] .toc-group.cur .toc-gh,html[data-theme="paper"] .toc-grou
 .tct{display:flex; flex-direction:column; gap:2px; padding:0 3px 2px}
 .tct b{font-size:13px; font-weight:700; color:var(--ink-strong); letter-spacing:-.02em}
 .tct span{font-size:10.8px; color:var(--faint); line-height:1.45}
-.tck{position:absolute; top:15px; right:15px; width:20px;height:20px;border-radius:50%; background:var(--accent);
+.tck{position:absolute; top:15px; right:15px; width:20px;height:20px;border-radius:50%; background:var(--brand);
   color:var(--brand-ink); display:grid; place-items:center; opacity:0; transform:scale(.6); transition:.18s var(--ease)}
 .tck svg{width:11px;height:11px}
 .tcard.on .tck{opacity:1; transform:none}
@@ -461,8 +461,8 @@ html[data-theme="neo"] .toc-group.cur .toc-gh,html[data-theme="paper"] .toc-grou
   border:1px solid var(--line); color:var(--sub); background:var(--panel); transition:.16s var(--ease)}
 .mbtn:hover{color:var(--ink-strong); background:var(--chip)}
 .mbtn svg{width:14px;height:14px}
-.mbtn.go{background:var(--accent); border-color:transparent; color:var(--brand-ink); box-shadow:0 6px 18px -10px rgba(255,200,0,.9)}
-.mbtn.go:hover{background:var(--accent); color:var(--brand-ink); filter:brightness(1.05)}
+.mbtn.go{background:var(--brand); border-color:rgba(0,0,0,.10); color:var(--brand-ink); box-shadow:0 6px 18px -10px rgba(255,200,0,.9)}
+.mbtn.go:hover{background:var(--brand); color:var(--brand-ink); filter:brightness(1.04)}
 .module-body{overflow-y:auto; padding:22px 24px 26px; display:flex; flex-direction:column; gap:14px}
 .module-body .tile{border:0; background:none; box-shadow:none; padding:0; backdrop-filter:none; gap:15px}
 .module-body .tile:hover{transform:none}
