@@ -1142,7 +1142,7 @@ function buildIndex(){
   SEARCH = [];
   DATA.pages.forEach(pg=>{
     pg.sections.forEach(s=>{
-      const base = {secId:s.id, page:pg.page, title:s.title, badge:s.badge};
+      const base = {secId:s.id, page:pg.page, title:s.title, badge:(s.badge || s.paren || s.tag || '')};
       if(s.rows) s.rows.forEach(r=>SEARCH.push({...base, kind:'내용', text: r.k+': '+stripTags(r.v)}));
       if(s.notes) s.notes.forEach(n=>SEARCH.push({...base, kind:'참고', text: stripTags(n.t)+' '+stripTags(n.v)+(n.star?' ☆ '+n.star:'')}));
       if(s.facts) s.facts.forEach(f=>SEARCH.push({...base, kind:'항목', text: stripTags(f.k)+': '+stripTags(f.v)}));
@@ -1202,7 +1202,7 @@ function renderResults(q){
     list.slice(0,3).forEach(h=>{
       html += `<button class="sr-item ${idx===0?'active':''}" data-sec="${secId}" data-i="${idx}">
         <div class="t"><span class="bd-l">${esc(h.kind)}</span>${hl(h.text, nq)}</div>
-        <div class="s">${hl(first.title, nq)} · ${esc(first.badge)}</div>
+        <div class="s">${hl(first.title, nq)}${first.badge ? " · "+esc(first.badge) : ""}</div>
       </button>`; idx++;
     });
     html += `</div>`;
