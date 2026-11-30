@@ -289,14 +289,14 @@ h1 .thin{font-weight:400; color:var(--sub); letter-spacing:-.02em}
 .mnemonic .txt{font-size:14px; font-weight:660; letter-spacing:.01em; color:var(--ink-strong)}
 .mnemonic .cap{margin-left:auto; font-size:9.5px; letter-spacing:.1em; color:var(--faint); text-transform:uppercase; font-weight:600}
 
-.rows{display:flex; flex-direction:column; gap:9px; flex:0 0 auto}
+.rows{display:flex; flex-direction:column; gap:9px; flex:1; justify-content:space-evenly}
 .row{display:grid; grid-template-columns:auto 1fr; gap:12px; align-items:baseline; font-size:15px; line-height:1.6;
   color:var(--ink)}
 .row .k{font-size:12px; font-weight:700; color:var(--sub); letter-spacing:-.01em; padding-top:2px; text-align:left;
   white-space:nowrap; min-width:36px}
 .row .v{min-width:0}
 .row.dash .v{color:var(--faint)}
-.notes{display:flex; flex-direction:column; gap:7px; margin-top:auto; padding-top:14px; border-top:1px dashed var(--line-soft)}
+.notes{display:flex; flex-direction:column; gap:7px; margin-top:10px; padding-top:14px; border-top:1px dashed var(--line-soft)}
 .note{display:grid; grid-template-columns:14px 1fr; gap:7px; font-size:13.4px; line-height:1.6; color:var(--sub)}
 .note .m{color:var(--faint); font-size:11px; padding-top:1px}
 .note b{color:var(--ink); font-weight:640}
@@ -304,7 +304,7 @@ h1 .thin{font-weight:400; color:var(--sub); letter-spacing:-.02em}
 
 /* page 1 grid */
 .grid-eras{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:14px; flex:1;
-  align-content:center; align-items:stretch}
+  align-content:stretch; align-items:stretch}
 .flow{display:flex; align-items:center; gap:0; padding:15px 18px; border-radius:var(--r-md); border:1px solid var(--line);
   background:var(--panel); backdrop-filter:var(--blur); box-shadow:var(--inner)}
 .flow .lbl{font-size:10.5px; letter-spacing:.12em; color:var(--faint); font-weight:640; text-transform:uppercase;
@@ -319,7 +319,7 @@ h1 .thin{font-weight:400; color:var(--sub); letter-spacing:-.02em}
 .flow li:last-child .arrow{display:none}
 
 /* page 2 grid */
-.grid-gj{display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:14px; flex:1; align-content:center; align-items:stretch}
+.grid-gj{display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:14px; flex:1; align-content:stretch; align-items:stretch}
 .gj{grid-column:span 6}
 .gj-body{display:grid; grid-template-columns:1fr 1.15fr; gap:22px}
 .gj-col{min-width:0}
