@@ -260,8 +260,9 @@ html[data-theme="neo"] .bk,html[data-theme="paper"] .bk{color:#8A6A00}
 .mne .sp{color:var(--star); font-size:calc(10px * var(--fs)); line-height:calc(1 * var(--lh))}
 
 /* key:value rows (의/식/주/도구) */
-.kv{display:flex; flex-direction:column; gap:7px}
-.kv .r{display:grid; grid-template-columns:3.3em minmax(0,1fr); gap:9px; font-size:calc(14.1px * var(--fs)); line-height:calc(1.56 * var(--lh)); color:var(--ink)}
+/* key:value — 한 타일 안에서 라벨 폭을 공유하는 그리드(긴 라벨도 값 위로 넘치지 않음) */
+.kv{display:grid; grid-template-columns:max-content minmax(0,1fr); align-items:start; column-gap:10px; row-gap:7px}
+.kv .r{display:contents; font-size:calc(14.1px * var(--fs)); line-height:calc(1.56 * var(--lh)); color:var(--ink)}
 .kv .k{font-size:calc(11.4px * var(--fs)); font-weight:720; color:var(--sub); padding-top:3px; white-space:nowrap; letter-spacing:-.01em}
 .kv .r.dash .v{color:var(--faint)}
 .era .kv{flex:1; justify-content:space-evenly}
@@ -553,8 +554,8 @@ html[data-theme="neo"] .toc-group[data-page="2"] .toc-gh .no,html[data-theme="pa
 .module-body .tile .tchk{display:none}
 .module-body .tile .ttl{font-size:calc(clamp(22px,2.2vw,28px) * var(--fs))}
 .module-body .tile .tpar{font-size:calc(12.6px * var(--fs))}
-.module-body .kv{gap:10px}
-.module-body .kv .r{font-size:calc(15.8px * var(--fs)); grid-template-columns:3.6em minmax(0,1fr); gap:14px}
+.module-body .kv{row-gap:10px; column-gap:14px}
+.module-body .kv .r{font-size:calc(15.8px * var(--fs))}
 .module-body .kv .k{font-size:calc(12.4px * var(--fs)); padding-top:2px}
 .module-body .notes{font-size:calc(13.8px * var(--fs)); padding-top:15px; margin-top:4px; gap:7px}
 .module-body .mne{font-size:calc(13.6px * var(--fs)); padding:6px 12px}
@@ -789,8 +790,8 @@ body{font-size:calc(15.5px * var(--fs)); line-height:calc(1.5 * var(--lh)); lett
 .mne{font-size:calc(13.2px * var(--fs)); padding:5px 11px; gap:8px}
 .mne .lb{font-size:calc(10px * var(--fs)); color:var(--sub); letter-spacing:.1em}
 .mne b{font-size:calc(13.8px * var(--fs)); font-weight:740}
-.kv{gap:8px}
-.kv .r{font-size:calc(14.6px * var(--fs)); line-height:calc(1.44 * var(--lh)); grid-template-columns:3.5em minmax(0,1fr); gap:10px}
+.kv{row-gap:8px; column-gap:10px}
+.kv .r{font-size:calc(14.6px * var(--fs)); line-height:calc(1.44 * var(--lh))}
 .kv .k{font-size:calc(12.2px * var(--fs)); font-weight:760; color:var(--sub); padding-top:2px}
 .notes{font-size:calc(13.1px * var(--fs)); line-height:calc(1.45 * var(--lh)); gap:6px; color:var(--sub)}
 .nt .star{font-size:calc(11.8px * var(--fs))}
@@ -815,7 +816,7 @@ body{font-size:calc(15.5px * var(--fs)); line-height:calc(1.5 * var(--lh)); lett
 .steps .si{font-size:calc(9.4px * var(--fs))}
 
 /* 카드 내부 세로 리듬: 늘어나던(space-evenly) 정렬 제거 → 줄간격 조절이 실제로 보임 */
-.era .kv{flex:1 1 auto; justify-content:flex-start; gap:9px}
+.era .kv{flex:1 1 auto; justify-content:flex-start; row-gap:9px; column-gap:10px}
 .mngrid{justify-content:flex-start; gap:10px}
 .steps{justify-content:flex-start}
 .notes{margin-top:auto}
@@ -895,21 +896,55 @@ html[data-theme="neo"] .ev-item .yr,html[data-theme="paper"] .ev-item .yr{color:
 .tpv i.acc{background:var(--accent) !important; border:0 !important; box-shadow:none !important}
 .tpv[data-th="classic"] i.acc{background:var(--accent) !important}
 .acc-row{display:flex; align-items:stretch; gap:8px; flex-wrap:wrap}
-.acc-sw{display:flex; align-items:center; gap:8px; height:40px; padding:0 12px; border-radius:12px;
+.acc-sw{display:flex; align-items:center; justify-content:center; gap:8px; height:44px; padding:0 12px; border-radius:12px;
   border:1px solid var(--line); background:var(--panel); font-size:calc(12.2px * var(--fs));
-  font-weight:660; color:var(--sub); transition:.16s var(--ease)}
+  font-weight:660; color:var(--sub); transition:.16s var(--ease); flex:1 1 128px; min-width:0}
 .acc-sw:hover{border-color:var(--accent-line); color:var(--ink-strong)}
-.acc-sw i{width:17px; height:17px; border-radius:50%; background:var(--c); flex:0 0 auto;
+.acc-sw i{width:18px; height:18px; border-radius:50%; background:var(--c); flex:0 0 auto;
   box-shadow:inset 0 0 0 1px rgba(0,0,0,.2), 0 1px 3px rgba(0,0,0,.18)}
 .acc-sw.on{border-color:var(--accent); color:var(--ink-strong); box-shadow:0 0 0 2px var(--accent-soft)}
-.acc-custom{display:flex; align-items:center; gap:9px; height:40px; padding:0 12px 0 7px;
-  border-radius:12px; border:1px dashed var(--line); background:var(--panel); cursor:pointer}
+
+/* 직접 고르기 — 44px 영역 전체가 네이티브 컬러 피커 클릭 영역 */
+.acc-custom{position:relative; display:flex; align-items:center; gap:10px; height:44px; padding:0 12px;
+  border-radius:12px; border:1px dashed var(--line); background:var(--panel); cursor:pointer;
+  flex:1 1 150px; min-width:140px; overflow:hidden}
 .acc-custom:hover{border-color:var(--accent-line)}
-.acc-custom input[type="color"]{width:26px; height:26px; padding:0; border:0; border-radius:8px;
-  background:none; cursor:pointer; -webkit-appearance:none; appearance:none}
-.acc-custom input[type="color"]::-webkit-color-swatch-wrapper{padding:0}
-.acc-custom input[type="color"]::-webkit-color-swatch{border:1px solid var(--line); border-radius:8px}
-.acc-custom #accHex{font-family:var(--mono); font-size:calc(11.4px * var(--fs)); color:var(--sub); text-transform:uppercase}
+.acc-custom:focus-within{border-color:var(--accent); box-shadow:0 0 0 2px var(--accent-soft)}
+.acc-custom input[type="color"]{position:absolute; inset:0; width:100%; height:100%; margin:0; padding:0;
+  opacity:0; border:0; cursor:pointer; z-index:3; -webkit-appearance:none; appearance:none}
+.acc-custom .acc-dot{width:26px; height:26px; border-radius:50%; flex:0 0 auto; background:var(--c);
+  border:2px solid var(--panel-solid); box-shadow:inset 0 0 0 1px rgba(0,0,0,.18), 0 2px 8px -3px rgba(0,0,0,.45)}
+.acc-custom .tx{display:flex; flex-direction:column; gap:1px; min-width:0; line-height:1.2}
+.acc-custom .tx b{font-size:calc(12.2px * var(--fs)); font-weight:700; color:var(--ink-strong); letter-spacing:-.01em}
+.acc-custom .tx em{font-style:normal; font-family:var(--mono); font-size:calc(10.4px * var(--fs)); color:var(--sub); text-transform:uppercase; letter-spacing:.03em}
+.acc-custom .go{width:14px; height:14px; color:var(--faint); margin-left:auto; flex:0 0 auto}
+
+/* HEX 직접 입력 */
+.acc-manual{display:flex; gap:8px}
+.acc-hex{flex:1; min-width:0; display:flex; align-items:center; gap:9px; height:42px; padding:0 12px;
+  border-radius:11px; border:1px solid var(--line); background:var(--panel); transition:border-color .15s var(--ease)}
+.acc-hex:focus-within{border-color:var(--accent-line)}
+.acc-hex.bad{border-color:#D14343; box-shadow:0 0 0 2px rgba(209,67,67,.16)}
+.acc-hex .lb{font-family:var(--mono); font-size:calc(9.6px * var(--fs)); letter-spacing:.12em; color:var(--faint); font-weight:700}
+.acc-hex input{flex:1; min-width:0; height:100%; background:none; border:0; outline:none;
+  font-family:var(--mono); font-size:calc(13px * var(--fs)); letter-spacing:.05em; color:var(--ink-strong); text-transform:uppercase}
+.acc-hex input::placeholder{color:var(--faint); text-transform:none; letter-spacing:0}
+.acc-apply{height:42px; padding:0 16px; border-radius:11px; border:1px solid var(--ink-strong);
+  background:var(--ink-strong); color:var(--bg); font-size:calc(12.4px * var(--fs)); font-weight:740;
+  letter-spacing:-.01em; transition:.16s var(--ease); flex:0 0 auto}
+.acc-apply:hover{opacity:.86}
+.acc-apply:active{transform:translateY(1px)}
+
+/* 추천 팔레트 */
+.acc-pal{display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:7px}
+.acc-pal button{position:relative; height:30px; border-radius:8px; background:var(--c);
+  border:1px solid rgba(0,0,0,.16); transition:transform .14s var(--ease), box-shadow .14s var(--ease)}
+.acc-pal button:hover{transform:translateY(-2px); box-shadow:0 8px 16px -10px rgba(0,0,0,.55)}
+.acc-pal button.on{box-shadow:0 0 0 2px var(--sheet), 0 0 0 4px var(--ink-strong)}
+.acc-pal button i{position:absolute; inset:0; display:grid; place-items:center; color:#fff; opacity:0; font-style:normal}
+.acc-pal button.on i{opacity:1; filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))}
+.acc-pal button i svg{width:12px; height:12px}
+.acc-wrap{display:flex; flex-direction:column; gap:9px}
 .set-lb span{font-size:calc(12.8px * var(--fs))}
 .set-lb em{font-size:calc(11.2px * var(--fs))}
 .seg button{font-size:calc(12.4px * var(--fs))}
@@ -929,7 +964,8 @@ html[data-theme="neo"] .ev-item .yr,html[data-theme="paper"] .ev-item .yr{color:
 .mnav .mcount{font-size:calc(10.8px * var(--fs))}
 
 /* ============================================================
-   9. 모바일 클래식 — 기존 korean-history.html의 종이 카드 감성
+   9. 종이 클래식 — 기존 korean-history.html(모바일)의 디자인 감성만 스킨으로
+   · 벤토/그리드 레이아웃·기능은 그대로, 색·선·그림자·레드 포인트만 교체
    ============================================================ */
 html[data-design="classic"]{
   --bg:#F5F3EE;
@@ -937,11 +973,13 @@ html[data-design="classic"]{
   --line:#1A1A1A; --line-soft:#E4E1D8;
   --ink:#141414; --ink-strong:#0E0E0E; --sub:#5C5A55; --faint:#7E7A71;
   --chip:#F7F5EF; --sheet:#FFFFFF; --scroll:#D6D2C6;
+  --cl-red:#B8222B; --cl-red-bg:#FBEEF0; --cl-red-line:#EFCDD1;
+  --cl-blue:#1D4F7C; --cl-note:#F4F1E6;
   --shadow:4px 4px 0 rgba(20,20,20,.88);
   --shadow-pop:6px 6px 0 rgba(20,20,20,.9);
   --inner:0 0 0 0 rgba(0,0,0,0);
   --edge:none; --sheen:none; --blur:none;
-  --star:var(--accent-ink);
+  --star:var(--cl-red);
   color-scheme:light;
 }
 html[data-design="classic"] .atmos{display:none}
@@ -959,42 +997,57 @@ html[data-design="classic"] .cbtn:hover,
 html[data-design="classic"] .pillitem:hover{background:#F1EEE6}
 html[data-design="classic"] .pillitem.on,
 html[data-design="classic"] .seg button.on{background:var(--brand); color:var(--brand-ink)}
-html[data-design="classic"] .read-progress{background:var(--accent); box-shadow:none}
 
-html[data-design="classic"] .page{max-width:830px; margin:0 auto; padding:18px 14px 56px; gap:14px}
+html[data-design="classic"] .page{padding:22px 26px 52px; gap:14px}
 html[data-design="classic"] .banner{background:#FFFFFF; border:1.5px solid #141414; border-radius:16px;
   box-shadow:4px 4px 0 rgba(20,20,20,.88); backdrop-filter:none; -webkit-backdrop-filter:none;
-  padding:16px 16px 14px; gap:14px}
-html[data-design="classic"] .banner:before{display:none}
-html[data-design="classic"] .bwm{display:none}
+  padding:20px 22px 18px; gap:18px}
+html[data-design="classic"] .banner:before{background:var(--cl-red); opacity:1; width:4px}
+html[data-design="classic"] .bwm{color:#141414; opacity:.045}
 html[data-design="classic"] .bno{width:60px; height:60px; border-radius:12px; border:1.5px solid #141414;
-  background:var(--accent-soft); font-weight:800; color:#141414}
+  background:var(--cl-red-bg); font-weight:800; color:var(--cl-red)}
 html[data-design="classic"] .bno span{color:#5C5A55}
-html[data-design="classic"] .bk{color:var(--accent-ink); letter-spacing:.1em; font-weight:800}
+html[data-design="classic"] .bk{color:var(--cl-red); letter-spacing:.1em; font-weight:800}
 html[data-design="classic"] .bt{color:#0E0E0E; font-weight:800; letter-spacing:-.04em}
 html[data-design="classic"] .bt .thin{color:#5C5A55; font-weight:700}
 html[data-design="classic"] .brule{background:#141414; opacity:.12}
 html[data-design="classic"] .bchip{background:#F7F5EF; border:1px solid #E4E1D8; color:#5C5A55; font-weight:800}
-html[data-design="classic"] .bchip.on{background:var(--accent-soft); border-color:var(--accent-line); color:var(--accent-ink)}
+html[data-design="classic"] .bchip.on{background:var(--cl-red-bg); border-color:var(--cl-red-line); color:var(--cl-red)}
 
-html[data-design="classic"] .bento{grid-template-columns:1fr; gap:12px}
-html[data-design="classic"] .tile,
-html[data-design="classic"] .t3,html[data-design="classic"] .t4,html[data-design="classic"] .t5,
-html[data-design="classic"] .t6,html[data-design="classic"] .t7,html[data-design="classic"] .tgj{
-  grid-column:span 1 !important; grid-row:auto !important}
 html[data-design="classic"] #bento1{min-height:0}
 html[data-design="classic"] .tile{background:#FFFFFF; border:1.5px solid #141414; border-radius:16px;
   box-shadow:4px 4px 0 rgba(20,20,20,.88); backdrop-filter:none; -webkit-backdrop-filter:none;
   padding:16px 16px 15px; gap:10px}
 html[data-design="classic"] .tile:hover{transform:translate(-1px,-1px); border-color:#141414;
   box-shadow:5px 5px 0 rgba(20,20,20,.88)}
+html[data-design="classic"] .tile.accent{background:var(--cl-note); border:1.5px solid #141414;
+  box-shadow:4px 4px 0 rgba(20,20,20,.88); color:#141414}
+html[data-design="classic"] .tile.accent .ttl{color:#141414}
+html[data-design="classic"] .tile.accent .tno{color:#141414; border-color:#141414; background:#FFFFFF}
+html[data-design="classic"] .tile.accent .tpar,html[data-design="classic"] .tile.accent .mnr .e,
+html[data-design="classic"] .tile.accent .mnsub,html[data-design="classic"] .tile.accent .mnline b{color:#5C5A55}
+html[data-design="classic"] .tile.accent .mnr b,html[data-design="classic"] .tile.accent .mnbig{color:var(--cl-red)}
+html[data-design="classic"] .tile.accent .mnline{border-top-color:#E4E1D8; color:#141414}
+html[data-design="classic"] .tile.accent .texp{color:#5C5A55}
+html[data-design="classic"] .tile.accent .tchk{border-color:#141414; background:#FFFFFF; color:#7E7A71; opacity:1}
+html[data-design="classic"] .tile.accent.done .tchk{background:#141414; border-color:#141414; color:#fff}
 html[data-design="classic"] .tno{border:1px solid #141414; background:#F7F5EF; color:#141414; font-weight:800}
 html[data-design="classic"] .ttl{color:#0E0E0E; font-weight:800; letter-spacing:-.035em}
 html[data-design="classic"] .tpar{color:#5C5A55; font-weight:700}
-html[data-design="classic"] .kv .k{color:var(--accent-ink); font-weight:800}
+html[data-design="classic"] .kv .k{color:var(--cl-red); font-weight:800}
 html[data-design="classic"] .notes{border-top:1px dashed #E4E1D8; color:#5C5A55}
 html[data-design="classic"] .nt b{color:#141414; font-weight:800}
-html[data-design="classic"] .mne{background:var(--accent-soft); border:1px solid var(--accent-line); border-radius:9px}
+html[data-design="classic"] .nt .star{color:var(--cl-red)}
+html[data-design="classic"] .mne{background:var(--cl-red-bg); border:1px solid var(--cl-red-line); border-radius:9px}
+html[data-design="classic"] .mne .lb{color:var(--cl-red); opacity:.72}
+html[data-design="classic"] .mne b{color:var(--cl-red); font-weight:800}
+html[data-design="classic"] .mne .sp{color:var(--cl-red)}
+html[data-design="classic"] .mnchip{background:var(--cl-red-bg); border:1px solid var(--cl-red-line); color:var(--cl-red)}
+html[data-design="classic"] .mnchip b{color:var(--cl-red)}
+html[data-design="classic"] mark,html[data-design="classic"] .hl{background:linear-gradient(transparent 56%, rgba(184,34,43,.17) 56%, rgba(184,34,43,.17) 96%, transparent 96%); color:inherit}
+html[data-design="classic"] mark.hit{background:#FFE680; color:#1A1600; box-shadow:none}
+html[data-design="classic"] .read-progress{background:var(--cl-red); box-shadow:none}
+html[data-design="classic"] .prog-fill{background:var(--cl-red)}
 html[data-design="classic"] .tchk{border:1.5px solid #141414; background:#FFFFFF; color:#B9B4A8; opacity:1}
 html[data-design="classic"] .tchk:hover{background:#F1EEE6; color:#141414}
 html[data-design="classic"] .texp{opacity:.6}
@@ -1016,7 +1069,6 @@ html[data-design="classic"] .trow.done .lbl{color:#A8A49A; text-decoration-color
 html[data-design="classic"] .mbtn-ico{border:1.5px solid transparent}
 html[data-design="classic"] .mbtn-ico:hover{background:#FFFFFF; border-color:#141414}
 html[data-design="classic"] .prog-track{background:#E4E1D8; border-color:#E4E1D8}
-html[data-design="classic"] .prog-fill{background:var(--accent)}
 
 html[data-design="classic"] .ovl .bd{background:rgba(20,20,20,.34); backdrop-filter:none; -webkit-backdrop-filter:none}
 html[data-design="classic"] .panel{background:#FFFFFF; border:1.5px solid #141414; border-radius:16px;
@@ -1056,7 +1108,7 @@ html[data-design="classic"] .tl-grid{background:#FFFFFF; border:1.5px solid #141
   .tcards{grid-template-columns:repeat(2,minmax(0,1fr))}
   .acc-sw{padding:0 10px}
   .tile{padding:14px 14px 13px}
-  .kv .r{grid-template-columns:3.2em minmax(0,1fr); gap:8px}
+  .kv{column-gap:8px}
 }
 
 </style>
@@ -1241,7 +1293,7 @@ html[data-design="classic"] .tl-grid{background:#FFFFFF; border:1.5px solid #141
       </section>
       <section class="set-sec">
         <div class="set-lb"><span>강조 색상</span><em id="setAccVal">샴페인 골드</em></div>
-        <div class="acc-row" id="setAccents"></div>
+        <div class="acc-wrap" id="setAccents"></div>
       </section>
       <section class="set-sec">
         <div class="set-lb"><span>글자 크기</span><em id="setFsVal">3단계 · 보통</em></div>
@@ -1619,7 +1671,7 @@ const THEMES = [
   {id:'dark',    design:'glass',   name:'다크 스모크 글라스', short:'다크',   desc:'어두운 유리 · 샴페인 강조', sw:'#0B0D10'},
   {id:'neo',     design:'glass',   name:'네오 글라스 라이트', short:'네오',   desc:'밝은 유리 · 파스텔 그라데이션', sw:'linear-gradient(135deg,#fff,#cfdced)'},
   {id:'paper',   design:'glass',   name:'퓨어 화이트',       short:'퓨어',   desc:'종이 질감 · 순백 카드', sw:'#FBFAF6'},
-  {id:'classic', design:'classic', name:'모바일 클래식',      short:'모바일', desc:'아이보리 종이 · 또렷한 카드', sw:'#F5F3EE'}
+  {id:'classic', design:'classic', name:'종이 클래식', short:'종이', desc:'아이보리 종이 · 또렷한 카드', sw:'#F5F3EE'}
 ];
 const META = {dark:'#08090B', neo:'#E7EDF5', paper:'#FBFAF6', classic:'#F5F3EE'};
 
@@ -1639,11 +1691,21 @@ function applyTheme(id, save=true){
   if(save){ try{ localStorage.setItem('kh-theme', cur.id); }catch(e){} }
 }
 
-/* ---------- 강조 색상: 프리셋 3종 + 직접 고르기 ---------- */
+/* ---------- 강조 색상: 프리셋 3종 + 추천 팔레트 + HEX 직접 입력 + 직접 고르기 ---------- */
 const ACCENTS = [
   {hex:'E5C158', name:'샴페인 골드'},
   {hex:'7FB2F0', name:'아이스 블루'},
   {hex:'52D3B4', name:'민트 에메랄드'}
+];
+const PALETTE = [
+  {hex:'E5C158', name:'샴페인 골드'}, {hex:'FFE600', name:'브랜드 옐로'},
+  {hex:'F2A03D', name:'앰버'},        {hex:'E2694E', name:'코랄'},
+  {hex:'B8222B', name:'클래식 레드'}, {hex:'D94F8A', name:'로즈'},
+  {hex:'9B6BD6', name:'라일락'},      {hex:'5B6AD0', name:'인디고'},
+  {hex:'3E7BD6', name:'코발트'},      {hex:'4FA8D8', name:'스카이'},
+  {hex:'52D3B4', name:'민트 에메랄드'}, {hex:'2FA36B', name:'에메랄드'},
+  {hex:'A6B24A', name:'올리브'},      {hex:'8C6A4A', name:'코코아'},
+  {hex:'8A8F98', name:'그래파이트'},   {hex:'1F2430', name:'미드나잇'}
 ];
 let accentHex = 'E5C158';
 
@@ -1690,20 +1752,63 @@ function applyAccent(hex, save=true){
   r.setProperty('--atile-ink', brandInk);
   r.setProperty('--atile-sub', mixC(base, brandInk, .45));
   $$('.acc-sw').forEach(b=>b.classList.toggle('on', h2(b.dataset.acc)===accentHex));
+  $$('.acc-pal button').forEach(b=>b.classList.toggle('on', h2(b.dataset.acc)===accentHex));
   const pv = $('#accPick'); if(pv && h2(pv.value)!==accentHex) pv.value = base;
+  const dot = $('#accDot'); if(dot) dot.style.setProperty('--c', base);
   const hx = $('#accHex'); if(hx) hx.textContent = base.toLowerCase();
+  const hi = $('#accHexInput'); if(hi && document.activeElement !== hi) hi.value = base.toLowerCase();
+  const hw = $('#accHexWrap'); if(hw) hw.classList.remove('bad');
   const av = $('#setAccVal'); if(av) av.textContent = accentName(accentHex);
   if(save){ try{ localStorage.setItem('kh-accent', accentHex); }catch(e){} }
 }
 
+function normHex(v){
+  let s = String(v||'').trim().replace(/^#+/,'').replace(/[^0-9a-fA-F]/g,'');
+  if(s.length === 3) s = s.split('').map(c=>c+c).join('');
+  return /^[0-9A-Fa-f]{6}$/.test(s) ? s.toUpperCase() : null;
+}
+const COLOR_OK = (()=>{ try{ const i=document.createElement('input'); i.type='color'; return i.type==='color'; }catch(e){ return false; } })();
+
+function commitHex(){
+  const inp = $('#accHexInput'), wrap = $('#accHexWrap');
+  if(!inp) return false;
+  const h = normHex(inp.value);
+  if(!h){ if(wrap) wrap.classList.add('bad'); inp.focus(); return false; }
+  if(wrap) wrap.classList.remove('bad');
+  applyAccent(h);
+  inp.value = '#' + accentHex.toLowerCase();
+  return true;
+}
+
 function buildAccRow(){
   const el = $('#setAccents'); if(!el) return;
-  el.innerHTML = ACCENTS.map(a=>`<button class="acc-sw${a.hex===accentHex?' on':''}" data-acc="${a.hex}" title="${a.name}" aria-label="${a.name} 강조색">
-      <i style="--c:#${a.hex}"></i><span>${a.name.replace('샴페인 ','').replace('민트 ','')}</span>
-    </button>`).join('') + `<label class="acc-custom" title="직접 고르기 · 컬러 피커">
-      <input type="color" id="accPick" value="#${accentHex}" aria-label="강조 색상 직접 선택">
-      <span id="accHex">#${accentHex.toLowerCase()}</span>
-    </label>`;
+  const ic = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.4 4.6 9 10 3.4"/></svg>';
+  el.innerHTML = `
+    <div class="acc-row">
+      ${ACCENTS.map(a=>`<button type="button" class="acc-sw${a.hex===accentHex?' on':''}" data-acc="${a.hex}" title="${a.name}" aria-label="${a.name} 강조색">
+        <i style="--c:#${a.hex}"></i><span>${a.name.replace('샴페인 ','').replace('민트 ','')}</span>
+      </button>`).join('')}
+      ${COLOR_OK ? `<label class="acc-custom" title="직접 고르기 — 이 영역을 누르면 색상 선택기가 열립니다">
+        <input type="color" id="accPick" value="#${accentHex}" aria-label="강조 색상 직접 선택">
+        <span class="acc-dot" id="accDot" style="--c:#${accentHex}"></span>
+        <span class="tx"><b>직접 고르기</b><em id="accHex">#${accentHex.toLowerCase()}</em></span>
+        <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
+      </label>` : `<button type="button" class="acc-custom" id="accHexFocus" title="이 브라우저는 색상 선택기를 지원하지 않아 HEX 입력으로 대체합니다">
+        <span class="acc-dot" id="accDot" style="--c:#${accentHex}"></span>
+        <span class="tx"><b>HEX로 고르기</b><em id="accHex">#${accentHex.toLowerCase()}</em></span>
+        <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
+      </button>`}
+    </div>
+    <div class="acc-manual">
+      <label class="acc-hex" id="accHexWrap">
+        <span class="lb">HEX</span>
+        <input id="accHexInput" type="text" inputmode="text" maxlength="7" spellcheck="false" autocomplete="off" placeholder="#E5C158" value="#${accentHex}" aria-label="강조 색상 HEX 코드">
+      </label>
+      <button type="button" class="acc-apply" id="accApply">적용</button>
+    </div>
+    <div class="acc-pal" id="accPal" role="group" aria-label="추천 색상 팔레트">
+      ${PALETTE.map(a=>`<button type="button" class="${a.hex===accentHex?'on':''}" data-acc="${a.hex}" title="${a.name} #${a.hex}" aria-label="${a.name} #${a.hex}" style="--c:#${a.hex}"><i style="color:${lumC(a.hex)>.44?'#141414':'#FFFFFF'}">${ic}</i></button>`).join('')}
+    </div>`;
 }
 
 /* 글자 크기 5단계 · 줄간격 4단계 */
@@ -2254,15 +2359,26 @@ function wire(){
     applyTheme(c.dataset.th);
   });
   $('#setAccents').addEventListener('click', e=>{
-    const b = e.target.closest('.acc-sw');
-    if(!b) return;
-    applyAccent(b.dataset.acc);
+    if(e.target.closest('#accHexFocus')){ const hi=$('#accHexInput'); if(hi){ hi.focus(); hi.select(); } return; }
+    const b = e.target.closest('.acc-sw, .acc-pal button');
+    if(b && b.dataset.acc){ applyAccent(b.dataset.acc); return; }
+    if(e.target.closest('#accApply')){ commitHex(); return; }
   });
   $('#setAccents').addEventListener('input', e=>{
-    if(e.target && e.target.id === 'accPick'){ applyAccent(e.target.value); }
+    if(e.target && e.target.id === 'accPick'){
+      const h = normHex(e.target.value); if(h) applyAccent(h);
+    }
+    if(e.target && e.target.id === 'accHexInput'){
+      const h = normHex(e.target.value);
+      if(h){ $('#accHexWrap').classList.remove('bad'); applyAccent(h); }
+    }
   });
   $('#setAccents').addEventListener('change', e=>{
-    if(e.target && e.target.id === 'accPick'){ applyAccent(e.target.value); }
+    if(e.target && e.target.id === 'accPick'){ const h = normHex(e.target.value); if(h) applyAccent(h); }
+    if(e.target && e.target.id === 'accHexInput'){ commitHex(); }
+  });
+  $('#setAccents').addEventListener('keydown', e=>{
+    if(e.target && e.target.id === 'accHexInput' && e.key === 'Enter'){ e.preventDefault(); commitHex(); e.target.blur(); }
   });
   $('#setFs').addEventListener('click', e=>{
     const b = e.target.closest('button[data-fs]');
