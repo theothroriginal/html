@@ -529,7 +529,7 @@ body.tl-open .tl-view{transform:none; opacity:1; pointer-events:auto}
 .ev-item + .ev-item{border-top:1px solid var(--line-soft); padding-top:6px}
 .ev-item:before{content:""; position:absolute; left:0; top:.62em; width:3px;height:3px; border-radius:50%; background:var(--faint)}
 .ev-item b{font-weight:680; color:var(--ink-strong)}
-.ev-item .yr{font-family:var(--mono); font-size:10.5px; color:var(--accent); margin-right:5px}
+.ev-item .yr{font-family:var(--mono); font-size:11px; font-weight:600; color:var(--accent); margin-right:7px; letter-spacing:.01em}
 html[data-theme="paper"] .ev-item .yr{color:#9A7400}
 .ev-item .sub-ev{color:var(--sub); font-size:11.8px}
 .tl-cell.ghost{border-style:dashed; background:transparent; box-shadow:none; display:flex; align-items:center;
@@ -854,7 +854,7 @@ const TL = {
     ],
     rows:[
       {c:'3세기', cells:[
-        [{y:'2C', t:'고국천왕 <b>진대법</b> (을파소)'},{y:'3C', t:'동천왕 – 위 관구검 침입, 환도성 함락'}],
+        [{y:'2C', t:'고국천왕 <b>진대법</b> (을파소) → 3C까지'},{y:'3C', t:'동천왕 – 위 관구검 침입, 환도성 함락'}],
         [{y:'3C', t:'고이왕 – 6좌평·16관등제 정비, 공복 제정'}],
         [{y:'', t:'(박/석/김 교대 왕위 계승 → 내물 마립간 대)'}]
       ]},
@@ -1267,7 +1267,7 @@ function renderTL(){
       <div class="tl-cell head"><span class="h" style="font-size:11px;letter-spacing:.1em;color:var(--faint)">${d.unit}</span></div>
       ${d.cols.map(c=>`<div class="tl-cell head"><span class="swatch" style="background:${c.color}"></span><span class="h">${esc(c.nm)}</span></div>`).join('')}
       ${d.rows.map(r=>`
-        <div class="tl-cell cent"><span class="c">${esc(r.c)}</span><span class="u">${d.unit}</span></div>
+        <div class="tl-cell cent"><span class="c">${esc(r.c)}</span>${d.unit==='구분'?`<span class="u">${d.unit}</span>`:''}</div>
         ${r.cells.map(cell=>{
           if(isGhost) return `<div class="tl-cell ghost">${esc(d.ghostMsg||'')}</div>`;
           return `<div class="tl-cell"><div class="ev">${cell.map(e=>`<div class="ev-item">${e.y?`<span class="yr">${e.y}</span>`:''}${e.t}</div>`).join('')}</div></div>`;
