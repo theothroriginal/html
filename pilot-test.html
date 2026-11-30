@@ -346,6 +346,29 @@ h1 .thin{font-weight:400; color:var(--sub); letter-spacing:-.02em}
 .flow li .arrow svg{width:13px;height:13px; display:block}
 .flow li:last-child .arrow{display:none}
 
+/* book banner (교재 01강 머리띠) */
+.book-banner{display:flex; align-items:center; gap:18px; padding:13px 20px 13px 13px; border-radius:16px;
+  border:1px solid var(--line); background:linear-gradient(90deg, var(--accent-soft), transparent 62%), var(--panel);
+  backdrop-filter:var(--blur); -webkit-backdrop-filter:var(--blur); box-shadow:var(--inner); position:relative; overflow:hidden; flex:0 0 auto}
+.book-banner:before{content:""; position:absolute; left:0; top:0; bottom:0; width:2px; background:var(--accent)}
+.bb-no{display:flex; align-items:baseline; gap:2px; font-family:var(--mono); font-size:27px; font-weight:700;
+  letter-spacing:-.04em; color:#7FA6EC; padding:4px 13px; border-radius:11px; line-height:1;
+  border:1px solid rgba(127,166,236,.32); background:rgba(127,166,236,.10)}
+.bb-no span{font-size:11px; font-weight:600; opacity:.85}
+html[data-theme="neo"] .bb-no{color:#3670C9; border-color:rgba(54,112,201,.28); background:rgba(54,112,201,.09)}
+html[data-theme="paper"] .bb-no{color:#2E5FA8; border-color:#C9D9F0; background:#EEF4FC}
+.bb-main{display:flex; flex-direction:column; gap:3px; min-width:0}
+.bb-title{font-size:clamp(19px,1.6vw,24px); font-weight:730; letter-spacing:-.035em; color:var(--ink-strong);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.bb-sub{font-size:12.2px; color:var(--sub); letter-spacing:.01em}
+.bb-right{margin-left:auto; display:flex; gap:7px; flex:0 0 auto}
+.bb-chip{font-size:10.5px; letter-spacing:.05em; padding:5px 10px; border-radius:999px; border:1px solid var(--line);
+  color:var(--sub); background:var(--chip-bg); font-family:var(--mono)}
+.paren{font-size:12.5px; color:var(--sub); font-weight:560; white-space:nowrap}
+.mnemonic .bulb{width:14px;height:14px; color:var(--star); flex:0 0 auto}
+.mnemonic .spark{color:var(--star); font-size:10px; margin-left:-3px}
+.note .mini-star svg{vertical-align:-1px; margin-right:2px}
+
 /* page 2 : 고조선 + 여러 나라 */
 .p2grid{display:grid; grid-template-columns:minmax(0,.92fr) minmax(0,1.38fr); gap:14px; flex:1; align-items:stretch}
 .gjcol{justify-content:center; gap:0}
