@@ -1407,10 +1407,11 @@ function renderTocs(){
   $('#tocInner').innerHTML = html;
   $('#sidebarInner').innerHTML = html;
   refreshProgress();
-  const act = $$('#bento1 [data-mod], #bento2 [data-mod]').find(t=>{
-    return t.getBoundingClientRect().top - stage.getBoundingClientRect().top < 180;
+  let act = null;
+  $$('#bento1 [data-mod], #bento2 [data-mod]').forEach(t=>{
+    if(t.getBoundingClientRect().top - stage.getBoundingClientRect().top < 180) act = t.dataset.mod;
   });
-  if(act) markActive(act.dataset.mod);
+  if(act) markActive(act);
 }
 function refreshProgress(){
   const pm = progressMap();
