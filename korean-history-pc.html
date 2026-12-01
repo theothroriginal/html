@@ -3032,6 +3032,26 @@ setupSpy();
 syncChecks();
 if (window.matchMedia('(pointer:fine)').matches === false){ document.documentElement.classList.add('touch'); }
 
+window.KHS = function(){
+  try{
+    const st = document.getElementById('stage');
+    const t = topOv();
+    return JSON.stringify({
+      ch: curCh,
+      pill: ($('#pillNo')||{}).textContent,
+      y: Math.round(st.scrollTop),
+      theme: currentDesignId(),
+      ov: t,
+      mod: ($('#modCount')||{}).textContent || '',
+      modY: (t === 'moduleOvl' && $('#moduleBody')) ? Math.round($('#moduleBody').scrollTop) : 0,
+      search: ($('#searchCount')||{}).textContent || '',
+      hits: document.querySelectorAll('.sri').length,
+      errs: (window.__errs || []).length,
+      errList: (window.__errs || []).slice(0, 4)
+    });
+  }catch(e){ return 'ERR:'+e.message; }
+};
+
 window.KH = {
   chapters: CHAPTERS, mods: MODS,
   chapter: () => curCh,
