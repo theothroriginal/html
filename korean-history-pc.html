@@ -1377,9 +1377,10 @@ html[data-design="classic"] .cltable th{background:rgba(247,245,239,.72)}
 
 /* ---------------- 6. 반응형 보정 ---------------- */
 @media (max-width:1240px){
-  .span4,.span6{grid-column:span 6}
+  .span4,.span6{grid-column:span 3}
   .span12{grid-column:span 6}
   .navpill .pillmore{grid-template-columns:1fr}
+  .tile.span12 .clist{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
 }
 @media (max-width:900px){
   .page{padding:18px 13px 56px}
@@ -1389,6 +1390,16 @@ html[data-design="classic"] .cltable th{background:rgba(247,245,239,.72)}
   .tile.span12 .clist,.module-body .clist{grid-template-columns:1fr}
   .pillmore{left:auto; right:0}
 }
+
+/* ---------------- 6b. 닫힌 레이어는 접근성 트리에서 제외 ---------------- */
+.ovl{visibility:hidden; transition:opacity .22s var(--ease), visibility 0s linear .24s}
+.ovl.on{visibility:visible; transition:opacity .22s var(--ease), visibility 0s}
+.toc-panel{visibility:hidden; transition:transform .42s var(--ease), visibility 0s linear .44s}
+body.toc-open .toc-panel{visibility:visible; transition:transform .42s var(--ease), visibility 0s}
+body.toc-open.toc-pinned .toc-panel{visibility:hidden}
+body:not(.toc-pinned) .sidebar{visibility:hidden}
+.tcards{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:900px){ .tcards{grid-template-columns:repeat(2,minmax(0,1fr))} }
 
 /* ---------------- 7. 시계열(전체판) ---------------- */
 .tl-grid.tl-cols3{grid-template-columns:108px repeat(3,minmax(0,1fr))}
@@ -2328,8 +2339,16 @@ function buildThemeCards(){
 
 /* ---------------- 7. OVERLAY STACK ---------------- */
 const STACK = [];
-function openOv(id){ const el = $('#'+id); if (!el) return; el.classList.add('on'); if (!STACK.includes(id)) STACK.push(id); }
-function closeOv(id){ const el = $('#'+id); if (el) el.classList.remove('on'); const i = STACK.lastIndexOf(id); if (i>=0) STACK.splice(i,1); }
+function openOv(id){
+  const el = $('#'+id); if (!el) return;
+  el.classList.add('on'); el.setAttribute('aria-hidden','false');
+  if (!STACK.includes(id)) STACK.push(id);
+}
+function closeOv(id){
+  const el = $('#'+id); if (el) { el.classList.remove('on'); el.setAttribute('aria-hidden','true'); }
+  const i = STACK.lastIndexOf(id); if (i>=0) STACK.splice(i,1);
+  if (id === 'moduleOvl'){ const b = $('#moduleBody'); if (b) b.replaceChildren(); curMod = null; }
+}
 function topOv(){ return STACK[STACK.length-1] || null; }
 function closeAllOv(){ [...STACK].forEach(closeOv); $('#btnTl').classList.remove('on'); }
 
@@ -2709,16 +2728,15 @@ function toggleDone(id){
 }
 function updateChapterCounts(){
   const pm = progressMap();
-  let done = 0;
+  const total = MODS.length;
+  const done = MODS.filter(m => pm[m.id]).length;
   $$('.toc-group').forEach(g => {
     const i = +g.dataset.ch;
     const mods = MODS.filter(m => m.chIdx === i);
     const d = mods.filter(m => pm[m.id]).length;
-    done += d;
     const ct = g.querySelector('.ct'); if (ct) ct.textContent = d + '/' + mods.length;
     const pr = g.querySelector('.prog i'); if (pr) pr.style.width = (mods.length ? d/mods.length*100 : 0).toFixed(0) + '%';
   });
-  const total = MODS.length;
   $$('.prog-txt').forEach(t => t.textContent = done + ' / ' + total);
   $$('.prog-fill').forEach(f => f.style.width = (done/total*100).toFixed(0) + '%');
 }
