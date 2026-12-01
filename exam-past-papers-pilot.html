@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#b2c7d9">
+<title>9급 국어·영어 기출 · 카톡 모드 (초본)</title>
+<style>
+:root{
+  --bg:#b2c7d9; --line:#a9bccc; --y:#fee500; --w:#ffffff; --ink:#1b1b1b;
+  --sub:#41505e; --faint:#6d8091; --note:#eef3f8; --ok:#1f7a4d; --red:#b8222b;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  margin:0; padding:0; overflow:hidden; overscroll-behavior:none;
+  background:#93a7b8; color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",
+    "Noto Sans KR",system-ui,"Helvetica Neue",sans-serif;
+  -webkit-text-size-adjust:100%; -webkit-font-smoothing:antialiased;
+}
+
+/* ===== 채팅방 프레임 ===== */
+.app{
+  position:fixed; inset:0; display:flex; flex-direction:column;
+  height:100vh; height:100dvh; max-width:480px; margin:0 auto;
+  background:var(--bg); padding-top:env(safe-area-inset-top);
+  box-shadow:0 0 26px rgba(0,0,0,.13);
+}
+
+/* ---------------- 상단 방 제목 바 ---------------- */
+.top{flex:0 0 auto; background:var(--bg); box-shadow:0 1px 3px rgba(0,0,0,.09); padding:6px 8px 7px; z-index:6;}
+.toprow{display:flex; align-items:center; gap:3px;}
+.selwrap{position:relative; flex:1 1 auto; min-width:0;}
+select#paperSel{
+  width:100%; appearance:none; -webkit-appearance:none;
+  background:transparent; border:0; color:var(--ink);
+  font:inherit; font-size:15.5px; font-weight:800; letter-spacing:-.02em;
+  text-align:center; text-align-last:center; text-overflow:ellipsis;
+  height:38px; padding:0 16px; border-radius:8px;
+}
+select#paperSel:focus-visible{outline:2px solid rgba(255,255,255,.9);}
+button.ghost{
+  flex:0 0 auto; background:transparent; border:0; color:var(--ink);
+  font:inherit; font-size:20px; font-weight:400; line-height:1;
+  min-width:34px; height:38px; padding:0; border-radius:8px; cursor:pointer;
+  display:inline-flex; align-items:center; justify-content:center;
+}
+button.ghost:active{background:rgba(255,255,255,.28);}
+#backBtn{display:none; font-size:27px;}
+.pbar{height:2px; margin:4px 2px 0; background:rgba(255,255,255,.28); border-radius:2px; overflow:hidden;}
+.pbar > i{display:block; height:100%; width:0; background:rgba(255,255,255,.62); transition:width .18s ease;}
+
+/* ---------------- 진행 표시 구분선 ---------------- */
+.chatdiv{flex:0 0 auto; display:flex; justify-content:center; padding:5px 0 2px;}
+.chatdiv span{
+  background:rgba(255,255,255,.55); color:#3c4d5c;
+  font-size:11px; font-weight:800; padding:4px 12px; border-radius:999px;
+  font-variant-numeric:tabular-nums; white-space:nowrap;
+}
+
+/* ---------------- 대화 영역 ---------------- */
+#stage{
+  flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden;
+  padding:2px 10px 12px; touch-action:pan-y; -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+}
+#stage::-webkit-scrollbar{width:4px;}
+#stage::-webkit-scrollbar-thumb{background:rgba(0,0,0,.16); border-radius:3px;}
+
+.daydiv{display:flex; justify-content:center; margin:8px 0 10px;}
+.daydiv span{
+  background:rgba(255,255,255,.55); color:#3c4d5c;
+  font-size:10.5px; font-weight:800; padding:4px 11px; border-radius:999px;
+  letter-spacing:-.01em; text-align:center;
+}
+
+.row{display:flex; align-items:flex-end; gap:4px; margin:0 0 5px;}
+.row.r{justify-content:flex-end;}
+.bub{
+  position:relative; max-width:94%; border-radius:13px;
+  padding:9px 12px 10px; font-size:14.5px; line-height:1.62;
+  word-break:keep-all; overflow-wrap:anywhere;
+}
+.bub.w{background:var(--w); margin-right:auto;}
+.bub.y{background:var(--y); margin-left:auto; font-weight:800; font-size:15px; padding:8px 13px 9px;}
+.bub.w::before{
+  content:""; position:absolute; top:11px; left:-6px; width:0; height:0;
+  border:6px solid transparent; border-left:0; border-right-color:var(--w);
+}
+.bub.y::before{
+  content:""; position:absolute; top:11px; right:-6px; width:0; height:0;
+  border:6px solid transparent; border-right:0; border-left-color:var(--y);
+}
+.t{
+  flex:0 0 auto; font-size:9.5px; color:#5f7383; font-weight:700;
+  padding-bottom:2px; white-space:nowrap;
+}
+
+/* 문제 말풍선 */
+.qk{font-size:10.5px; font-weight:800; color:#6b7d8d; letter-spacing:.01em; margin:0 0 5px;}
+.qinst{font-size:12px; font-weight:700; color:#546676; margin:0 0 6px; line-height:1.45;}
+.ql{margin:0; font-size:14.5px; font-weight:700; line-height:1.55; letter-spacing:-.01em;}
+.ql + .pbox{margin-top:9px;}
+
+/* 지문/보기 박스 */
+.pbox{
+  border:1px solid #d7e0e7; background:#fbfcfd; border-radius:9px;
+  padding:9px 10px 8px; margin:0 0 7px; font-size:13.6px; line-height:1.68;
+}
+.pbox:last-child{margin-bottom:0;}
+.pbox-t{
+  text-align:center; font-size:12px; font-weight:800; color:#3c4d5c;
+  margin:0 0 6px; letter-spacing:-.01em;
+}
+.pbox p{margin:0 0 5px;}
+.pbox p:last-child{margin-bottom:0;}
+.bul{font-size:13px; line-height:1.6; text-indent:-14px; padding-left:14px;}
+.nw{white-space:nowrap;}
+.doc-head{font-size:12.5px; font-weight:800; margin:0 0 6px;}
+.doc-grid{display:grid; grid-template-columns:34px 1fr; gap:2px 6px; font-size:12.4px; line-height:1.5;}
+.doc-k{font-weight:800; color:#4a5b6a;}
+.doc-rule{border-top:1px solid #cfdbe4; margin:7px 0;}
+.doc-p{font-size:13.2px; line-height:1.72;}
+.blk{display:inline-block; min-width:74px; border-bottom:1.6px solid #8fa1ae; height:1em; vertical-align:-2px;}
+
+/* 선지 */
+.opts{margin:2px 0 6px; max-width:94%;}
+.opt{
+  position:relative; display:flex; align-items:flex-start; gap:7px; width:100%;
+  text-align:left; font:inherit; font-size:14.5px; line-height:1.58; color:var(--ink);
+  background:var(--w); border:0; border-radius:13px; padding:10px 12px; margin:0 0 5px;
+  cursor:pointer; transition:background .14s ease, box-shadow .14s ease;
+}
+.opt:first-child::before{
+  content:""; position:absolute; top:11px; left:-6px; width:0; height:0;
+  border:6px solid transparent; border-left:0; border-right-color:var(--w);
+}
+.opt .num{flex:0 0 auto; font-weight:800; color:#5a6b7a; font-size:15px; line-height:1.5;}
+.opt .tx{flex:1 1 auto; min-width:0;}
+.opt .mk{flex:0 0 auto; font-weight:900; font-size:13px; opacity:0; line-height:1.7;}
+.opt:active{background:#f4f7f9;}
+.opt.correct{background:#e9f6ee; box-shadow:inset 0 0 0 1.5px rgba(31,122,77,.55);}
+.opt.correct::before{border-right-color:#e9f6ee;}
+.opt.correct .num, .opt.correct .mk{color:var(--ok);}
+.opt.correct .mk{opacity:1;}
+.opt.wrong{background:#fdeef0; box-shadow:inset 0 0 0 1.5px rgba(184,34,43,.5);}
+.opt.wrong::before{border-right-color:#fdeef0;}
+.opt.wrong .num, .opt.wrong .mk{color:var(--red);}
+.opt.wrong .mk{opacity:1;}
+.opt.mute{opacity:.58;}
+
+/* 정오 판정 말풍선 */
+.vd{max-width:94%;}
+.vdline{font-size:14px; font-weight:800; letter-spacing:-.01em;}
+.vd.ok .vdline{color:var(--ok);}
+.vd.no .vdline{color:var(--red);}
+.vd .vnote{
+  margin-top:6px; padding-top:6px; border-top:1px solid #e2eaf0;
+  font-size:12.8px; line-height:1.62; color:#3f4f5d; font-weight:600;
+}
+.vd .vn2{margin-top:4px; font-size:12.2px; font-weight:700; color:#1d4f7c;}
+.empty .ql{font-size:14.5px;}
+.lnk{
+  margin-top:9px; font:inherit; font-size:13.5px; font-weight:800; color:#1d4f7c;
+  background:#eaf1f7; border:0; border-radius:9px; padding:9px 12px; cursor:pointer;
+  display:block; width:100%;
+}
+
+/* ---------------- 하단 입력바(네비) ---------------- */
+.foot{
+  flex:0 0 auto; display:flex; gap:7px; background:var(--bg);
+  padding:6px 10px calc(8px + env(safe-area-inset-bottom));
+}
+.foot button{
+  background:rgba(255,255,255,.96); border:0; border-radius:9px; color:var(--ink);
+  font:inherit; font-size:15px; font-weight:800; padding:12px 8px; cursor:pointer;
+  letter-spacing:-.01em;
+}
+.foot button:active{background:#fff;}
+.foot button:disabled{opacity:.42; cursor:default;}
+#prevBtn,#nextBtn{flex:0 0 52px; font-size:16px;}
+#revealBtn{flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+
+/* ---------------- 메뉴 시트 ---------------- */
+#menu{position:fixed; inset:0; z-index:30; display:none;}
+#menu.open{display:block;}
+#menu .veil{position:absolute; inset:0; background:rgba(0,0,0,.3);}
+#menu .panel{
+  position:absolute; left:0; right:0; bottom:0; max-width:480px; margin:0 auto;
+  background:#f7f9fa; border-radius:16px 16px 0 0; padding:14px 14px calc(16px + env(safe-area-inset-bottom));
+  max-height:82%; overflow:auto; box-shadow:0 -6px 20px rgba(0,0,0,.18);
+}
+#menu .ph{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;}
+#menu .ph strong{font-size:15px; font-weight:800; letter-spacing:-.02em;}
+#menu .ph button{
+  font:inherit; font-size:12.5px; font-weight:800; color:#41505e; background:#e6ecf1;
+  border:0; border-radius:8px; padding:7px 10px; cursor:pointer;
+}
+.stats{background:#fff; border-radius:12px; padding:10px 12px; margin-bottom:10px;}
+.srow{display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:13px; padding:4px 0;}
+.srow + .srow{border-top:1px solid #eef2f5;}
+.srow b{font-size:13.5px;}
+.srow .sc{color:var(--faint); font-weight:700; font-variant-numeric:tabular-nums;}
+.srow .sc i{font-style:normal; color:var(--ok); font-weight:800;}
+.mrow{
+  display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%;
+  font:inherit; font-size:14px; font-weight:800; color:var(--ink);
+  background:#fff; border:0; border-radius:12px; padding:13px 13px; margin-bottom:8px; cursor:pointer;
+  text-align:left; letter-spacing:-.01em;
+}
+.mrow:active{background:#eef2f5;}
+.chip{
+  background:#eaf1f7; color:#1d4f7c; font-size:12px; font-weight:900;
+  border-radius:999px; padding:3px 9px; font-variant-numeric:tabular-nums;
+}
+.chip.on{background:var(--red); color:#fff;}
+.chev{color:#9aabb8; font-weight:800;}
+.pfoot{margin:10px 2px 0; font-size:11.5px; color:#69808f; line-height:1.6; font-weight:600;}
+
+@media (min-width:520px){
+  .bub{max-width:86%;}
+  .opts{max-width:86%;}
+  .opt{font-size:15px;}
+  .pbox{font-size:14px;}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <div class="toprow">
+      <button class="ghost" id="backBtn" type="button" aria-label="오답 모아보기 닫고 전체 문제로">‹</button>
+      <div class="selwrap"><select id="paperSel" aria-label="회차·과목 선택"></select></div>
+      <button class="ghost" id="menuBtn" type="button" aria-label="학습 현황과 설정 열기">☰</button>
+    </div>
+    <div class="pbar"><i id="bar"></i></div>
+  </header>
+  <div class="chatdiv"><span id="pill">1 / 3</span></div>
+  <main id="stage" aria-live="polite"><div id="stream"></div></main>
+  <nav class="foot">
+    <button id="prevBtn" type="button" aria-label="이전 문제">◀</button>
+    <button id="revealBtn" type="button">정답 보기</button>
+    <button id="nextBtn" type="button" aria-label="다음 문제">▶</button>
+  </nav>
+</div>
+
+<div id="menu" aria-hidden="true">
+  <div class="veil" id="menuVeil"></div>
+  <div class="panel" role="dialog" aria-modal="true" aria-label="학습 현황과 설정">
+    <div class="ph"><strong>학습 현황</strong><button id="menuClose" type="button">닫기 ✕</button></div>
+    <div class="stats" id="stats"></div>
+    <button class="mrow" id="wrongBtn" type="button"><span>오답만 모아보기</span><span class="chip" id="wrongCnt">0</span></button>
+    <button class="mrow" id="resetBtn" type="button"><span>기록 초기화</span><span class="chev">›</span></button>
+    <p class="pfoot">초본(파일럿) · 2026 국가직 9급 가형 · 국어 1·2번 + 영어 1번 = 3문항<br>정답은 2026 국가직 9급 최종정답(가형) 기준입니다.</p>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* 진단용 — 콘솔 에러 0건 확인에 쓰는 최소 수집기 */
+window.__errors = [];
+window.addEventListener("error", function(e){ window.__errors.push(String((e && e.message) || e)); });
+(function(){ var ce = console.error; console.error = function(){ try{ window.__errors.push(Array.prototype.slice.call(arguments).join(" ")); }catch(_){} ce.apply(console, arguments); }; })();
+
+/* ==========================================================
+   데이터 — 2026 국가직 9급(가형) 국어 1·2번, 영어 1번
+   정답: 최종정답(가형) 국어 3·1, 영어 2
+   ========================================================== */
+var DATA = [
+  {
+    id:"g26", exam:"2026 국가직 9급", book:"가형", short:"국어",
+    date:"2026. 4. 4. (토) 시행 · 국가직 9급 가형",
+    questions:[
+      {
+        no:1, tag:"공공언어 · 공문서",
+        prompt:"1. &lt;공공언어 바로 쓰기 원칙&gt;에 따라 &lt;공문서&gt;의 <span class=\"nw\">㉠～㉣</span>을 수정한 것으로 적절하지 않은 것은?",
+        body:
+          '<div class="pbox">'+
+            '<div class="pbox-t">&lt;공공언어 바로 쓰기 원칙&gt;</div>'+
+            '<p class="bul">○대등한 것끼리 접속할 때는 구조가 같은 표현을 사용할 것.</p>'+
+            '<p class="bul">○문장 성분 간의 호응 관계를 정확히 표현할 것.</p>'+
+            '<p class="bul">○여러 뜻으로 해석되는 표현을 삼갈 것.</p>'+
+            '<p class="bul">○문맥에 맞는 정확한 어휘를 사용할 것.</p>'+
+          '</div>'+
+          '<div class="pbox">'+
+            '<div class="doc-head">□□기술교육원</div>'+
+            '<div class="doc-grid">'+
+              '<span class="doc-k">수신</span><span>수신처 참조</span>'+
+              '<span class="doc-k">제목</span><span>2026년 &lt;디지털 취약계층 역량 강화 지원 사업&gt; 참여자 모집 협조 요청</span>'+
+            '</div>'+
+            '<div class="doc-rule"></div>'+
+            '<p class="doc-p">1. 귀 기관의 무궁한 발전을 기원합니다.</p>'+
+            '<p class="doc-p">2. 본원은 디지털 취약계층의 ㉠생활 편의 증진과 사회 참여를 확대하기 위해 2026년 &lt;디지털 취약계층 역량 강화 지원 사업&gt;을 추진하고자 합니다. 본 사업에 참여할 시민들을 모집하는 데 귀 기관의 협조를 요청합니다.</p>'+
+            '<p class="doc-p">3. 본원은 관내 어르신ㆍ장애인ㆍ저소득층 등 디지털 취약계층을 대상으로 ㉡디지털 활용 교육 프로그램이 제공될 예정입니다. 이를 통해 디지털 취약계층은 디지털 기기를 활용하여 ㉢공공서비스의 효율적인 이용이 가능할 것입니다.</p>'+
+            '<p class="doc-p">4. 참여 희망자가 신청서를 ㉣접수할 수 있도록 사업 안내 및 신청서 작성 지원에 협조하여 주시기 바랍니다.</p>'+
+          '</div>',
+        options:[
+          "㉠: 생활 편의를 증진하고 사회 참여를 확대하기 위해",
+          "㉡: 디지털 활용 교육 프로그램을 제공할 예정입니다",
+          "㉢: 효율적인 공공서비스의 이용",
+          "㉣: 제출할 수 있도록"
+        ],
+        answer:3,
+        note:"㉢은 원문의 ‘공공서비스의 효율적인 이용’이 문맥에 맞습니다. ‘효율적인 공공서비스의 이용’으로 고치면 ‘효율적인 공공서비스’라는 다른 뜻이 되어 어휘 사용이 어긋납니다. ①은 대등한 접속 구조를 맞춘 것, ②는 주어 ‘프로그램’에 서술어를 호응시킨 것, ④는 문맥에 맞는 어휘(접수→제출)로 바꾼 것입니다."
+      },
+      {
+        no:2, tag:"어문 규범 · 추론",
+        prompt:"2. 다음 글에서 추론한 내용으로 적절한 것은?",
+        body:
+          '<div class="pbox">'+
+            '<p class="doc-p">용언의 어간이 어미와 만나 활용할 때, 어간의 형태가 변하지 않으면 그 어간은 규칙 활용을, 어간의 형태가 변하면 그 어간은 불규칙 활용을 한 것이다.</p>'+
+            '<p class="doc-p">예를 들어, ‘손에 흙이 묻다’에서 ‘묻다’의 어간 ‘묻-’은 어미와 만날 때 ‘묻으니’, ‘묻어서’처럼 활용 전 어간의 형태가 활용 후 어간의 형태와 같다. 따라서 ‘묻다’의 어간이 규칙 활용을 한 것이며, 어간의 종성이 ‘ㄷ’이어서 이때의 ‘묻다’는 ‘ㄷ’ 규칙 용언이 된다. 반면 어간의 종성이 ‘ㄷ’이더라도 ‘안부를 묻다’에서 ‘묻다’의 어간 ‘묻-’은 어미와 만날 때 ‘물으니’, ‘물어서’처럼 어간의 종성 ‘ㄷ’이 ‘ㄹ’로 바뀐다. 따라서 ‘묻다’의 어간이 불규칙 활용을 한 것이며, 어간의 종성이 ‘ㄷ’이어서 이때의 ‘묻다’는 ‘ㄷ’ 불규칙 용언이 된다.</p>'+
+          '</div>',
+        options:[
+          "‘땅이 굳다’에서 ‘굳다’는 ‘ㄷ’ 규칙 용언이다.",
+          "‘문을 닫다’에서 ‘닫다’는 ‘ㄷ’ 불규칙 용언이다.",
+          "‘물을 긷다’에서 ‘긷다’는 ‘ㄷ’ 규칙 용언이다.",
+          "‘자세가 곧다’에서 ‘곧다’는 ‘ㄷ’ 불규칙 용언이다."
+        ],
+        answer:1,
+        note:"‘굳다’는 ‘굳어, 굳으니’처럼 어간의 형태가 변하지 않아 ‘ㄷ’ 규칙 용언입니다. ‘닫다(닫아, 닫으니)’, ‘곧다(곧아, 곧으니)’도 규칙 용언이고, ‘긷다’만 ‘길어, 기으니’처럼 ‘ㄷ’이 ‘ㄹ’로 바뀌는 ‘ㄷ’ 불규칙 용언입니다."
+      }
+    ]
+  },
+  {
+    id:"e26", exam:"2026 국가직 9급", book:"가형", short:"영어",
+    date:"2026. 4. 4. (토) 시행 · 국가직 9급 가형",
+    questions:[
+      {
+        no:1, tag:"빈칸 추론",
+        instruction:"[1 ～ 5] 밑줄 친 부분에 들어갈 말로 가장 적절한 것을 고르시오.",
+        prompt:"",
+        body:
+          '<div class="pbox">'+
+            '<p class="doc-p">Today, as climate change makes some areas less hospitable than others, increasing numbers of people will move to the more <span class="blk"></span> areas.</p>'+
+          '</div>',
+        options:["inhumane","habitable","vulnerable","barren"],
+        answer:2,
+        note:"앞의 ‘less hospitable’(살기 힘든)과 대조되는 ‘더 살기 좋은’이라는 뜻이 필요하므로 habitable이 적절합니다. inhumane(비인도적인), vulnerable(취약한), barren(척박한)은 문맥과 어긋납니다."
+      }
+    ]
+  }
+];
+
+var NUMS = ["①","②","③","④"];
+
+/* ---------- 평탄화 ---------- */
+var flat = [];
+DATA.forEach(function(p){
+  p.questions.forEach(function(q){
+    flat.push({ qid:p.id+"-"+q.no, paper:p, no:q.no, tag:q.tag, instruction:q.instruction,
+                prompt:q.prompt, body:q.body, options:q.options, answer:q.answer, note:q.note });
+  });
+});
+
+/* ---------- 상태 저장 ---------- */
+var KEY = "examPilot.v1";
+var st = {};
+try{ st = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; }catch(e){ st = {}; }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
+
+var view = "all";      /* all | 종이 id | wrong */
+var curQid = flat[0].qid;
+var keepId = null;     /* 오답 모드에서 정답으로 바꾼 직후 목록 유지용 */
+
+/* ---------- DOM ---------- */
+var $ = function(id){ return document.getElementById(id); };
+var stage = $("stage"), stream = $("stream"), pill = $("pill"), bar = $("bar");
+var sel = $("paperSel"), backBtn = $("backBtn"), menuBtn = $("menuBtn");
+var prevBtn = $("prevBtn"), nextBtn = $("nextBtn"), revealBtn = $("revealBtn");
+var menu = $("menu"), statsEl = $("stats"), wrongBtn = $("wrongBtn"), wrongCnt = $("wrongCnt");
+
+/* ---------- 목록 ---------- */
+function isWrong(qid){
+  var r = st[qid];
+  return !!r && r.sel != null && !r.c;
+}
+function currentList(){
+  if(view === "wrong"){
+    return flat.filter(function(q){ return q.qid === keepId || isWrong(q.qid); });
+  }
+  return flat;   /* 회차·과목 보기는 이동은 전체 흐름으로 이어진다 */
+}
+function findQ(qid){
+  for(var i=0;i<flat.length;i++){ if(flat[i].qid === qid) return flat[i]; }
+  return null;
+}
+function scopeQ(){
+  if(view === "all" || view === "wrong") return flat;
+  return flat.filter(function(q){ return q.paper.id === view; });
+}
+function countStat(list){
+  var c=0, w=0, done=0;
+  list.forEach(function(q){
+    var r = st[q.qid];
+    if(!r || r.sel == null) return;
+    done++;
+    if(r.c) c++; else w++;
+  });
+  return { c:c, w:w, done:done, total:list.length };
+}
+
+/* ---------- 상단 선택 ---------- */
+function buildSelect(){
+  var html = '<option value="all">전체 흐름 · 3문제</option><optgroup label="회차 · 과목">';
+  DATA.forEach(function(p, i){
+    html += '<option value="'+p.id+'">'+p.exam+' '+p.book+' · '+p.short+'</option>';
+  });
+  html += '</optgroup><option value="wrong">오답만 모아보기</option>';
+  sel.innerHTML = html;
+}
+
+/* ---------- 시간 ---------- */
+function nowT(){
+  var d = new Date();
+  var h = d.getHours(), m = d.getMinutes();
+  var ap = h < 12 ? "오전" : "오후";
+  var hh = h % 12; if(hh === 0) hh = 12;
+  return ap + " " + hh + ":" + (m < 10 ? "0"+m : m);
+}
+
+/* ---------- 문제 렌더 ---------- */
+function bubQ(q){
+  var h = '<div class="row"><div class="bub w">';
+  h += '<div class="qk">'+ q.paper.short +' '+ q.no +'번' + (q.tag ? ' · '+q.tag : '') +'</div>';
+  if(q.instruction) h += '<div class="qinst">'+ q.instruction +'</div>';
+  if(q.prompt) h += '<p class="ql">'+ q.prompt +'</p>';
+  if(q.body) h += q.body;
+  h += '</div></div>';
+  return h;
+}
+
+function bubOptions(q){
+  var r = st[q.qid] || {};
+  var answered = r.sel != null;
+  var shown = answered || r.revealed;
+  var h = '<div class="opts">';
+  q.options.forEach(function(tx, k){
+    var n = k + 1;
+    var cls = "opt", mk = "";
+    if(shown){
+      if(n === q.answer){ cls += " correct"; mk = "✓"; }
+      else if(answered && n === r.sel){ cls += " wrong"; mk = "✕"; }
+      else { cls += " mute"; }
+    }
+    h += '<button type="button" class="'+cls+'" data-n="'+n+'" aria-pressed="'+(answered && n===r.sel ? 'true':'false')+'">'+
+           '<span class="num">'+NUMS[k]+'</span>'+
+           '<span class="tx">'+tx+'</span>'+
+           '<span class="mk">'+mk+'</span>'+
+         '</button>';
+  });
+  h += '</div>';
+  return h;
+}
+
+function bubResult(q){
+  var r = st[q.qid] || {};
+  if(r.sel == null && !r.revealed) return "";
+  var ok = r.c === true;
+  var h = '<div class="row"><div class="bub w vd '+(r.sel != null ? (ok ? "ok" : "no") : "ok")+'"><div class="vdline">';
+  if(r.sel != null){
+    h += (ok ? "✅ 정답이에요" : "❌ 아쉬워요 · 정답은 " + NUMS[q.answer-1]);
+  } else {
+    h += "정답은 " + NUMS[q.answer-1] + "번";
+  }
+  h += '</div>';
+  if(q.note) h += '<div class="vnote">해설 · '+ q.note +'</div>';
+  if(view === "wrong" && ok){
+    var rest = flat.filter(function(x){ return x.qid !== q.qid && isWrong(x.qid); }).length;
+    if(rest === 0){
+      h += '<div class="vn2">오답 노트를 다 비웠어요.</div>';
+      h += '<button type="button" class="lnk" data-act="all">전체 문제 보기</button>';
+    } else {
+      h += '<div class="vn2">오답 노트에서 지웠어요. 다음 문제(“▶”)로 넘어가면 목록에서 빠집니다.</div>';
+    }
+  }
+  h += '</div></div>';
+  return h;
+}
+
+function emptyHTML(){
+  return '<div class="row"><div class="bub w empty">'+
+    '<p class="ql">아직 오답이 없어요.</p>'+
+    '<div class="vnote">문제를 풀면 틀린 문제가 이 방에 모입니다. 다시 맞히면 오답 노트에서 빠집니다.</div>'+
+    '<button type="button" class="lnk" data-act="all">전체 문제 보기</button>'+
+  '</div></div>';
+}
+
+/* ---------- 전체 렌더 ---------- */
+function render(scrollEnd){
+  var list = currentList();
+  sel.value = view;
+  backBtn.style.display = (view === "wrong") ? "inline-flex" : "none";
+
+  if(!list.length){
+    pill.textContent = "0 / 0 · 오답 노트";
+    bar.style.width = "0%";
+    stream.innerHTML = '<div class="daydiv"><span>오답 노트</span></div>' + emptyHTML();
+    prevBtn.disabled = true; nextBtn.disabled = true;
+    revealBtn.disabled = true; revealBtn.textContent = "정답 보기";
+    refreshMenu();
+    return;
+  }
+
+  var i = 0;
+  for(var k=0;k<list.length;k++){ if(list[k].qid === curQid){ i = k; break; } }
+  var q = list[i];
+
+  var s = (view === "wrong") ? countStat(list) : countStat(scopeQ());
+  pill.textContent = (view === "wrong")
+    ? (i+1) + " / " + list.length + " · 오답 노트"
+    : (i+1) + " / " + list.length + " · 맞힘 " + s.c + " · 틀림 " + s.w;
+  bar.style.width = (((i+1) / list.length) * 100) + "%";
+
+  var r = st[q.qid] || {};
+  var html = '<div class="daydiv"><span>'+ q.paper.date +'</span></div>';
+  html += bubQ(q);
+  html += bubOptions(q);
+  if(r.sel != null){
+    html += '<div class="row r"><div class="bub y">'+ NUMS[r.sel-1] +'</div><span class="t">'+ nowT() +'</span></div>';
+  }
+  html += bubResult(q);
+  stream.innerHTML = html;
+
+  prevBtn.disabled = (i === 0);
+  nextBtn.disabled = (i === list.length - 1);
+
+  if(r.sel != null || r.revealed){
+    revealBtn.disabled = true;
+    revealBtn.textContent = "정답 " + NUMS[q.answer-1];
+  } else {
+    revealBtn.disabled = false;
+    revealBtn.textContent = "정답 보기";
+  }
+
+  refreshMenu();
+
+  if(scrollEnd){
+    stage.scrollTop = stage.scrollHeight;
+  }
+}
+
+function refreshMenu(){
+  var h = "";
+  DATA.forEach(function(p){
+    var qs = flat.filter(function(q){ return q.paper.id === p.id; });
+    var s = countStat(qs);
+    h += '<div class="srow"><b>'+ p.short +'</b><span class="sc">맞힘 <i>'+s.c+'</i> · 틀림 '+s.w+' · 푼 '+s.done+' / '+s.total+'</span></div>';
+  });
+  var all = countStat(flat);
+  h += '<div class="srow"><b>전체</b><span class="sc">맞힘 <i>'+all.c+'</i> · 틀림 '+all.w+' · 푼 '+all.done+' / '+all.total+'</span></div>';
+  statsEl.innerHTML = h;
+
+  var wc = flat.filter(function(q){ return isWrong(q.qid); }).length;
+  wrongCnt.textContent = wc;
+  wrongCnt.className = "chip" + (view === "wrong" ? " on" : "");
+}
+
+/* ---------- 동작 ---------- */
+function setView(v, qid){
+  view = v;
+  keepId = null;
+  var list = currentList();
+  if(qid) curQid = qid;
+  else if(list.length) curQid = list[0].qid;
+  closeMenu();
+  render(false);
+  stage.scrollTop = 0;
+}
+
+function choose(n){
+  var q = findQ(curQid);
+  if(!q) return;
+  var r = st[q.qid] || {};
+  r.sel = n;
+  r.c = (n === q.answer);
+  r.revealed = true;
+  r.at = Date.now();
+  st[q.qid] = r;
+  if(view === "wrong" && r.c) keepId = q.qid;
+  save();
+  render(true);
+}
+
+function reveal(){
+  var q = findQ(curQid);
+  if(!q) return;
+  var r = st[q.qid] || {};
+  r.revealed = true;
+  st[q.qid] = r;
+  save();
+  render(true);
+}
+
+function go(delta){
+  var list = currentList();
+  if(!list.length) return;
+  var i = -1;
+  for(var k=0;k<list.length;k++){ if(list[k].qid === curQid){ i = k; break; } }
+  if(i < 0) i = 0;
+  var j = i + delta;
+  if(j < 0 || j >= list.length) return;
+  var target = list[j].qid;
+  keepId = null;
+  if(view === "wrong"){
+    var l2 = currentList();
+    var ok = false;
+    for(var k2=0;k2<l2.length;k2++){ if(l2[k2].qid === target) ok = true; }
+    if(!ok){ render(false); return; }
+  }
+  curQid = target;
+  render(false);
+  stage.scrollTop = 0;
+}
+
+function openMenu(){ menu.classList.add("open"); menu.setAttribute("aria-hidden","false"); }
+function closeMenu(){ menu.classList.remove("open"); menu.setAttribute("aria-hidden","true"); }
+
+/* ---------- 이벤트 ---------- */
+stream.addEventListener("click", function(e){
+  if(!e.target.closest) return;
+  var b = e.target.closest(".opt");
+  if(b){ choose(parseInt(b.getAttribute("data-n"), 10)); return; }
+  var a = e.target.closest('[data-act="all"]');
+  if(a){ setView("all"); }
+});
+
+sel.addEventListener("change", function(){
+  var v = sel.value;
+  if(v === "wrong"){ setView("wrong"); return; }
+  if(v === "all"){ setView("all"); return; }
+  var first = flat.filter(function(q){ return q.paper.id === v; })[0];
+  if(first) setView(v, first.qid);
+});
+
+prevBtn.addEventListener("click", function(){ go(-1); });
+nextBtn.addEventListener("click", function(){ go(1); });
+revealBtn.addEventListener("click", reveal);
+backBtn.addEventListener("click", function(){ setView("all"); });
+
+menuBtn.addEventListener("click", openMenu);
+$("menuClose").addEventListener("click", closeMenu);
+$("menuVeil").addEventListener("click", closeMenu);
+wrongBtn.addEventListener("click", function(){
+  setView(view === "wrong" ? "all" : "wrong");
+});
+$("resetBtn").addEventListener("click", function(){
+  if(!window.confirm("푼 기록과 오답을 모두 지울까요? 되돌릴 수 없어요.")) return;
+  st = {};
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  keepId = null;
+  setView("all");
+});
+
+document.addEventListener("keydown", function(e){
+  if(e.key === "ArrowRight"){ go(1); }
+  else if(e.key === "ArrowLeft"){ go(-1); }
+  else if(e.key === "Escape"){ closeMenu(); }
+});
+
+/* 좌우 스와이프 */
+var sx = 0, sy = 0, sw = false;
+stage.addEventListener("touchstart", function(e){
+  if(e.touches.length !== 1) return;
+  sx = e.touches[0].clientX; sy = e.touches[0].clientY; sw = true;
+}, {passive:true});
+stage.addEventListener("touchend", function(e){
+  if(!sw) return;
+  sw = false;
+  var t = e.changedTouches[0];
+  var dx = t.clientX - sx, dy = t.clientY - sy;
+  if(Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.4){
+    if(dx > 0) go(-1); else go(1);
+  }
+}, {passive:true});
+
+/* ---------- 시작 ---------- */
+buildSelect();
+render(false);
+</script>
+</body>
+</html>
