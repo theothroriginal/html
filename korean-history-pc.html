@@ -1291,14 +1291,27 @@ html[data-design="classic"] .tl-grid{background:#FFFFFF; border:1.5px solid #141
 .toc-group .prog i{display:block; height:100%; background:var(--accent); width:0%}
 
 /* ---------------- 5. 종이 클래식 — 글라스(블러) 복원 ---------------- */
+html[data-design="classic"] .page{padding:30px 26px 84px; gap:16px}
+html[data-design="classic"] .page.sep{margin-top:26px}
+html[data-design="classic"] .atmos:before{
+  content:""; position:absolute; inset:0;
+  background:repeating-linear-gradient(180deg, rgba(20,20,20,.045) 0 1px, transparent 1px 34px);
+  opacity:.9;
+}
+html[data-design="classic"] .atmos:after{
+  content:""; position:absolute; inset:0;
+  background:
+    repeating-linear-gradient(90deg, rgba(184,34,43,.10) 0 1px, transparent 1px 76px);
+  opacity:.5;
+}
 html[data-design="classic"]{
   --bg:#F5F3EE;
-  --g1:rgba(184,34,43,.13); --g2:rgba(29,79,124,.12); --g3:rgba(217,174,71,.20);
+  --g1:rgba(184,34,43,.22); --g2:rgba(29,79,124,.20); --g3:rgba(217,174,71,.30);
   --blur:blur(18px) saturate(140%);
 }
 html[data-design="classic"] .atmos{display:block}
 html[data-design="classic"] .atmos i{opacity:1; filter:blur(64px)}
-html[data-design="classic"] .atmos .grain{opacity:.22; mix-blend-mode:multiply}
+html[data-design="classic"] .atmos .grain{opacity:.3; mix-blend-mode:multiply}
 html[data-design="classic"] .a3{background:radial-gradient(circle at 50% 50%, rgba(184,34,43,.10), transparent 70%)}
 
 html[data-design="classic"] .topbar{
@@ -1307,12 +1320,12 @@ html[data-design="classic"] .topbar{
   border-bottom:1.5px solid #141414;
 }
 html[data-design="classic"] .tile{
-  background:rgba(255,255,255,.62);
+  background:rgba(255,255,255,.54);
   backdrop-filter:blur(16px) saturate(135%); -webkit-backdrop-filter:blur(16px) saturate(135%);
   border:1.5px solid #141414; box-shadow:4px 4px 0 rgba(20,20,20,.88);
 }
 html[data-design="classic"] .tile:hover{
-  background:rgba(255,255,255,.74); box-shadow:5px 5px 0 rgba(20,20,20,.88);
+  background:rgba(255,255,255,.68); box-shadow:5px 5px 0 rgba(20,20,20,.88);
 }
 html[data-design="classic"] .tile.done{background:rgba(252,251,248,.58)}
 html[data-design="classic"] .tile.accent{
@@ -1320,7 +1333,7 @@ html[data-design="classic"] .tile.accent{
   backdrop-filter:blur(16px) saturate(135%); -webkit-backdrop-filter:blur(16px) saturate(135%);
 }
 html[data-design="classic"] .banner{
-  background:linear-gradient(112deg, rgba(184,34,43,.06) 0%, transparent 52%), rgba(255,255,255,.60);
+  background:linear-gradient(112deg, rgba(184,34,43,.07) 0%, transparent 52%), rgba(255,255,255,.54);
   backdrop-filter:blur(18px) saturate(135%); -webkit-backdrop-filter:blur(18px) saturate(135%);
   border:1.5px solid #141414; box-shadow:4px 4px 0 rgba(20,20,20,.88);
 }
@@ -1339,7 +1352,7 @@ html[data-design="classic"] .sidebar{
   border-left:1.5px solid #141414;
 }
 html[data-design="classic"] .toc-panel{
-  background:rgba(245,243,238,.76); border-left:1.5px solid #141414;
+  background:rgba(245,243,238,.68); border-left:1.5px solid #141414;
   backdrop-filter:blur(24px) saturate(130%); -webkit-backdrop-filter:blur(24px) saturate(130%);
   box-shadow:-8px 0 30px -20px rgba(20,20,20,.55);
 }
@@ -2501,8 +2514,16 @@ function gotoChapter(i, opts){
   if (!pg) return;
   setPill(i);
   expandToc(i);
-  const top = Math.max(0, pg.offsetTop - 6);
+  const sRect = stage.getBoundingClientRect();
+  const top = Math.max(0, stage.scrollTop + pg.getBoundingClientRect().top - sRect.top - 4);
   stage.scrollTo({ top, behavior: opts.instant ? 'auto' : 'smooth' });
+  if (!opts.instant){
+    setTimeout(() => {
+      const r2 = pg.getBoundingClientRect(), s2 = stage.getBoundingClientRect();
+      const drift = r2.top - s2.top - 4;
+      if (Math.abs(drift) > 6) stage.scrollTo({ top: Math.max(0, stage.scrollTop + drift), behavior: 'auto' });
+    }, 420);
+  }
   if (opts.flash !== false){
     const b = $('.banner', pg);
     if (b){ b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 1800); }
