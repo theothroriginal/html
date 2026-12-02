@@ -19,8 +19,9 @@
    - grid / flex gap / clamp / 동적 뷰포트 단위 / inset 사용 안 함
    - 모든 flex 컨테이너에 -webkit- 접두어 병기
    - 블랙(기본) / 화이트 두 배경 테마
-   - 오른쪽 달력: 월별 ←→ 일력(하루) 전환 (월 제목 / 월 배지를 누를 때)
-     일력은 [월·미니달력·요일] 머리 + 음력 줄 + 큰 날짜, 하단은 D-day·잔여 HHH:MM:SS
+   - 보기 3가지: ① 월력(시계+월력) ② 일력(시계+일력) ③ 분할(왼쪽 시계 + 오른쪽 위 일력·아래 월력 두 장의 카드)
+     전환은 같은 자리(월 제목 / 월 배지)를 누를 때마다 ①→②→③→① 로 돈다
+     일력은 [월·미니달력·요일] 머리 + 음력 줄 + 큰 날짜, 하단은 D-day·빨간날·잔여 HHH:MM:SS
    ============================================================ */
 *, *::before, *::after{
   -webkit-box-sizing:border-box;
@@ -453,6 +454,8 @@ body{
 .calfoot .cf-rem{ color:rgba(233,240,250,.74); }
 .calfoot .cf-sat{ color:#4B9BFF; color:var(--blue); }
 .calfoot .cf-sun, .calfoot .cf-hol{ color:#FF5449; color:var(--red); }
+/* 토·일·공휴일을 하나로 합친 '빨간날' */
+.calfoot .cf-red{ color:#FF5449; color:var(--red); }
 
 /* ---------- 일력(하루) 보기 ----------
    월 제목(11월)을 누르면 이 보기로 전환한다. 전통 일력 사진의
@@ -474,6 +477,141 @@ body{
 }
 .w-cal.daily .calhead,
 .w-cal.daily .calwrap{ display:none; }
+
+/* ---------- 3번째 보기: 왼쪽 시계 + 오른쪽(위 일력 카드 / 아래 월력 카드) ----------
+   오른쪽은 카드 한 장이 아니라 테두리를 가진 두 장의 카드로 나뉜다.
+   두 카드 높이는 flex 로 반씩 가지며, 월력 표의 주 높이는 스크립트가
+   계산해 넣는다 — Safari 9 는 flex 자식 안의 height:100% 를 못 읽기 때문. */
+.stage.split .w-cal{
+  padding:0;
+  border:0 none;
+  border-radius:0;
+  background:none;
+  background-image:none;
+  box-shadow:none;
+  overflow:visible;
+}
+.stage.split .w-cal:before{ display:none; }
+.stage.split .w-cal > .aura{ display:none; }
+/* 카드 한 장 */
+.pane{
+  display:-webkit-flex;
+  display:flex;
+  -webkit-flex-direction:column;
+  flex-direction:column;
+  -webkit-flex:1 1 auto;
+  flex:1 1 auto;
+  min-width:0;
+  min-height:0;
+}
+.pane-day{ display:none; }
+.w-cal.daily .pane-day{ display:-webkit-flex; display:flex; }
+.w-cal.daily .pane-mon{ display:none; }
+.stage.split .pane{
+  -webkit-flex:1 1 0px;
+  flex:1 1 0px;
+  position:relative;
+  border-radius:30px;
+  border:1px solid rgba(255,255,255,.075);
+  background:-webkit-linear-gradient(158deg, rgba(31,34,43,.94), rgba(12,13,18,.97));
+  background:linear-gradient(158deg, rgba(31,34,43,.94), rgba(12,13,18,.97));
+  box-shadow:0 22px 52px -26px rgba(0,0,0,.9), 0 1px 0 0 rgba(255,255,255,.03) inset;
+  overflow:hidden;
+}
+.stage.split .pane + .pane{ margin-top:12px; }
+.stage.split .pane-day{ display:-webkit-flex; display:flex; }
+body.light .stage.split .pane{
+  background:#FFFFFF;
+  border:1px solid rgba(17,18,22,.075);
+  box-shadow:0 16px 36px -22px rgba(18,24,38,.38), 0 1px 0 0 rgba(255,255,255,.9) inset;
+}
+/* 분할 보기에는 하단 바가 없다 — 그 내용은 일력 카드의 모듈로 올라간다 */
+.stage.split .w-cal .calfoot{ display:none; }
+.stage.split .w-cal .calwrap{ display:-webkit-flex; display:flex; }
+/* 아래 월력 카드 머리 */
+.stage.split .w-cal .calhead{ padding:.72em .95em 0 1em; }
+.stage.split .w-cal .mrow{ font-size:1.7em; }
+.stage.split .w-cal .yyear{ margin-top:.06em; font-size:.76em; }
+/* 위 일력 카드: 왼쪽 큰 날짜 / 오른쪽 정보 모듈 */
+.stage.split .w-cal .dview{
+  display:-webkit-flex;
+  display:flex;
+  -webkit-flex-direction:row;
+  flex-direction:row;
+  -webkit-align-items:center;
+  align-items:center;
+  -webkit-flex:1 1 auto;
+  flex:1 1 auto;
+  min-height:0;
+  padding:.6em .75em .6em .55em;
+}
+.stage.split .w-cal .dhead{ display:none; }
+.stage.split .w-cal .dhero{
+  -webkit-flex:0 0 auto;
+  flex:0 0 auto;
+  -webkit-align-self:stretch;
+  align-self:stretch;
+  width:42%;
+  padding:0;
+}
+/* 정보 모듈: 같은 높이의 스퀘어 박스(flex 행 + 고정 높이) */
+.smods{
+  -webkit-flex:1 1 auto;
+  flex:1 1 auto;
+  min-width:0;
+  display:-webkit-flex;
+  display:flex;
+  -webkit-flex-direction:column;
+  flex-direction:column;
+  -webkit-justify-content:center;
+  justify-content:center;
+  margin-left:.2em;
+}
+.srow{ display:-webkit-flex; display:flex; }
+.srow + .srow{ margin-top:.42em; }
+.sbox{
+  -webkit-flex:1 1 0px;
+  flex:1 1 0px;
+  min-width:0;
+  height:2.45em;
+  padding:0 .3em;
+  display:-webkit-flex;
+  display:flex;
+  -webkit-flex-direction:column;
+  flex-direction:column;
+  -webkit-align-items:center;
+  align-items:center;
+  -webkit-justify-content:center;
+  justify-content:center;
+  border:1px solid rgba(255,255,255,.13);
+  border-radius:.55em;
+  background:rgba(255,255,255,.035);
+  line-height:1;
+  white-space:nowrap;
+  overflow:hidden;
+}
+.sbox + .sbox{ margin-left:.42em; }
+.sbnum{ font-size:1.12em; font-weight:700; letter-spacing:-.01em; color:#F4F8FF; }
+.sbhan{ font-size:1.02em; font-weight:700; line-height:1; color:#F4F8FF; }
+.sbcap{ margin-top:.24em; font-size:.5em; font-weight:600; letter-spacing:.12em; color:rgba(214,226,242,.5); }
+.sbtxt{ font-size:.66em; font-weight:600; letter-spacing:.02em; color:rgba(232,240,252,.86); }
+.sbox.wk-sun{ border-color:rgba(255,84,73,.34); }
+.sbox.wk-sun .sbnum, .sbox.wk-sun .sbhan{ color:#FF5449; color:var(--red); }
+.sbox.wk-sat{ border-color:rgba(75,155,255,.32); }
+.sbox.wk-sat .sbnum, .sbox.wk-sat .sbhan{ color:#4B9BFF; color:var(--blue); }
+body.light .stage.split .sbox{
+  border-color:rgba(17,18,22,.12);
+  background:rgba(17,18,22,.025);
+}
+body.light .stage.split .sbnum, body.light .stage.split .sbhan{ color:#111216; }
+body.light .stage.split .sbcap{ color:rgba(30,38,52,.45); }
+body.light .stage.split .sbtxt{ color:rgba(24,30,40,.86); }
+body.light .stage.split .sbox.wk-sun{ border-color:rgba(214,47,47,.3); }
+body.light .stage.split .sbox.wk-sun .sbnum, body.light .stage.split .sbox.wk-sun .sbhan{ color:#D62F2F; }
+body.light .stage.split .sbox.wk-sat{ border-color:rgba(27,111,216,.26); }
+body.light .stage.split .sbox.wk-sat .sbnum, body.light .stage.split .sbox.wk-sat .sbhan{ color:#1B6FD8; }
+.smods{ display:none; }
+.stage.split .smods{ display:-webkit-flex; display:flex; }
 
 .dtop{
   -webkit-flex:0 0 auto;
@@ -1147,6 +1285,7 @@ body.light .calfoot .cf-rem{ color:rgba(24,30,40,.78); }
 body.light .calfoot .cf-sat{ color:#1B6FD8; }
 body.light .calfoot .cf-sun{ color:#D62F2F; }
 body.light .calfoot .cf-hol{ color:#D62F2F; }
+body.light .calfoot .cf-red{ color:#D62F2F; }
 body.light .overlay{ background:rgba(232,235,242,.80); }
 body.light .panel{
   background:#FFFFFF;
@@ -1333,58 +1472,90 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
     </div>
   </section>
 
-  <!-- ================= 오른쪽: 월간 달력 + 시험 D-day ================= -->
+  <!-- ================= 오른쪽: 월간 달력 + 시험 D-day =================
+       월력 카드(pane-mon)와 일력 카드(pane-day)를 한 위젯 안에 두고,
+       3번째 보기(분할)에서는 두 장의 카드로 나뉘어 위=일력 / 아래=월력이 된다. -->
   <section class="widget w-cal" id="cardCal">
     <div class="aura"></div>
 
-    <div class="calhead" id="calHead">
-      <button class="mblock" id="btnMonth" type="button" aria-label="일력 보기로 전환">
-        <span class="mrow"><span id="mNum">11</span><span class="munit">월</span></span>
-        <span class="yyear"><span id="yNum">2026</span></span>
-      </button>
-      <div class="navwrap">
-        <button class="nbtn" id="btnPrev" aria-label="이전 달">‹</button>
-        <button class="tbtn" id="btnToday" style="display:none">오늘</button>
-        <button class="nbtn" id="btnNext" aria-label="다음 달">›</button>
+    <!-- ===== 위: 일력(하루) 카드 ===== -->
+    <div class="pane pane-day" id="paneDay">
+      <div class="dview" id="dailyView">
+        <div class="dhead" id="dHead">
+          <div class="dtop">
+            <div class="dbadge dmbadge" id="btnMonthBadge" role="button" tabindex="0" aria-label="다음 보기로 전환">
+              <span class="dbin"><span class="dbcell">
+                <span class="dbnum" id="dMon">11</span>
+                <span class="dbcap" id="dMonEn">NOV</span>
+              </span></span>
+            </div>
+
+            <div class="dmini">
+              <div class="dmhead"><span class="dmy" id="dMiniY">2026</span></div>
+              <div id="dMiniGrid"></div>
+            </div>
+
+            <div class="dbadge dwbadge" id="dWkBadge">
+              <span class="dbin"><span class="dbcell">
+                <span class="dbhan" id="dHan">日</span>
+                <span class="dbcap" id="dDowEn">SUN</span>
+              </span></span>
+            </div>
+          </div>
+
+          <div class="dlunar" id="dLunar">음력 10월 21일 · 병오년</div>
+        </div>
+
+        <div class="dhero" id="dHero">
+          <span class="dbig wk-sun" id="dBig">29</span>
+        </div>
+
+        <!-- 분할 보기 전용: 오른쪽 정보 모듈(같은 높이의 스퀘어 박스) -->
+        <div class="smods" id="sMods">
+          <div class="srow">
+            <div class="sbox" id="sMonBox">
+              <span class="sbnum" id="sMon">12</span>
+              <span class="sbcap" id="sMonEn">DEC</span>
+            </div>
+            <div class="sbox" id="sWkBox">
+              <span class="sbhan" id="sHan">木</span>
+              <span class="sbcap" id="sDowEn">THU</span>
+            </div>
+          </div>
+          <div class="srow">
+            <div class="sbox"><span class="sbtxt" id="sLunar">음력 10월 25일 · 병오년</span></div>
+          </div>
+          <div class="srow">
+            <div class="sbox"><span class="sbtxt" id="sDday">D-198</span></div>
+            <div class="sbox"><span class="sbtxt" id="sRed">빨간날 64</span></div>
+          </div>
+          <div class="srow">
+            <div class="sbox"><span class="sbtxt" id="sRem">잔여 000:00:00</span></div>
+          </div>
+        </div>
       </div>
     </div>
 
-    <div class="calwrap" id="calWrap">
-      <div class="calgrid" id="calGrid"></div>
-    </div>
-
-    <!-- ===== 일력(하루) 보기: 월 제목을 누르면 이 화면, 월 배지를 누르면 월별로 ===== -->
-    <div class="dview" id="dailyView">
-      <div class="dtop">
-        <div class="dbadge dmbadge" id="btnMonthBadge" role="button" tabindex="0" aria-label="월별 달력으로 전환">
-          <span class="dbin"><span class="dbcell">
-            <span class="dbnum" id="dMon">11</span>
-            <span class="dbcap" id="dMonEn">NOV</span>
-          </span></span>
-        </div>
-
-        <div class="dmini">
-          <div class="dmhead"><span class="dmy" id="dMiniY">2026</span></div>
-          <div id="dMiniGrid"></div>
-        </div>
-
-        <div class="dbadge dwbadge" id="dWkBadge">
-          <span class="dbin"><span class="dbcell">
-            <span class="dbhan" id="dHan">日</span>
-            <span class="dbcap" id="dDowEn">SUN</span>
-          </span></span>
+    <!-- ===== 아래: 월력 카드 ===== -->
+    <div class="pane pane-mon" id="paneMon">
+      <div class="calhead" id="calHead">
+        <button class="mblock" id="btnMonth" type="button" aria-label="다음 보기로 전환">
+          <span class="mrow"><span id="mNum">11</span><span class="munit">월</span></span>
+          <span class="yyear"><span id="yNum">2026</span></span>
+        </button>
+        <div class="navwrap">
+          <button class="nbtn" id="btnPrev" aria-label="이전 달">‹</button>
+          <button class="tbtn" id="btnToday" style="display:none">오늘</button>
+          <button class="nbtn" id="btnNext" aria-label="다음 달">›</button>
         </div>
       </div>
 
-      <div class="dlunar" id="dLunar">음력 10월 21일 · 병오년</div>
-
-      <div class="dhero" id="dHero">
-        <span class="dbig wk-sun" id="dBig">29</span>
+      <div class="calwrap" id="calWrap">
+        <div class="calgrid" id="calGrid"></div>
       </div>
-
     </div>
 
-    <div class="calfoot" id="calFoot" title="오늘부터 시험 전날(2027.06.16)까지 남은 날 · 평일 3시간 / 주말·공휴일 8시간 기준 잔여 시간"></div>
+    <div class="calfoot" id="calFoot" title="오늘부터 시험 전날(2027.06.18)까지 남은 날 · 빨간날(토·일·공휴일, 중복 제외) 수 · 평일 3시간 / 주말·공휴일 8시간 기준 잔여 시간"></div>
   </section>
 
 </div>
@@ -1570,7 +1741,7 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
     2029, 2029, 2030, 2030, 2030, 2030, 2030, 2030, 2030, 2030, 2030, 2030,
     2030, 2030, 2031];
 
-  var EXAM_Y = 2027, EXAM_M = 6, EXAM_D = 17;   /* 2027-06-17 시험일 */
+  var EXAM_Y = 2027, EXAM_M = 6, EXAM_D = 19;   /* 2027-06-19 시험일 (2027년 지방직 9급 필기시험) */
   var MIN_Y = 2026, MAX_Y = 2028;
 
   var RING_R = 184;
@@ -1735,7 +1906,23 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
   var elDDowEn = document.getElementById('dDowEn');
   var elDLunar = document.getElementById('dLunar');
   var elDHero = document.getElementById('dHero');
+  var elDView = document.getElementById('dailyView');
   var elDBig = document.getElementById('dBig');  var elRemNum = null;
+
+  /* 3번째 보기(분할) 전용 */
+  var elPaneDay = document.getElementById('paneDay');
+  var elPaneMon = document.getElementById('paneMon');
+  var elSMonBox = document.getElementById('sMonBox');
+  var elSWkBox = document.getElementById('sWkBox');
+  var elSMon = document.getElementById('sMon');
+  var elSMonEn = document.getElementById('sMonEn');
+  var elSHan = document.getElementById('sHan');
+  var elSDowEn = document.getElementById('sDowEn');
+  var elSLunar = document.getElementById('sLunar');
+  var elSDday = document.getElementById('sDday');
+  var elSRed = document.getElementById('sRed');
+  var elSRem = document.getElementById('sRem');
+  var elSRemNum = null;
 
   var elTimeOverlay = document.getElementById('timeOverlay');
   var elColorOverlay = document.getElementById('colorOverlay');
@@ -2278,7 +2465,9 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
       elDateLine.textContent = y + '.' + pad2(m1) + '.' + pad2(d) + ' (' + DOW_KO[now.getDay()] + ')';
       if (viewY) { renderCalendar(viewY, viewM); }
       renderCalFoot();
-      if (state.calView === 'daily') { selToday(); renderDaily(); fitHero(); }
+      if (state.calView === 'daily' || state.calView === 'split') {
+        selToday(); renderDaily(); fitHero();
+      }
     }
 
     renderFoot(now, sessionAt(now));
@@ -2367,7 +2556,7 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
     renderCalendar(ny, nm);
   }
 
-  /* 오늘부터 시험 전날(2027-06-16)까지: 남은 날 · 토 · 일 · 평일 공휴일 · 잔여 HHH:MM:SS
+  /* 오늘부터 시험 전날(2027-06-18)까지: 남은 날 · 빨간날(토·일·공휴일) · 잔여 HHH:MM:SS
      잔여 = 오늘 남은 몪(평일 3h / 토·일·공휴일 8h)을 하루 24시간에 고르게 펼친 값
             + 내일부터 시험 전날까지의 공부 시간(평일 3h / 토·일·공휴일 8h) */
   function dayQuotaH(dt) {
@@ -2441,22 +2630,37 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
     }
 
     var pl = pal();
+    /* 토 + 일 + 공휴일(중복 제외)을 하나로 합친 '빨간날' 수.
+       위 계산은 날짜마다 한 번씩만 세므로(토→일→공휴일 순) 중복이 없다. */
+    var red = sat + sun + hol;
     elCalFoot.innerHTML =
       '<span class="dday" style="color:' + pl.c1t + '">' + dLabel + '</span>' +
-      '<span class="csep">·</span><span class="cf-sat">토 ' + sat + '</span>' +
-      '<span class="csep">·</span><span class="cf-sun">일 ' + sun + '</span>' +
-      '<span class="csep">·</span><span class="cf-hol">공휴일 ' + hol + '</span>' +
+      '<span class="csep">·</span><span class="cf-red">빨간날 ' + red + '</span>' +
       '<span class="csep">·</span><span class="cf-rem" style="color:' + pl.c2t + '">' +
       '잔여 <span id="remNum">' + fmtHMS(remSec(now)) + '</span></span>';
 
     elRemNum = document.getElementById('remNum');
+
+    /* 분할 보기의 정보 모듈도 같은 값으로 맞춘다 */
+    if (elSDday) {
+      elSDday.textContent = dLabel;
+      elSDday.style.color = pl.c1t;
+    }
+    if (elSRed) { elSRed.textContent = '빨간날 ' + red; }
+    if (elSRem) {
+      elSRem.innerHTML = '잔여 <span id="sRemNum" style="color:' + pl.c2t + '">' +
+                         fmtHMS(remSec(now)) + '</span>';
+    }
+    elSRemNum = document.getElementById('sRemNum');
+
     fitFoot(elCalFoot);
     fitCalendar();
   }
 
   function updateRem(now) {
-    if (!elRemNum) { return; }
-    elRemNum.textContent = fmtHMS(remSec(now));
+    var txt = fmtHMS(remSec(now));
+    if (elRemNum) { elRemNum.textContent = txt; }
+    if (elSRemNum) { elSRemNum.textContent = txt; }
   }
 
   /* ==========================================================
@@ -2554,6 +2758,15 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
     elDDowEn.textContent = DOW_EN[dow];
     elDLunar.textContent = lunarText(selY, selM + 1, selD);
 
+    /* 분할 보기 정보 모듈도 같은 값으로 */
+    if (elSMon) { elSMon.textContent = '' + (selM + 1); }
+    if (elSMonEn) { elSMonEn.textContent = MON_EN[selM]; }
+    if (elSHan) { elSHan.textContent = DOW_HAN[dow]; }
+    if (elSDowEn) { elSDowEn.textContent = DOW_EN[dow]; }
+    if (elSLunar) { elSLunar.textContent = lunarText(selY, selM + 1, selD); }
+    if (elSMonBox) { setKind(elSMonBox, kind); }
+    if (elSWkBox) { setKind(elSWkBox, kind); }
+
     elDBig.textContent = '' + selD;
     setKind(elDBig, kind);
     setKind(elDWkBadge, kind);
@@ -2563,13 +2776,16 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
 
   /* 큰 날짜 숫자를 영역에 꽉 차게 (넘치지 않게 두 번 보정) */
   function fitHero() {
-    if (!elDBig || !elDHero || state.calView !== 'daily') { return; }
+    if (!elDBig || !elDHero) { return; }
+    if (state.calView !== 'daily' && state.calView !== 'split') { return; }
     var bw = elDHero.clientWidth;
     var bh = elDHero.clientHeight;
     if (bw <= 0 || bh <= 0) { return; }
 
     elDBig.style.fontSize = '';
-    var px = Math.min(bh * 1.05, bw * 0.78);
+    var kx = (state.calView === 'split') ? 1.45 : 0.78;
+    var hf = (state.calView === 'split') ? 0.94 : 1.05;
+    var px = Math.min(bh * hf, bw * kx);
     if (px < 20) { px = 20; }
     elDBig.style.fontSize = px.toFixed(1) + 'px';
 
@@ -2602,15 +2818,34 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
 
     if (state.calView === 'daily') {
       elCalWrap.style.height = '';
+      elCalWrap.style.fontSize = '';
+      if (elDView) { elDView.style.height = ''; elDView.style.fontSize = ''; }
       if (tbl) { tbl.style.height = ''; }
       for (i = 0; i < rows.length; i++) { rows[i].style.height = ''; }
       return;
     }
     if (!tbl || !rows.length) { return; }
 
-    var cardH = elCalCard.clientHeight;
-    if (cardH <= 0) { return; }
-    var avail = cardH - elCalHead.offsetHeight - elCalFoot.offsetHeight;
+    var boxH, headH, footH;
+    if (state.calView === 'split') {
+      /* 오른쪽 위 일력 카드 / 아래 월력 카드: 월력 표가 카드 높이를 꽉 채우게 */
+      if (!elPaneMon) { return; }
+      boxH = elPaneMon.clientHeight;
+      headH = elCalHead.offsetHeight;
+      footH = 0;   /* 분할 보기에는 하단 바가 없다 */
+      if (boxH <= 0) { return; }
+      if (elPaneDay) { fitSplitFonts(elPaneDay.clientHeight, boxH - headH); }
+    } else {
+      if (elDView) { elDView.style.height = ''; elDView.style.fontSize = ''; }
+      elCalWrap.style.fontSize = '';
+      boxH = elCalCard.clientHeight;
+      headH = elCalHead.offsetHeight;
+      footH = elCalFoot.offsetHeight;
+      if (boxH <= 0) { return; }
+    }
+
+    var avail = boxH - headH - footH;
+    if (state.calView === 'split') { avail -= 10; }   /* 카드 아래턱 여백 */
     if (avail < 90) { return; }
 
     elCalWrap.style.height = avail + 'px';
@@ -2625,32 +2860,78 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
     tbl.style.height = 'auto';
     for (i = 0; i < rows.length; i++) { rows[i].style.height = ''; }
 
-    var headH = 0;
+    var thH = 0;
     var ths = tbl.getElementsByTagName('thead');
-    if (ths[0]) { headH = ths[0].offsetHeight; }
+    if (ths[0]) { thH = ths[0].offsetHeight; }
 
-    var rowH = Math.floor((th - headH) / rows.length);
+    var rowH = Math.floor((th - thH) / rows.length);
     if (rowH < 18) { rowH = 18; }
-    var extra = (th - headH) - rowH * rows.length;
+    var extra = (th - thH) - rowH * rows.length;
     for (i = 0; i < rows.length; i++) {
       rows[i].style.height = (rowH + (i < extra ? 1 : 0)) + 'px';
     }
   }
 
+  /* 분할 보기: 카드 높이에 맞춰 글자 기준(em)을 정한다.
+     가로 화면에서는 카드 글자 크기 그대로, 세로처럼 카드가 낮을 때만
+     줄여 6주짜리 월력과 정보 모듈이 카드를 넘지 않게 한다. */
+  function fitSplitFonts(dayH, tableH) {
+    var cardFs = parseFloat(getComputedStyle(elCalCard).fontSize) || 16;
+    var mf = tableH / 14.0;   /* 머리 0.74*2.05 + 6주*1.95 + 여백 em */
+    if (mf > cardFs) { mf = cardFs; }
+    if (mf < 7) { mf = 7; }
+    elCalWrap.style.fontSize = mf.toFixed(1) + 'px';
+
+    var df = dayH / 12.2;    /* 모듈 4줄(2.45em + 간격) + 카드 여백 */
+    if (df > cardFs) { df = cardFs; }
+    if (df < 7) { df = 7; }
+    if (elDView) { elDView.style.fontSize = df.toFixed(1) + 'px'; }
+  }
+
+  /* 보기 표시를 화면에 적용한다.
+     month  = 시계 + 월력
+     daily  = 시계 + 일력(하루)
+     split  = 왼쪽 위 월력 · 아래 일력 + 오른쪽 시계 */
   function applyView() {
     if (state.calView === 'daily') { addClass(elCalCard, 'daily'); }
     else { removeClass(elCalCard, 'daily'); }
-    if (state.calView === 'daily') { renderDaily(); }
-    fitHero();
-    fitCalendar();
+    if (state.calView === 'split') { addClass(elStage, 'split'); }
+    else { removeClass(elStage, 'split'); }
+    if (state.calView === 'daily' || state.calView === 'split') { renderDaily(); }
+    applyViewLabels();
+    fitCalendar();   /* 먼저 두 칸 높이를 확정하고 */
+    fitHero();       /* 그 안에서 큰 날짜 크기를 맞춘다 */
+  }
+
+  /* 지금 누르면 어느 보기로 가는지 버튼 이름에 맞춰 둔다 */
+  function applyViewLabels() {
+    var nextName = (state.calView === 'month') ? '일력 보기로 전환' :
+                   ((state.calView === 'daily') ? '분할 보기로 전환' : '월력 보기로 전환');
+    var tip = (state.calView === 'month') ? '한 번 더 누르면 분할 보기' :
+              ((state.calView === 'daily') ? '한 번 더 누르면 분할 보기' : '');
+    if (elBtnMonth) {
+      elBtnMonth.setAttribute('aria-label', nextName);
+      elBtnMonth.title = tip;
+    }
+    if (elBtnMonthBadge) {
+      elBtnMonthBadge.setAttribute('aria-label', nextName);
+    }
   }
 
   function setView(v) {
-    state.calView = (v === 'daily') ? 'daily' : 'month';
+    state.calView = (v === 'daily' || v === 'split') ? v : 'month';
     save();
     applyView();
     fitFoot(elCalFoot);
     fitCalendar();
+    fitHero();
+  }
+
+  /* 같은 자리를 누를 때마다 월력 → 일력 → 분할 → 월력 */
+  function nextView() {
+    if (state.calView === 'month') { setView('daily'); }
+    else if (state.calView === 'daily') { setView('split'); }
+    else { setView('month'); }
   }
 
   /* ==========================================================
@@ -2765,7 +3046,7 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
     if (o.pmS >= 0 && o.pmS < 1440) { state.pmS = o.pmS; }
     if (o.pmE >= 0 && o.pmE < 1440) { state.pmE = o.pmE; }
     if (o.pmOn === 0 || o.pmOn === 1) { state.pmOn = o.pmOn; }
-    if (o.calView === 'daily' || o.calView === 'month') { state.calView = o.calView; }
+    if (o.calView === 'daily' || o.calView === 'month' || o.calView === 'split') { state.calView = o.calView; }
 
     if (state.amE <= state.amS) { state.amS = DEF.amS; state.amE = DEF.amE; }
     if (state.pmE <= state.pmS) { state.pmS = DEF.pmS; state.pmE = DEF.pmE; }
@@ -3096,8 +3377,8 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
 
     fitClockFoot();
     fitFoot(elCalFoot);
-    fitHero();
     fitCalendar();
+    fitHero();
   }
 
   function boot() {
@@ -3123,14 +3404,14 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
       renderCalendar(v[0], v[1]);
     };
 
-    /* 일력 ↔ 월별 전환: 월 제목 / 월 배지를 누를 때 */
-    elBtnMonth.onclick = function () { setView('daily'); };
-    elBtnMonthBadge.onclick = function () { setView('month'); };
+    /* 보기 전환: 월 제목 / 월 배지를 누를 때마다 월력 → 일력 → 분할 */
+    elBtnMonth.onclick = function () { nextView(); };
+    elBtnMonthBadge.onclick = function () { nextView(); };
     elBtnMonthBadge.onkeydown = function (e) {
       var k = e.keyCode || e.which;
       if (k === 13 || k === 32) {
         if (e.preventDefault) { e.preventDefault(); }
-        setView('month');
+        nextView();
       }
     };
 
