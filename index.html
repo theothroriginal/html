@@ -408,6 +408,24 @@ body{
              0 0 14px rgba(255,255,255,.45),
              0 0 30px rgba(255,255,255,.16);
 }
+/* ── 빨간날(일요일·공휴일) 숫자색 ─────────────────────────────
+   td 에만 색을 두면 다른 상속 규칙에 묻히는 경우가 있어 숫자(.dn)
+   에도 직접 지정한다. Safari 9 는 var() 를 모르므로 원색을 먼저 쓴다. */
+.caltbl td.sun .dn, .caltbl td.hol .dn{ color:#FF5449; color:var(--red); }
+.caltbl td.sat .dn{ color:#4B9BFF; color:var(--blue); }
+/* 오늘이 일요일·공휴일이면 흰 원 대신 그 날의 색으로 원을 두른다 */
+.caltbl td.sun.today .dn, .caltbl td.hol.today .dn{
+  color:#FF5449; color:var(--red);
+  box-shadow:0 0 0 2px rgba(255,84,73,.92),
+             0 0 14px rgba(255,84,73,.36),
+             0 0 30px rgba(255,84,73,.14);
+}
+.caltbl td.sat.today .dn{
+  color:#4B9BFF; color:var(--blue);
+  box-shadow:0 0 0 2px rgba(75,155,255,.92),
+             0 0 14px rgba(75,155,255,.34),
+             0 0 28px rgba(75,155,255,.13);
+}
 
 .calfoot{
   position:relative;
@@ -551,6 +569,9 @@ button.dbadge:active{ background:rgba(255,255,255,.09); }
 .dbadge.wk-sun .dbnum, .dbadge.wk-sun .dbhan{ color:#FF5449; color:var(--red); }
 .dbadge.wk-sat{ border-color:rgba(75,155,255,.32); }
 .dbadge.wk-sat .dbnum, .dbadge.wk-sat .dbhan{ color:#4B9BFF; color:var(--blue); }
+/* 요일 배지 캡션(SUN·SAT)도 같은 색으로 살짝 물들여 포인트를 맞춘다 */
+.dbadge.wk-sun .dbcap{ color:rgba(255,84,73,.68); }
+.dbadge.wk-sat .dbcap{ color:rgba(75,155,255,.68); }
 
 .dmini{
   -webkit-flex:1 1 auto;
@@ -606,6 +627,20 @@ button.dbadge:active{ background:rgba(255,255,255,.09); }
 .dmtbl td.on .ddn{
   color:#FFFFFF;
   box-shadow:0 0 0 1.5px rgba(255,255,255,.92), 0 0 8px rgba(255,255,255,.34);
+}
+/* 미니 달력도 월력과 같은 빨간날/파란날 색을 쓴다 (일요일·공휴일 빨강, 토요일 파랑) */
+.dmtbl td.sun, .dmtbl td.hol{ color:#FF5449; color:var(--red); }
+.dmtbl td.sat{ color:#4B9BFF; color:var(--blue); }
+.dmtbl td.sun .ddn, .dmtbl td.hol .ddn{ color:#FF5449; color:var(--red); }
+.dmtbl td.sat .ddn{ color:#4B9BFF; color:var(--blue); }
+/* 오늘이 일요일·공휴일이면 흰 원 대신 그 날의 색으로 원을 두른다 */
+.dmtbl td.sun.on .ddn, .dmtbl td.hol.on .ddn{
+  color:#FF5449; color:var(--red);
+  box-shadow:0 0 0 1.5px rgba(255,84,73,.94), 0 0 8px rgba(255,84,73,.36);
+}
+.dmtbl td.sat.on .ddn{
+  color:#4B9BFF; color:var(--blue);
+  box-shadow:0 0 0 1.5px rgba(75,155,255,.94), 0 0 8px rgba(75,155,255,.34);
 }
 
 .dlunar{
@@ -1093,6 +1128,19 @@ body.light .cc.today .dn{
   color:#FFFFFF;
   box-shadow:0 0 0 2px #14161B, 0 0 12px rgba(20,22,27,.20);
 }
+/* 화이트 테마: 빨간날은 진한 다홍, 오늘이면 그 색으로 채운 원 */
+body.light .caltbl td.sun .dn, body.light .caltbl td.hol .dn{ color:#D62F2F; }
+body.light .caltbl td.sat .dn{ color:#1B6FD8; }
+body.light .caltbl td.sun.today .dn, body.light .caltbl td.hol.today .dn{
+  background:#D62F2F;
+  color:#FFFFFF;
+  box-shadow:0 0 0 2px #D62F2F, 0 0 12px rgba(214,47,47,.26);
+}
+body.light .caltbl td.sat.today .dn{
+  background:#1B6FD8;
+  color:#FFFFFF;
+  box-shadow:0 0 0 2px #1B6FD8, 0 0 12px rgba(27,111,216,.24);
+}
 body.light .calfoot{ color:rgba(24,30,40,.55); }
 body.light .calfoot:before{ background:rgba(17,18,22,.09); }
 body.light .calfoot .cf-rem{ color:rgba(24,30,40,.78); }
@@ -1175,6 +1223,8 @@ body.light .dbadge.wk-sun{ border-color:rgba(214,47,47,.3); }
 body.light .dbadge.wk-sun .dbnum, body.light .dbadge.wk-sun .dbhan{ color:#D62F2F; }
 body.light .dbadge.wk-sat{ border-color:rgba(27,111,216,.26); }
 body.light .dbadge.wk-sat .dbnum, body.light .dbadge.wk-sat .dbhan{ color:#1B6FD8; }
+body.light .dbadge.wk-sun .dbcap{ color:rgba(214,47,47,.72); }
+body.light .dbadge.wk-sat .dbcap{ color:rgba(27,111,216,.74); }
 body.light .dmhead{ color:rgba(30,38,52,.45); }
 body.light .dmtbl th{ color:rgba(34,42,56,.42); }
 body.light .dmtbl td{ color:rgba(24,30,40,.82); }
@@ -1182,6 +1232,20 @@ body.light .dmtbl td.on .ddn{
   background:#14161B;
   color:#FFFFFF;
   box-shadow:0 0 0 2px #14161B, 0 0 10px rgba(20,22,27,.18);
+}
+body.light .dmtbl td.sun, body.light .dmtbl td.hol{ color:#D62F2F; }
+body.light .dmtbl td.sat{ color:#1B6FD8; }
+body.light .dmtbl td.sun .ddn, body.light .dmtbl td.hol .ddn{ color:#D62F2F; }
+body.light .dmtbl td.sat .ddn{ color:#1B6FD8; }
+body.light .dmtbl td.sun.on .ddn, body.light .dmtbl td.hol.on .ddn{
+  background:#D62F2F;
+  color:#FFFFFF;
+  box-shadow:0 0 0 1.5px #D62F2F, 0 0 10px rgba(214,47,47,.22);
+}
+body.light .dmtbl td.sat.on .ddn{
+  background:#1B6FD8;
+  color:#FFFFFF;
+  box-shadow:0 0 0 1.5px #1B6FD8, 0 0 10px rgba(27,111,216,.2);
 }
 body.light .dlunar{ color:rgba(24,30,40,.6); }
 body.light .dbig.wk-sun{ color:#D62F2F; text-shadow:0 0 1.1em rgba(214,47,47,.16); }
