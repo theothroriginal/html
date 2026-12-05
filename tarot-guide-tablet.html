@@ -80,6 +80,7 @@ h1,h2,h3,h4{margin:0;font-weight:400;letter-spacing:-.025em}
 .amb b{position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.55),rgba(255,255,255,.18) 45%,rgba(255,255,255,.5))}
 @keyframes drift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(3vmax,-2vmax,0) scale(1.08)}}
 html[data-style=glass] body{background:#F2EFF7}
+html[data-style=glass] .amb i{opacity:.82}
 html:not([data-style=glass]) .amb{display:none}
 
 /* ============ glass style ============ */
@@ -240,12 +241,12 @@ html[data-style=glass] .hero-glass{background:rgba(255,255,255,.5)}
 .pcol{flex:1;min-width:0;display:flex;flex-direction:column}
 .pcol + .pcol{border-left:1px solid var(--line);padding-left:10px}
 .phead2{display:flex;flex-direction:column;gap:4px;padding:2px 2px 8px;flex:0 0 auto}
-.prow{display:flex;align-items:center;gap:5px;min-width:0}
+.prow{display:flex;align-items:center;gap:5px;min-width:0;min-height:20px}
 .pbadge{width:17px;height:17px;border-radius:50%;background:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.9);color:var(--accent-deep);
   font-family:var(--f-latin);font-size:.64em;display:grid;place-items:center;font-weight:800;flex:0 0 auto;box-shadow:0 2px 6px rgba(40,30,52,.12)}
 .pname{flex:1;min-width:0;border:0;background:transparent;font-size:.8em;font-weight:700;padding:0;color:var(--ink)}
 .pname:focus{outline:none;border-bottom:1px dashed var(--accent)}
-.pdel{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:var(--muted);font-size:.8em;flex:0 0 auto}
+.pdel{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:var(--muted);font-size:.8em;flex:0 0 auto;line-height:1}
 .pdel:hover{background:rgba(42,36,48,.07);color:var(--ink-soft)}
 .pdate{display:flex;align-items:center;gap:5px;padding-left:22px}
 .pdate svg{width:12px;height:12px;opacity:.5;flex:0 0 auto}
@@ -293,7 +294,7 @@ html[data-style=glass] .hero-glass{background:rgba(255,255,255,.5)}
 .sheet-head{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);flex:0 0 auto}
 .sheet-head h3{font-size:1.06em;font-weight:700;letter-spacing:-.03em}
 .sheet-head .sub{font-size:.64em;color:var(--muted);margin-left:2px}
-.sheet-head .x{margin-left:auto;width:30px;height:30px;border-radius:50%;background:rgba(42,36,48,.06);display:grid;place-items:center;color:var(--ink-soft);font-size:.85em;flex:0 0 auto}
+.sheet-head .x{margin-left:auto;width:30px;height:30px;border-radius:50%;background:rgba(42,36,48,.06);display:grid;place-items:center;color:var(--ink-soft);font-size:.85em;line-height:1;flex:0 0 auto}
 .sheet-head .x:hover{background:rgba(42,36,48,.12)}
 .sheet-body{flex:1;overflow:auto;min-height:0}
 .searchbar{display:flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:999px;background:rgba(42,36,48,.05);min-width:190px}
@@ -625,6 +626,214 @@ html[data-style=japandi] .nc{border-radius:2px;background:#FBF7F0}
   .hero-hint{margin-top:16px}
 }
 @media (min-width:1400px){ .egrid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))} }
+
+/* ==========================================================================
+   v3 — hero scale · spread dashboard · 6-cell persona · reading-sized detail
+   ========================================================================== */
+:root{--df:1;--bfs:11px}
+.mono-num{font-family:var(--f-latin);font-variant-numeric:tabular-nums}
+
+/* ---------- main: large, composed hero ---------- */
+.hero-hit{display:block;width:clamp(520px,68%,920px);position:relative;z-index:1;text-align:left;border-radius:38px;padding:6px;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.hero-glass{padding:clamp(38px,6vh,64px) clamp(30px,4.4vw,72px);min-height:clamp(320px,54vh,460px);
+  display:flex;flex-direction:column;justify-content:center;border-radius:36px;
+  background:linear-gradient(158deg,rgba(255,247,243,.58) 0%,rgba(255,255,255,.30) 38%,rgba(250,244,252,.26) 68%,rgba(238,241,251,.34) 100%);
+  border:1px solid rgba(255,255,255,.92);
+  box-shadow:0 46px 100px -22px rgba(58,46,76,.32), 0 10px 26px rgba(58,46,76,.08), inset 0 1.5px 0 #fff, inset 0 0 0 1px rgba(255,255,255,.45)}
+.hero-hit:hover .hero-glass{background:linear-gradient(158deg,rgba(255,255,255,.9) 0%,rgba(255,255,255,.62) 42%,rgba(255,252,253,.52) 100%);
+  box-shadow:0 56px 120px -26px rgba(58,46,76,.38), 0 12px 30px rgba(58,46,76,.09), inset 0 1px 0 #fff, inset 0 -1px 0 rgba(255,255,255,.7)}
+.hero h1,.hero-hit h1{font-size:clamp(38px,4.6vw,56px);line-height:1.34;letter-spacing:-.045em;font-weight:250}
+.hero h1 em,.hero-hit h1 em{font-weight:500}
+.hero-en{margin-top:clamp(16px,2.6vh,26px);font-size:clamp(11.5px,1.05vw,14px);letter-spacing:.01em}
+.hero-glass::before{content:"";position:absolute;inset:1px;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(196deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 34%,rgba(255,255,255,0) 66%,rgba(255,255,255,.28) 100%);
+  opacity:.9}
+.hero-hit:hover .hero-glass{transform:translateY(-3px)}
+.main-foot{padding:0 30px 20px;font-size:.62em}
+
+/* ---------- spread dashboard ---------- */
+#spreads{background:transparent}
+.dhead-title{margin-left:2px;min-width:0}
+.dhead-title h2{font-size:1.32em;font-weight:700;letter-spacing:-.035em;line-height:1.1}
+.dhead-title p{font-size:.64em;color:var(--muted);margin-top:3px}
+.dash{flex:1;display:flex;flex-direction:column;gap:10px;padding:10px 16px 4px;min-height:0;overflow:auto}
+.dash-hero{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:0 0 auto}
+.hs{position:relative;display:flex;align-items:center;gap:16px;padding:12px 18px;border-radius:20px;text-align:left;min-width:0;
+  background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+  transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .25s;overflow:hidden}
+.hs::after{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c);opacity:.9}
+.hs:hover{transform:translateY(-2px);box-shadow:0 24px 54px rgba(58,46,76,.16)}
+.hs:active{transform:scale(.995)}
+.hs .mini{flex:0 0 124px;height:88px;color:var(--c)}
+.hs-tx{min-width:0;flex:1}
+.hs-tx .kicker{font-family:var(--f-latin);font-size:.54em;font-weight:800;letter-spacing:.2em;color:var(--c)}
+.hs-tx h3{font-size:1.5em;font-weight:700;letter-spacing:-.035em;margin-top:3px;line-height:1.15}
+.hs-tx p{font-size:.64em;color:var(--muted);margin-top:4px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.hs-tx .cnt{position:absolute;right:16px;top:12px;font-family:var(--f-latin);font-size:.56em;font-weight:800;letter-spacing:.1em;color:var(--muted);opacity:.8}
+.dash-cats{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0}
+.cat{flex:1;display:grid;grid-template-columns:146px minmax(0,1fr);gap:12px;align-items:stretch;min-height:0;
+  padding:7px 10px;border-radius:15px;background:var(--paper-2);border:1px solid var(--line)}
+.cat-l{display:flex;flex-direction:column;justify-content:center;padding-left:9px;border-left:4px solid var(--c);min-width:0}
+.cat-l b{font-size:.82em;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.cat-l span{font-family:var(--f-latin);font-size:.5em;font-weight:700;letter-spacing:.16em;color:var(--c);margin-top:2px}
+.cat-l i{font-style:normal;font-size:.54em;color:var(--muted);margin-top:3px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cat-items{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:7px;min-height:0}
+.st{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;padding:7px 11px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.6);text-align:left;min-width:0;transition:border-color .18s,background .18s,transform .18s}
+.st:hover{border-color:var(--c);background:rgba(255,255,255,.9);transform:translateY(-1px)}
+.st .mini{flex:0 0 54px;width:54px;height:40px;color:var(--c);order:2}
+.st-tx{min-width:0;flex:1;order:1}
+.st-tx b{display:block;font-size:.68em;font-weight:700;letter-spacing:-.02em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-tx span{display:block;font-family:var(--f-latin);font-size:.5em;letter-spacing:.06em;color:var(--muted);margin-top:2px}
+.dash-foot{padding:6px 22px 12px;text-align:center;font-family:var(--f-latin);font-size:.56em;letter-spacing:.2em;color:var(--muted);flex:0 0 auto}
+svg.mini-spread{display:block;width:100%;height:100%}
+svg.mini-spread rect{fill:currentColor;fill-opacity:.16;stroke:currentColor;stroke-opacity:.55;stroke-width:1.1}
+svg.mini-spread rect.e{fill-opacity:.05;stroke-opacity:.3;stroke-dasharray:2 2}
+
+/* ---------- brutal / type / min / japandi touches for dashboard ---------- */
+html[data-style=brutal] .hs{background:#fff;border:2px solid #16151A;border-radius:0;box-shadow:5px 5px 0 #16151A}
+html[data-style=brutal] .hs::after{width:8px}
+html[data-style=brutal] .cat{border:2px solid #16151A;border-radius:0;background:#FCF0E4}
+html[data-style=brutal] .st{border:2px solid #16151A;border-radius:0;background:#fff;box-shadow:2px 2px 0 #16151A}
+html[data-style=brutal] .st:hover{transform:none;box-shadow:3px 3px 0 #16151A}
+html[data-style=brutal] .cat-l b{font-weight:800}
+html[data-style=type] .hs,html[data-style=type] .cat,html[data-style=type] .st{border-radius:0}
+html[data-style=type] .hs{box-shadow:none;border:1px solid var(--line);border-top:2px solid var(--c)}
+html[data-style=type] .cat{background:#fff;border:0;border-top:1px solid var(--line);border-radius:0}
+html[data-style=min] .hs,html[data-style=min] .cat,html[data-style=min] .st{border-radius:3px}
+html[data-style=min] .hs{box-shadow:none}
+html[data-style=japandi] .hs,html[data-style=japandi] .cat,html[data-style=japandi] .st{border-radius:3px}
+html[data-style=neu] .hs,html[data-style=neu] .cat,html[data-style=neu] .st{background:#ECEDF1;box-shadow:6px 6px 14px #cfd1d9,-6px -6px 14px #fff;border-color:rgba(255,255,255,.8)}
+
+/* ---------- personality panel: 3 x 2 equal grid ---------- */
+#panel{--panel-w:372px}
+.panel{width:var(--panel-w);flex:0 0 var(--panel-w)}
+.pers{padding:9px 11px 4px;gap:12px}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch}
+.pgrid .ptile{grid-column:auto !important;display:flex;flex-direction:column;min-width:0}
+.pgrid .ptile .pt-l{margin:0 0 3px 1px;font-size:.57em}
+.pgrid .ptile .pt-img{width:100%;aspect-ratio:.572}
+.pgrid .ptile .pt-nm{margin-top:4px;font-size:.58em;min-height:1.2em;line-height:1.15}
+.pgrid .ptile .pt-nm em{font-size:.84em;margin-top:1px}
+.pgrid.empty{gap:8px}
+.ptile.merge .pt-merge{width:100%;aspect-ratio:.572;flex:1 1 auto;display:flex;flex-direction:column;gap:4px}
+.ptile.merge .pt-half{flex:1 1 0;min-height:0;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;
+  background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(238,231,246,.62) 62%,rgba(246,232,235,.7));
+  box-shadow:0 6px 14px -8px rgba(40,30,52,.35), 0 0 0 1px rgba(255,255,255,.9), inset 0 1px 0 #fff;color:var(--accent-deep);overflow:hidden}
+.ptile.merge .pt-half svg{width:42%;height:42%;max-height:38px;min-height:0;flex:0 1 auto;opacity:.95}
+.ptile.merge .pt-half .hn{font-size:.52em;letter-spacing:.02em;color:var(--muted);white-space:nowrap;font-weight:700}
+.ptile.merge .pt-half .hv{font-size:.56em;font-weight:800;color:var(--ink-soft);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;line-height:1.1}
+.ptile.merge .pt-nm{visibility:hidden}
+.pcol[data-n="2"] .pgrid{gap:5px;max-width:none}
+.pcol[data-n="2"] .ptile .pt-l{font-size:.46em}
+.pcol[data-n="2"] .ptile .pt-nm{font-size:.48em}
+.pcol[data-n="2"] .ptile .pt-nm em{display:none}
+.pcol[data-n="2"] .ptile.merge .pt-half .hn{display:none}
+.pcol[data-n="2"] .ptile.merge .pt-half .hv{font-size:.44em}
+html[data-style=brutal] .ptile.merge .pt-half{border:2px solid #16151A;border-radius:0;background:#fff;box-shadow:none}
+
+/* ---------- number / reverse badges (all themes) ---------- */
+.slot .snum{font-size:var(--bfs);width:2.05em;height:2.05em;min-width:0;padding:0;line-height:1;border-radius:999px;
+  display:inline-flex;align-items:center;justify-content:center;letter-spacing:.01em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:visible;
+  left:4px;top:4px}
+.slot.cross .snum{left:auto;right:-6%;top:-6%}
+.slot.sz-xs .snum,.slot.sz-sm .snum{font-size:var(--bfs)}
+.slot .srev{font-size:calc(var(--bfs) * .92);width:2.05em;height:2.05em;flex:0 0 auto}
+.slot.sz-xs .srev,.slot.sz-sm .srev{font-size:calc(var(--bfs) * .92)}
+html[data-style=brutal] .slot .snum{border:0;border-radius:0;background:#FFD84D;color:#16151A;box-shadow:0 0 0 2px #16151A,3px 3px 0 0 #16151A;font-weight:800}
+html[data-style=brutal] .slot .srev{box-shadow:0 0 0 2px #16151A,2px 2px 0 0 #16151A}
+html[data-style=brutal] .slot .sframe{border:2px solid #16151A;box-shadow:4px 4px 0 #16151A}
+html[data-style=type] .slot .snum{border:0;border-radius:0;background:#fff;color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+html[data-style=min] .slot .snum{border-radius:2px}
+html[data-style=japandi] .slot .snum{border-radius:2px;background:#FBF7F0;color:#6E604C}
+
+/* ---------- card detail: one screen, no scroll ---------- */
+#m-detail{padding:6px}
+#m-detail .dsheet{width:min(1320px,100%);height:calc(100vh - 12px);max-height:calc(100vh - 12px)}
+#m-detail .dwrap{display:flex;flex-direction:column;height:100%;min-height:0}
+#m-detail .dclose{right:10px;top:8px;width:26px;height:26px;font-size:.74em;z-index:6}
+#m-detail .dtop{display:grid;grid-template-columns:auto minmax(0,1fr) 336px;gap:13px;padding:6px 42px 6px 11px;align-items:center;
+  border-bottom:1px solid var(--line);flex:0 0 auto}
+#m-detail .dcardimg{width:46px;border-radius:5px;box-shadow:0 10px 22px -10px rgba(40,30,52,.55),0 0 0 1px rgba(255,255,255,.7)}
+#m-detail .dtop-main h3{font-size:1.46em;margin:3px 0 0;line-height:1.06}
+#m-detail .dfortune{padding:6px 8px 7px;border-radius:10px}
+#m-detail .dfortune .fh{margin-bottom:3px}
+#m-detail .dfortune .fh b{font-size:.58em}
+#m-detail .dfortune .fh span{font-size:.46em}
+#m-detail .fgrid{grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
+#m-detail .fcell{padding:3px 0 2px;border-radius:5px}
+#m-detail .fcell .a{font-size:8px;letter-spacing:-.02em;font-weight:600}
+#m-detail .fcell .m{font-size:10px;margin-top:1px;letter-spacing:0}
+.dscoreline{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:6px;padding-top:6px;border-top:1px dashed rgba(42,36,48,.14)}
+.dsc{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px;font-size:8.6px;color:var(--muted);min-width:0}
+.dsc .lbl{white-space:nowrap;letter-spacing:-.03em}
+.dsc b{font-family:var(--f-latin);font-size:10.6px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.dsc .sb{height:3px;border-radius:2px;background:rgba(42,36,48,.10);overflow:hidden}
+.dsc .sb i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,var(--accent),var(--accent-deep))}
+#m-detail .dcols{flex:1;display:grid;grid-template-columns:1.45fr 1fr 1.85fr;min-height:0}
+#m-detail .dcol{border-right:1px solid var(--line)}
+#m-detail .dch{padding:4px 10px 4px;gap:7px}
+#m-detail .dno{width:19px;height:19px;border-radius:6px;font-size:.52em}
+#m-detail .dch b{font-size:10.8px;line-height:1.12}
+#m-detail .dch i{font-size:8.2px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#m-detail .dch .bk{font-size:7px}
+#m-detail .dc-body{padding:7px 10px 9px;overflow:auto;overscroll-behavior:contain}
+#m-detail .dsec{margin-bottom:6px}
+#m-detail .dsec:last-child{margin-bottom:0}
+#m-detail .dsec h5{margin:0 0 3px;font-size:9.5px;letter-spacing:.1em}
+#m-detail .dsec h5 span{font-size:.92em}
+#m-detail .dsec p{font-size:calc(12.9px * var(--df) * var(--fs));line-height:1.43;margin:0 0 3px;letter-spacing:-.012em}
+#m-detail .dsec p.bullet{padding-left:8px}
+#m-detail .dsec p.bullet::before{top:.62em;width:2px;height:2px}
+#m-detail .dsec .sub-h{font-size:9.8px;font-weight:800;margin:5px 0 1px;letter-spacing:-.01em;color:var(--ink)}
+#m-detail .kv{grid-template-columns:42px minmax(0,1fr);gap:2px 8px;font-size:calc(11.4px * var(--df) * var(--fs));line-height:1.42}
+#m-detail .kv b{font-size:.92em}
+#m-detail .kv b em{font-size:.78em}
+#m-detail .sig{padding:6px 8px;margin-bottom:6px;border-radius:9px}
+#m-detail .sig .sh{margin-bottom:3px}
+#m-detail .sig .sh b{font-size:9.6px}
+#m-detail .sig .sh span{font-size:7.4px}
+#m-detail .kw{gap:3px;margin-top:0}
+#m-detail .kw span,#m-detail .sig.pos .kw span,#m-detail .sig.neg .kw span{font-size:calc(9.8px * var(--df) * var(--fs));padding:1.5px 6px}
+#m-detail .dsec .hashtags span{font-size:.54em;padding:2px 7px}
+#m-detail .dbar{gap:4px}
+#m-detail .dsec p:last-child{margin-bottom:0}
+#m-detail .dcta{margin-top:10px;gap:6px}
+.dcta-inline{margin-left:auto;display:flex;gap:5px;flex:0 0 auto}
+.dcta-inline button{height:21px;padding:0 9px;border-radius:6px;font-size:9.6px;font-weight:700;color:var(--ink-soft);
+  border:1px solid rgba(42,36,48,.14);background:rgba(255,255,255,.7);letter-spacing:-.02em;white-space:nowrap}
+.dcta-inline button:hover{border-color:var(--accent);color:var(--accent-deep);background:#fff}
+html[data-style=brutal] .dcta-inline button{border:2px solid #16151A;border-radius:0;background:#fff;box-shadow:2px 2px 0 #16151A;font-size:9.4px}
+html[data-style=type] .dcta-inline button{border-radius:0}
+html[data-style=brutal] #m-detail .dfortune{border:2px solid #16151A;border-radius:0}
+html[data-style=brutal] #m-detail .fcell{border:1.5px solid #16151A}
+html[data-style=brutal] #m-detail .sig{border:2px solid #16151A;border-radius:0}
+
+/* ---------- portrait / narrow refinements ---------- */
+@media (max-aspect-ratio: 1/1){
+  .hero-hit{width:min(100%,620px)}
+  .hero-glass{min-height:0;padding:30px 26px 28px}
+  .hero h1,.hero-hit h1{font-size:clamp(28px,7.4vw,40px)}
+  .dash-hero{grid-template-columns:1fr}
+  .hs .mini{flex:0 0 74px;height:52px}
+  .cat{grid-template-columns:104px minmax(0,1fr)}
+  .cat-l i{display:none}
+  .cat-items{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .st .mini{display:none}
+  #panel{--panel-w:auto}
+  .panel-head{padding:9px 12px 7px}
+  .pers{padding:7px 10px 2px}
+  .pgrid{grid-template-columns:repeat(3,1fr);gap:6px}
+  .pgrid .ptile .pt-l{font-size:.53em}
+  .pgrid .ptile .pt-nm{font-size:.55em}
+  #m-detail{padding:6px}
+  #m-detail .dsheet{height:calc(100vh - 12px);max-height:calc(100vh - 12px)}
+  #m-detail .dtop{grid-template-columns:auto minmax(0,1fr);gap:10px;padding:10px 40px 10px 10px}
+  #m-detail .dfortune{grid-column:1/-1}
+  #m-detail .dcols{display:block;overflow:auto}
+  #m-detail .dcol{border-right:0;border-bottom:1px solid var(--line)}
+  #m-detail .dc-body{overflow:visible}
+}
+
 </style>
 </head>
 <body>
@@ -648,7 +857,6 @@ html[data-style=japandi] .nc{border-radius:2px;background:#FBF7F0}
         <div class="hero hero-glass">
           <h1>더 나은 삶을 안내하는<br><em>타로리더를 위한 안내서</em></h1>
           <p class="hero-en">A Tarot Fortune Teller's Guide for better lives of Counselee</p>
-          <div class="hero-hint"><span class="dot"></span>제목을 눌러 시작하세요<span class="chev">→</span></div>
         </div>
       </button>
     </div>
@@ -659,15 +867,34 @@ html[data-style=japandi] .nc{border-radius:2px;background:#FBF7F0}
     </div>
   </section>
 
+  <!-- ================= SPREAD DASHBOARD ================= -->
+  <section class="screen" id="spreads">
+    <div class="topbar">
+      <button class="icbtn" data-act="home" aria-label="메인으로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="dhead-title"><h2>카드 배열 선택</h2><p>19 SPREADS · 오늘의 운세부터 켈틱 크로스까지</p></div>
+      <nav class="topnav">
+        <button class="navlink" data-act="enc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.6"/><path d="M16 16l4.5 4.5"/></svg>카드 도감</button>
+        <button class="navlink" data-act="apx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5.5A2 2 0 016 4h5v15H6a2 2 0 00-2 1.5z"/><path d="M20 5.5A2 2 0 0018 4h-5v15h5a2 2 0 012 1.5z"/></svg>기초이론</button>
+        <button class="navlink" data-act="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.7 1.7 0 00.34 1.87l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.7 1.7 0 00-1.87-.34 1.7 1.7 0 00-1.03 1.56V21a2 2 0 11-4 0v-.09A1.7 1.7 0 008.9 19.3a1.7 1.7 0 00-1.87.34l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.7 1.7 0 004.7 15a1.7 1.7 0 00-1.56-1.03H3a2 2 0 110-4h.09A1.7 1.7 0 004.7 8.9a1.7 1.7 0 00-.34-1.87l-.06-.06a2 2 0 112.83-2.83l.06.06A1.7 1.7 0 009 4.7a1.7 1.7 0 001.03-1.56V3a2 2 0 114 0v.09a1.7 1.7 0 001.03 1.56 1.7 1.7 0 001.87-.34l.06-.06a2 2 0 112.83 2.83l-.06.06A1.7 1.7 0 0019.3 9v.01a1.7 1.7 0 001.56 1.03H21a2 2 0 110 4h-.09A1.7 1.7 0 0019.4 15z"/></svg>설정</button>
+      </nav>
+    </div>
+    <div class="dash" id="dash">
+      <div class="dash-hero" id="dash-hero"></div>
+      <div class="dash-cats" id="dash-cats"></div>
+    </div>
+    <div class="dash-foot">오 지 여 우 <span class="dotsep">·</span> 78 CARDS <span class="dotsep">·</span> 19 SPREADS</div>
+  </section>
+
   <!-- ================= READING ================= -->
   <section class="screen panel-off" id="reading">
     <div class="rhead">
-      <button class="icbtn" data-act="home" aria-label="홈"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="icbtn" data-act="spreads" aria-label="배열 목록"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
       <div class="rtitle"><h2>타로리딩</h2><span id="reading-sub">배열을 고르고 카드를 놓아 보세요</span></div>
       <button class="spill" data-act="spreads"><span class="mono" id="spread-count">10</span><span id="spread-name">켈틱 크로스</span><span class="cx">▾</span></button>
       <div class="r-actions">
         <button class="btn acc" data-act="random-all"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h4l10 12h4"/><path d="M17 3l4 3-4 3"/><path d="M3 18h4l3-3.6"/><path d="M14.5 9.5L17 6"/><path d="M17 15l4 3-4 3"/></svg>랜덤 뽑기</button>
         <button class="btn" data-act="apx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5.5A2 2 0 016 4h5v15H6a2 2 0 00-2 1.5z"/><path d="M20 5.5A2 2 0 0018 4h-5v15h5a2 2 0 012 1.5z"/></svg>부록</button>
+        <button class="btn" data-act="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.4"/><path d="M15.5 8.5V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7.5a2 2 0 002 2h2.5"/></svg>결과 복사</button>
         <button class="btn" data-act="reading-save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 3v12M8 11l4 4 4-4M4 19h16"/></svg>이미지 저장</button>
         <button class="btn pri" data-act="panel"><span style="width:6px;height:6px;border-radius:50%;background:#9BE0B9;display:inline-block"></span>성격카드</button>
       </div>
@@ -682,7 +909,7 @@ html[data-style=japandi] .nc{border-radius:2px;background:#FBF7F0}
       </div>
       <aside class="panel" id="panel">
         <div class="panel-head">
-          <div><h3>성격 · 운명 카드</h3><p>생년월일로 7가지를 계산</p></div>
+          <div><h3>성격 · 운명 카드</h3><p>생년월일로 6칸을 계산</p></div>
           <button class="panel-close" data-act="panel">✕</button>
         </div>
         <div class="pers" id="pers"></div>
@@ -746,14 +973,6 @@ html[data-style=japandi] .nc{border-radius:2px;background:#FBF7F0}
   <div class="sheet" style="width:min(1060px,100%)">
     <div class="sheet-head"><h3>설정</h3><span class="sub">선택 즉시 적용되고 이 기기에 저장됩니다</span><button class="sheet-head x" data-close="m-set">✕</button></div>
     <div class="sheet-body"><div class="bento" id="bento"></div></div>
-  </div>
-</div>
-
-<div class="modal" id="m-spreads">
-  <div class="scrim" data-close="m-spreads"></div>
-  <div class="sheet" style="width:min(900px,100%)">
-    <div class="sheet-head"><h3>배열법</h3><span class="sub">19 SPREADS</span><button class="sheet-head x" data-close="m-spreads">✕</button></div>
-    <div class="sheet-body"><div class="spread-list" id="spread-list"></div></div>
   </div>
 </div>
 
@@ -892,11 +1111,12 @@ document.addEventListener('click', e => {
   if (a) {
     const act = a.dataset.act;
     if (act === 'home') go('main');
-    if (act === 'reading') { go('reading'); }
+    if (act === 'reading') { renderDash(); go('spreads'); }
     if (act === 'enc') openEnc();
     if (act === 'apx') openApx();
     if (act === 'set') openSet();
-    if (act === 'spreads') openSpreads();
+    if (act === 'spreads') { renderDash(); go('spreads'); }
+    if (act === 'copy') copyReading();
     if (act === 'panel') { $('#reading').classList.toggle('panel-off'); setTimeout(() => layoutBoard(true), 30); }
     if (act === 'random-all') drawAll();
     if (act === 'reading-save') saveReadingPNG();
@@ -905,6 +1125,8 @@ document.addEventListener('click', e => {
   }
   const c = e.target.closest('[data-close]');
   if (c) closeModal(c.dataset.close);
+  const sb = e.target.closest('[data-sp]');
+  if (sb && !sb.closest('#spread-list')) { setSpread(sb.dataset.sp); go('reading'); }
 });
 function openModal(id) { $('#' + id).classList.add('on'); }
 function closeModal(id) { $('#' + id).classList.remove('on'); }
@@ -1018,8 +1240,9 @@ function openDetail(i, ctx) {
       <div class="dchips">${chips.map((t, k) => `<span class="dchip ${k < 3 ? (major ? 'g' : '') : ''}">#${esc(t)}</span>`).join('')}</div>
     </div>
     <div class="dfortune">
-      <div class="fh"><b>운세 판단</b><span>FORTUNE · 10</span></div>
+      <div class="fh"><b>운세 판단</b><span>FORTUNE · 10 &nbsp;·&nbsp; SCORE 5</span></div>
       <div class="fgrid">${fortuneGrid(c)}</div>
+      ${scoreKeys.length ? `<div class="dscoreline">${scoreKeys.map(k => `<div class="dsc"><span class="lbl">${k}</span><span class="sb"><i style="width:${(sc[k] / 5 * 100).toFixed(0)}%"></i></span><b>${sc[k].toFixed(1)}</b></div>`).join('')}</div>` : ''}
     </div>
   </div>`;
 
@@ -1027,7 +1250,6 @@ function openDetail(i, ctx) {
   let c1 = '';
   c1 += secList('주요 회화 키워드', c.keywords, 'SYMBOLS');
   if (c.commentary) c1 += secList('해설 · 상징', c.commentary, 'READING');
-  c1 += signalBoards(c);
   c1 += secList('기타', c['기타'], 'NOTE');
   if (c.details) {
     let dh = '';
@@ -1058,17 +1280,12 @@ function openDetail(i, ctx) {
     if (e.elementKeywords) c2 += dsec('원소 키워드', `<p>${esc(e.elementKeywords)}</p>`, 'ELEMENT');
     if (e.mood) c2 += dsec('결', `<p>${esc(e.mood)}</p>`);
   }
-  if (c.element && c.element.positive) c2 += dsec('원소의 결 · 긍정', `<p>${esc(c.element.positive)}</p>`);
-  if (c.element && c.element.negative) c2 += dsec('원소의 결 · 부정', `<p>${esc(c.element.negative)}</p>`);
-  const tags = String(c.hashtags || '').split('#').map(s => s.trim()).filter(Boolean);
-  if (tags.length) c2 += dsec('해시태그', `<div class="hashtags">${tags.map(t => `<span>#${esc(t)}</span>`).join('')}</div>`, 'TAG');
+  c2 += signalBoards(c);
   if (!c2) c2 = '<p style="font-size:.7em;color:var(--muted)">수록된 정보가 없습니다.</p>';
 
   /* ---- column 3: summary & life ---- */
   const S = c.sections || {};
   let c3 = '';
-  const bars = scoreKeys.map(k => `<div class="srow"><span>${k}</span><div class="bar"><i style="width:${(sc[k] / 5 * 100).toFixed(0)}%"></i></div><b>${sc[k].toFixed(1)}</b></div>`).join('');
-  if (bars) c3 += dsec('총평 · 평점', `<div class="dbar">${bars}</div>`, 'SCORE');
   c3 += secObj('애정 총론', S['애정'], [['solo', '솔로'], ['couple', '커플'], ['married', '부부']]);
   c3 += secObj('금전', S['금전']);
   c3 += secObj('이사 · 매매운', S['이사/매매운']);
@@ -1091,8 +1308,8 @@ function openDetail(i, ctx) {
         <div class="dc-body">${c2}</div>
       </article>
       <article class="dcol c3">
-        <div class="dch"><span class="dno">03</span><div><b>총평과 생활운</b><i>상황별 조언</i></div><span class="bk">BOOK III</span></div>
-        <div class="dc-body">${c3}${ctx ? `<div class="dcta"><button class="btn sm" data-dact="swap">다른 카드로 교체</button><button class="btn sm" data-dact="clear">이 자리 비우기</button></div>` : ''}</div>
+        <div class="dch"><span class="dno">03</span><div><b>총평과 생활운</b><i>상황별 조언</i></div>${ctx ? `<span class="dcta-inline"><button data-dact="swap">교체</button><button data-dact="clear">비우기</button></span>` : '<span class="bk">BOOK III</span>'}</div>
+        <div class="dc-body">${c3}</div>
       </article>
     </div>
   </div>`;
@@ -1107,6 +1324,24 @@ function openDetail(i, ctx) {
   }
   openModal('m-detail');
   $$('#d-body .dc-body').forEach(el => el.scrollTop = 0);
+  fitDetail();
+}
+function fitDetail() {
+  const cols = $$('#m-detail .dc-body');
+  if (!cols.length) return;
+  const root = document.documentElement;
+  const over = () => cols.some(c => c.scrollHeight > c.clientHeight);
+  root.style.setProperty('--df', '1');
+  if (!over()) { window.__dfit = 1; return; }
+  let lo = 0.72, hi = 1;
+  for (let i = 0; i < 7; i++) {
+    const mid = (lo + hi) / 2;
+    root.style.setProperty('--df', mid.toFixed(3));
+    if (over()) hi = mid; else lo = mid;
+  }
+  root.style.setProperty('--df', lo.toFixed(3));
+  window.__dfit = +lo.toFixed(3);
+  window.__dover = cols.map(c => c.scrollHeight - c.clientHeight);
 }
 
 /* ================= random draw ================= */
@@ -1149,8 +1384,11 @@ try { const s = JSON.parse(localStorage.getItem(LS_AUTO) || 'null'); if (s && s.
 function autoSave() { if (!SET.autosave) return; try { localStorage.setItem(LS_AUTO, JSON.stringify(R)); } catch (e) { } }
 
 function curSpread() { return SPREADS.find(s => s.id === R.spread) || SPREADS[0]; }
+function todayISO() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function setSpread(id) {
-  R.spread = id; R.slots = {}; R.date = new Date().toISOString().slice(0, 10);
+  const keep = R.spread === id && Object.keys(R.slots || {}).length > 0;
+  R.spread = id;
+  if (!keep) { R.slots = {}; R.date = todayISO(); }
   renderBoard(); autoSave();
 }
 function ensureStage() {
@@ -1215,6 +1453,7 @@ function applyScale(k) {
     el.style.top = g.cy + 'px';
     el.style.width = g.w + 'px';
     el.style.fontSize = (Math.max(7.5, g.w * 0.105)).toFixed(2) + 'px';
+    el.style.setProperty('--bfs', clamp(8.5, g.w * 0.115, 12).toFixed(2) + 'px');
   });
   $$('#stage .slabel').forEach(l => { l.style.fontSize = lf.toFixed(2) + 'px'; });
 }
@@ -1310,15 +1549,57 @@ function place(n, i, rev) {
   toast(`${p ? p.t + ' 자리에 ' : ''}${CARDS[i].ko}${rev ? ' · 역방향' : ''}`);
 }
 
-/* spread picker */
-function openSpreads() {
-  $('#spread-list').innerHTML = SPREADS.map(s => `<button class="spread-item ${s.id === R.spread ? 'on' : ''}" data-sp="${s.id}">
-    <span class="num">${s.count}</span>
-    <span><span class="nm">${esc(s.name)}</span><span class="ds">${esc(s.note.slice(0, 54))}${s.note.length > 54 ? '…' : ''}</span></span>
-    <span class="ct">${esc(s.cat)}</span></button>`).join('');
-  $$('#spread-list .spread-item').forEach(b => b.onclick = () => { setSpread(b.dataset.sp); closeModal('m-spreads'); toast(curSpread().name + ' 선택'); });
-  openModal('m-spreads');
+/* ================= spread dashboard ================= */
+const SPREAD_CATS = [
+  { name: '쓰리카드 · 기본', en: 'THREE CARD', color: '#C00000', note: '세 장에서 여섯 장까지, 가장 기본이 되는 배열', ids: ['mini-cross', 'three-card', 'three-card-arcana', 'six-card'] },
+  { name: '선택 · 패턴', en: 'CHOICE & PATTERN', color: '#C55A11', note: '두 갈래 길과 생각의 패턴을 읽는 배열', ids: ['either-or', 'diamond'] },
+  { name: '일과 흐름', en: 'WORK & FLOW', color: '#EC7C30', note: '일의 흐름과 직업운을 보는 배열', ids: ['horseshoe-5', 'horseshoe-7', 'job'] },
+  { name: '사랑과 관계', en: 'LOVE & RELATION', color: '#F06093', note: '두 사람 사이의 흐름과 궁합', ids: ['horseshoe-7-flow', 'hexagram', 'love-cup', 'heart', 'celtic-cross-love'] },
+  { name: '시간과 주기', en: 'TIME & CYCLE', color: '#2D75B6', note: '이달과 올해의 흐름을 보는 배열', ids: ['month', 'year'] },
+  { name: '긍정심리', en: 'POSITIVE PSYCHOLOGY', color: '#6F2F9F', note: '긍정심리학에 기반한 배열', ids: ['triangle'] }
+];
+function miniSVG(sp, W = 100, H = 70) {
+  const pts = sp.pos.map(p => {
+    const w = SZ[p.sz || 'md'], h = w * RATIO;
+    return { x: p.x, y: p.y, cw: p.cross ? h : w, ch: p.cross ? w : h };
+  });
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  pts.forEach(q => {
+    x0 = Math.min(x0, q.x - q.cw / 2); y0 = Math.min(y0, q.y - q.ch / 2);
+    x1 = Math.max(x1, q.x + q.cw / 2); y1 = Math.max(y1, q.y + q.ch / 2);
+  });
+  const bw = Math.max(1, x1 - x0), bh = Math.max(1, y1 - y0);
+  const k = Math.min((W - 5) / bw, (H - 5) / bh);
+  const ox = (W - bw * k) / 2 - x0 * k, oy = (H - bh * k) / 2 - y0 * k;
+  return `<svg class="mini-spread" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">` + pts.map(q =>
+    `<rect x="${(q.x * k + ox - q.cw * k / 2).toFixed(2)}" y="${(q.y * k + oy - q.ch * k / 2).toFixed(2)}" width="${(q.cw * k).toFixed(2)}" height="${(q.ch * k).toFixed(2)}" rx="${Math.max(.6, k * 3).toFixed(2)}"/>`
+  ).join('') + `</svg>`;
 }
+function shortName(s) {
+  const MAP = {
+    'three-card-arcana': '쓰리카드 응용 Ⅰ', 'six-card': '쓰리카드 응용 Ⅱ',
+    'horseshoe-5': '말편자 · 일의 흐름', 'horseshoe-7-flow': '말편자 Ⅱ · 관계',
+    'horseshoe-7': '호스슈 · 해결책', 'celtic-cross-love': '켈틱 크로스 · 궁합',
+    'mini-cross': 'Mini Cross', 'either-or': '양자택일', 'diamond': '다이아몬드 · 생각의 패턴'
+  };
+  if (MAP[s.id]) return MAP[s.id];
+  return s.name.replace(/\s*배열법\s*/, ' ').replace(/\s+/g, ' ').trim();
+}
+function renderDash() {
+  const hero = [SPREADS.find(s => s.id === 'daily'), SPREADS.find(s => s.id === 'celtic-cross')].filter(Boolean);
+  $('#dash-hero').innerHTML = hero.map(s => `<button class="hs" data-sp="${s.id}" style="--c:${s.id === 'daily' ? 'var(--accent-deep)' : '#001F5F'}" title="${esc(s.name)}">
+      <span class="mini">${miniSVG(s, 100, 70)}</span>
+      <span class="hs-tx"><span class="kicker">${s.id === 'daily' ? 'TODAY · 3 CARDS' : 'CELTIC CROSS · 10 CARDS'}</span><h3>${esc(shortName(s))}</h3><p>${esc(s.note)}</p></span></button>`).join('');
+  $('#dash-cats').innerHTML = SPREAD_CATS.map(cat => {
+    const items = cat.ids.map(id => SPREADS.find(s => s.id === id)).filter(Boolean);
+    return `<div class="cat" style="--c:${cat.color}">
+      <div class="cat-l"><b>${cat.name}</b><span>${cat.en}</span><i>${cat.note}</i></div>
+      <div class="cat-items" style="--n:${items.length}">${items.map(s => `<button class="st" data-sp="${s.id}" style="--c:${cat.color}" title="${esc(s.name)}">
+        <span class="mini">${miniSVG(s, 46, 34)}</span>
+        <span class="st-tx"><b>${esc(shortName(s))}</b><span>${s.count} CARDS</span></span></button>`).join('')}</div></div>`;
+  }).join('');
+}
+function openSpreads() { renderDash(); go('spreads'); }
 
 /* ================= personality ================= */
 let PERSONS = [{ name: '나', birth: '' }];
@@ -1385,17 +1666,14 @@ function calcPerson(birth, yearNow) {
   };
 }
 function pTile(label, r, kind) {
-  if (kind === 'sym') {
-    const name = r.astroName || '—';
-    const isZod = Object.keys(SYM).indexOf(name) < 12;
-    return `<div class="ptile sym" data-sym="${esc(name)}"><div class="pt-l">${label}</div>
-      <div class="pt-img">${r.astroName ? sym(r.astroName) : '—'}<span class="sym-n">${r.astroName ? (isZod ? 'ZODIAC' : 'PLANET') : ''}</span></div>
-      <div class="pt-nm">${esc(name)}</div></div>`;
-  }
   if (kind === 'zod') {
-    return `<div class="ptile sym"><div class="pt-l">${label}</div>
-      <div class="pt-img">${sym(r.zodiac)}<span class="sym-n">${r.zodiac ? 'ZODIAC' : ''}</span></div>
-      <div class="pt-nm">${esc(r.zodiac || '—')}</div></div>`;
+    return `<div class="ptile merge">
+      <div class="pt-l">별자리 · 행성</div>
+      <div class="pt-merge">
+        <div class="pt-half"><span class="hn">대응 별자리 · 행성</span>${r.astroName ? sym(r.astroName) : '—'}<span class="hv">${esc(r.astroName || '—')}</span></div>
+        <div class="pt-half"><span class="hn">별자리</span>${sym(r.zodiac)}<span class="hv">${esc(r.zodiac || '—')}</span></div>
+      </div>
+      <div class="pt-nm">&nbsp;</div></div>`;
   }
   const c = r[kind];
   if (!c) return `<div class="ptile"><div class="pt-l">${label}</div><div class="pt-img"></div><div class="pt-nm">—</div></div>`;
@@ -1403,6 +1681,7 @@ function pTile(label, r, kind) {
     <div class="pt-img"><img src="${IMG[c.i]}" alt="${esc(c.ko)}"></div>
     <div class="pt-nm">${esc(c.ko)}<em>${esc(c.en)}</em></div></div>`;
 }
+const PTILE_LABELS = ['영혼 카드', '성격 카드', '문사인 Moon', '코트 카드', '올해 카드'];
 function renderPanel() {
   const n = PERSONS.length;
   $('#reading').classList.toggle('two', n === 2);
@@ -1415,13 +1694,13 @@ function renderPanel() {
     const grid = r ? `<div class="pgrid">
         ${pTile('영혼 카드', r, 'soul')}
         ${pTile('성격 카드', r, 'pers')}
-        ${pTile('대응 별자리 · 행성', r, 'sym')}
         ${pTile('문사인 Moon', r, 'moon')}
         ${pTile('코트 카드', r, 'court')}
         ${pTile('올해 카드', r, 'year')}
-        ${pTile('별자리', r, 'zod')}
+        ${pTile('별자리 · 행성', r, 'zod')}
       </div>` : `<div class="pgrid empty">
-        ${['영혼 카드', '성격 카드', '대응 별자리 · 행성', '문사인 Moon', '코트 카드', '올해 카드', '별자리'].map(l => `<div class="ptile"><div class="pt-l">${l}</div><div class="pt-img"><span style="font-size:.6em;color:var(--muted)">생년월일</span></div><div class="pt-nm">—</div></div>`).join('')}
+        ${PTILE_LABELS.map(l => `<div class="ptile"><div class="pt-l">${l}</div><div class="pt-img"><span style="font-size:.6em;color:var(--muted)">생년월일</span></div><div class="pt-nm">—</div></div>`).join('')}
+        <div class="ptile merge"><div class="pt-l">별자리 · 행성</div><div class="pt-merge"><div class="pt-half"><span class="hn">대응 별자리 · 행성</span><span class="hv">—</span></div><div class="pt-half"><span class="hn">별자리</span><span class="hv">—</span></div></div><div class="pt-nm">&nbsp;</div></div>
       </div>`;
     return `<div class="pcol" data-n="${n}" data-idx="${idx}">
       <div class="phead2">
@@ -1508,7 +1787,7 @@ function renderBento() {
       <div class="data-btns"><button class="btn acc" id="d-save">설정 저장하기</button>
         <button class="btn" id="d-reset">기본값으로 되돌리기</button>
         <button class="btn" id="d-export">리딩 기록 내보내기</button></div>
-      <p class="data-note"><b>설정은 이 기기에만 저장됩니다.</b><br>v2.0 · iPad mini 6 / Laptop Edition</p></div>`;
+      <p class="data-note"><b>설정은 이 기기에만 저장됩니다.</b><br>v3.0 · iPad mini 6 / Laptop Edition</p></div>`;
   $$('#bento [data-style-id]').forEach(el => el.onclick = () => setStyle(el.dataset.styleId));
   $$('#bento [data-pal]').forEach(el => el.onclick = () => setPalette(+el.dataset.pal));
   $$('#fs-seg button').forEach(b => b.onclick = () => { SET.fs = b.dataset.fs; applySettings(); saveSettings(); renderBento(); layoutBoard(true); });
@@ -1600,6 +1879,73 @@ async function saveReadingPNG() {
   download(cv, 'tarot-' + sp.id + '-' + new Date().toISOString().slice(0, 10) + '.png');
 }
 
+/* ================= copy reading as text ================= */
+function cardKeywordsFor(c, max = 6) {
+  if (c.arcana === 'major') return splitKw((c.majorTable || {})['기본'], max);
+  return String(c.hashtags || '').split('#').map(s => s.trim()).filter(Boolean).slice(0, max);
+}
+function readingText() {
+  const sp = curSpread();
+  const d = R.date || todayISO();
+  const L = [];
+  L.push('[타로카드 리딩 결과]');
+  L.push('날짜: ' + d);
+  L.push('배열: ' + sp.name + ' (' + sp.count + '장)');
+  if (sp.note) L.push('배열 설명: ' + sp.note);
+  L.push('');
+  L.push('아래는 타로카드 리딩 결과입니다. 각 자리의 의미와 뽑힌 카드(정/역방향)를 바탕으로 종합 해석해 주세요.');
+  L.push('');
+  sp.pos.forEach(p => {
+    const s = R.slots[p.n];
+    const head = p.n + '. ' + p.t + (p.d ? ' (' + p.d + ')' : '');
+    if (!s) { L.push(head + ': (미선택)'); return; }
+    const c = CARDS[s.c];
+    const kw = cardKeywordsFor(c, 6);
+    L.push(head + ': ' + c.ko + ' (' + c.en + ') — ' + (s.r ? '역방향' : '정방향') + (kw.length ? ' | ' + kw.join(', ') : ''));
+  });
+  const withBirth = PERSONS.filter(p => p.birth);
+  if (withBirth.length) {
+    L.push('');
+    withBirth.forEach((p, idx) => {
+      const r = calcPerson(p.birth, BASE_YEAR);
+      if (!r) return;
+      const role = withBirth.length > 1 ? (idx === 0 ? '질문자' : '상대방') : '질문자';
+      const nm = x => x ? x.ko + ' (' + x.en + ')' : '—';
+      L.push('[참고: ' + role + ' 성격·운명 카드]');
+      L.push('이름: ' + (p.name || role));
+      L.push('생년월일: ' + p.birth + ' (기준 연도 ' + BASE_YEAR + ')');
+      L.push('- 성격 카드: ' + nm(r.pers));
+      L.push('- 영혼 카드: ' + nm(r.soul));
+      L.push('- 대응 별자리·행성: ' + (r.astroName || '—'));
+      L.push('- 문사인: ' + nm(r.moon));
+      L.push('- 코트 카드: ' + nm(r.court));
+      L.push('- 올해 카드: ' + nm(r.year));
+      L.push('- 별자리: ' + (r.zodiac || '—'));
+      L.push('');
+    });
+  }
+  return L.join('\n').replace(/\n+$/, '') + '\n';
+}
+async function copyReading() {
+  const text = readingText();
+  window.__copyText = text;
+  let ok = false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); ok = true; }
+  } catch (e) { ok = false; }
+  if (!ok) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+    document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0, ta.value.length);
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove();
+  }
+  window.__copyOk = ok;
+  toast(ok ? '리딩 결과를 복사했습니다 · AI에 붙여넣으세요' : '복사에 실패했습니다 · 다시 시도해 주세요');
+}
+
 /* ================= init ================= */
 function init() {
   applySettings();
@@ -1607,6 +1953,7 @@ function init() {
   $('#mfoot-date').textContent = `${d.getFullYear()}. ${String(d.getMonth() + 1).padStart(2, '0')}. ${String(d.getDate()).padStart(2, '0')}`;
   renderPanel();
   renderBoard();
+  renderDash();
   if (window.ResizeObserver) {
     const ro = new ResizeObserver(() => layoutBoard(true));
     ro.observe($('#board'));
