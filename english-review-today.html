@@ -464,12 +464,12 @@ dialog::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);ba
   function range(){ return st.view < 0 ? [0, TOTAL] : PART_RANGE[st.view]; }
   function partLabel(pi){ return PARTS[pi].label; }
   function fmt(i){ return (i < 9 ? '0' : '') + (i + 1); }
-  function cardIdx(i){ var r = range(); return fmt(i - r[0]) + ' / ' + (r[1] - r[0]); }
+  function cardIdx(i, pi, inModal){ var r = inModal ? PART_RANGE[pi] : range(); return fmt(i - r[0]) + ' / ' + (r[1] - r[0]); }
 
   /* ---------- card html ---------- */
   function wordHTML(c, i, inModal){
     var h = '<div class="ctop"><span class="tag">' + esc(PARTS[c.pi].tag) + '</span>';
-    h += '<span class="idx">' + cardIdx(i) + '</span>';
+    h += '<span class="idx">' + cardIdx(i, c.pi, inModal) + '</span>';
     if (!inModal) h += '<button class="chk" type="button" data-chk="' + i + '" aria-pressed="' + (st.checked[i] ? 'true' : 'false') + '" aria-label="외운 카드 체크">✓</button>';
     h += '</div>';
     var isLong = String(c.word).length > 16;
@@ -495,7 +495,7 @@ dialog::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);ba
 
   function grammarHTML(c, i, inModal){
     var h = '<div class="ctop"><span class="tag">' + esc(PARTS[c.pi].tag) + '</span>';
-    h += '<span class="idx">' + cardIdx(i) + '</span>';
+    h += '<span class="idx">' + cardIdx(i, c.pi, inModal) + '</span>';
     if (!inModal) h += '<button class="chk" type="button" data-chk="' + i + '" aria-pressed="' + (st.checked[i] ? 'true' : 'false') + '" aria-label="외운 카드 체크">✓</button>';
     h += '</div>';
     h += '<h2 class="gtitle">' + esc(c.title) + '</h2>';
@@ -520,7 +520,7 @@ dialog::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);ba
 
   function conceptHTML(c, i, inModal){
     var h = '<div class="ctop"><span class="tag">' + esc(PARTS[c.pi].tag) + '</span>';
-    h += '<span class="idx">' + cardIdx(i) + '</span>';
+    h += '<span class="idx">' + cardIdx(i, c.pi, inModal) + '</span>';
     if (!inModal) h += '<button class="chk" type="button" data-chk="' + i + '" aria-pressed="' + (st.checked[i] ? 'true' : 'false') + '" aria-label="외운 카드 체크">✓</button>';
     h += '</div>';
     h += '<h2 class="gtitle">' + esc(c.term) + '</h2>';
