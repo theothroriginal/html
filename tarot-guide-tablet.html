@@ -821,13 +821,21 @@ h1,h2,h3,h4,p{margin:0}
 .dpage .dclose svg{width:14px;height:14px}
 .dpage .dcard{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:15px;
   box-shadow:0 1px 2px rgba(70,52,34,.045),0 12px 26px -22px rgba(70,52,34,.42);min-width:0;min-height:0}
-.dpage .top{flex:0 0 auto;height:34.5%;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;
+/* 상단 밴드 : 카드 폭을 artcol에 px로 고정한다.
+   (WebKit은 grid auto 트랙 안의 height:100%+aspect-ratio 요소를 이미지 고유 폭으로 계산해
+    카드 오른쪽에 빈 여백이 생기므로, 폭을 먼저 정하고 높이는 비율로 따라가게 한다.) */
+.dpage{--toppct:34.5;--artw:calc((var(--toppct) * 1vh - 58px) * .572)}
+.dpage .top{flex:0 0 auto;height:calc(var(--toppct) * 1%);display:flex;align-items:stretch;gap:12px;
   padding:5px 14px 5px 7px}
-.dpage .artcol{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
-.dpage .art{margin:0;height:100%;aspect-ratio:.572;border-radius:9px;overflow:hidden;background:var(--paper2);
+.dpage .artcol{flex:0 0 auto;width:var(--artw);display:flex;flex-direction:column;align-items:stretch;
+  justify-content:center;min-height:0;min-width:0}
+.dpage .art{margin:0;flex:0 0 auto;width:100%;height:auto;max-height:calc(100% - 2.2em - 4px);aspect-ratio:.572;
+  border-radius:9px;overflow:hidden;background:var(--paper2);
   box-shadow:0 14px 28px -24px rgba(50,35,20,.7),0 0 0 1px rgba(50,35,20,.09)}
-.dpage .art img{width:100%;height:100%;object-fit:cover}
-.dpage .ctitle{display:flex;align-items:center;justify-content:center;padding:4px 0 0;min-width:0}
+.dpage .art img{display:block;width:100%;height:100%;object-fit:cover}
+.dpage .rows{flex:1 1 auto;min-width:0}
+.dpage .ctitle{width:100%;display:flex;align-items:center;justify-content:center;padding:4px 0 0;
+  min-width:0;overflow:hidden}
 .dpage .ctitle .tline{display:flex;align-items:center;justify-content:center;gap:.34em;min-width:0}
 .dpage .ctitle .num{flex:0 0 auto;display:grid;place-items:center;width:1.42em;height:1.42em;border-radius:.42em;
   background:var(--accent-deep);color:#fff;font-family:var(--f-serif);font-size:1em;font-weight:700;line-height:1}
@@ -934,18 +942,18 @@ h1,h2,h3,h4,p{margin:0}
 @media (max-width:940px){
   .pos-body{grid-template-columns:1fr;grid-template-rows:minmax(0,.8fr) minmax(0,1.2fr)}
   .dpage{gap:5px;padding:6px}
-  .dpage .top{height:29%;padding:4px 26px 4px 5px;gap:8px}
-  .dpage.minor .top{height:35%}
+  .dpage{--toppct:29}
+  .dpage .top{padding:4px 26px 4px 5px;gap:8px}
   .dpage .mid{grid-template-columns:44% minmax(0,1fr);
     grid-template-rows:auto minmax(0,1fr);grid-template-areas:"kw comb" "lstack life"}
   .dpage .lstack{display:flex;flex-direction:column;gap:5px}
 }
 @media (max-height:700px){
-  .dpage .top{height:33%}
+  .dpage{--toppct:33}
 }
 
 /* 마이너 상세는 상단 3행(주요 회화 키워드·해설·세부 내용)이 길어 조금 더 준다 */
-.dpage.minor .top{height:41%}
+.dpage.minor{--toppct:41}
 .dpage.minor .mid{grid-template-columns:43% minmax(0,1fr)}
 .dpage .cell .negsep{height:3px}
 
@@ -3225,11 +3233,45 @@ function dpageOverflows(pg) {
   for (const n of nodes) if (check(n)) return true;
   return false;
 }
+function fitDetailArt(pg) {
+  /* 카드 폭을 밴드 높이에 맞춰 px로 고정하고, 카드 폭보다 긴 카드 이름은 살짝 줄여 넣는다.
+     폭을 먼저 정하면 WebKit·Chromium 모두 카드 오른쪽에 빈 여백이 생기지 않는다. */
+  try {
+    const ac = pg.querySelector('.artcol');
+    const tl = pg.querySelector('.ctitle .tline');
+    const h1 = pg.querySelector('.ctitle h1');
+    if (!ac || !tl || !h1) return;
+    const txtW = () => { const r = document.createRange(); r.selectNodeContents(h1); return r.getBoundingClientRect().width; };
+    for (let pass = 0; pass < 2; pass++) {
+      const fs = parseFloat(getComputedStyle(pg).fontSize) || 11;
+      const avail = ac.getBoundingClientRect().height - (2.3 * fs + 6);
+      if (avail > 40) pg.style.setProperty('--artw', (avail * 0.572).toFixed(2) + 'px');
+      h1.style.fontSize = '';
+      const w = ac.clientWidth;
+      if (w > 0) {
+        const num = tl.querySelector('.num');
+        const gap = parseFloat(getComputedStyle(tl).columnGap) || 0;
+        const fixed = num ? num.getBoundingClientRect().width + gap : 0;
+        const room = w - fixed;
+        if (room > 12) {
+          let size = parseFloat(getComputedStyle(h1).fontSize) || (1.55 * fs);
+          let cur = txtW();
+          for (let k = 0; k < 4 && cur > room * 0.995; k++) {
+            size = Math.max(7.4, size * room * 0.985 / cur);
+            h1.style.fontSize = size.toFixed(2) + 'px';
+            cur = txtW();
+          }
+        }
+      }
+    }
+  } catch (e) { /* 레이아웃 보정 실패는 무시하고 CSS 기본값으로 둔다 */ }
+}
 function fitDetail() {
   const pg = $('#detail-body');
   if (!pg || !pg.classList.contains('dpage')) return;
   const set = v => pg.style.setProperty('--df', v + 'px');
   const over = () => { void pg.offsetHeight; return dpageOverflows(pg); };
+  fitDetailArt(pg);
   let lo = 7.0, hi = 15.5;
   set(lo);
   if (over()) { set(lo); return; }
@@ -3241,6 +3283,7 @@ function fitDetail() {
   set(Math.max(6.8, lo - 0.08));
   let guard = 0;
   while (over() && guard < 60) { lo -= 0.05; set(Math.max(6.4, lo)); guard++; }
+  fitDetailArt(pg);
 }
 
 /* resizing keeps the open detail page fitted */
