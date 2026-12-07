@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>복습 덱 미리보기 프레임</title>
+<style>
+  body{margin:0;background:#e9eef3;font-family:-apple-system,'Apple SD Gothic Neo',sans-serif;}
+  .wrap{padding:14px;display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;}
+  .frame{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 8px 26px rgba(20,40,70,.16);}
+  .label{font-size:12px;font-weight:800;color:#334;padding:8px 12px;border-bottom:1px solid #eef;}
+  iframe{border:0;display:block;background:#fff;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="frame">
+    <div class="label">Phone 390 × 844</div>
+    <iframe id="fp" src="./english-review-today.html?f=phone" width="390" height="844" title="phone"></iframe>
+  </div>
+  <div class="frame">
+    <div class="label">iPad 가로 1180 × 820</div>
+    <iframe id="ft" src="./english-review-today.html?f=tablet" width="1180" height="820" title="tablet"></iframe>
+  </div>
+</div>
+</body>
+</html>
