@@ -148,8 +148,8 @@ body[data-rev="1"] .r-k{grid-area:pri;font-size:16.5px;font-weight:750;color:var
 .c-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
 .chip{font-size:11.5px;font-weight:700;color:var(--y-deep);background:var(--y-soft);border-radius:8px;padding:4px 9px;letter-spacing:-.2px;}
 .c-kr{margin-top:14px;font-size:19px;font-weight:800;letter-spacing:-.6px;line-height:1.5;}
-.c-kr mark{background:linear-gradient(180deg,transparent 52%,var(--y) 52%,var(--y) 94%,transparent 94%);
-  color:inherit;padding:0 2px;box-decoration-break:clone;-webkit-box-decoration-break:clone;}
+.c-kr mark{background:var(--y-soft);color:inherit;padding:2px 8px;border-radius:7px;
+  box-decoration-break:clone;-webkit-box-decoration-break:clone;}
 .c-der{margin-top:12px;font-size:12.5px;line-height:1.65;color:var(--muted);letter-spacing:-.2px;}
 .lab{display:inline-block;margin-right:6px;padding:1px 6px;border-radius:6px;font-size:10px;font-weight:800;
   background:var(--field);color:var(--muted);vertical-align:1px;}
@@ -297,7 +297,7 @@ html[data-skin="kakao"] .c-tag{background:#fff6b0;color:#5A4A00;}
 html[data-skin="kakao"] .c-sect{background:#fff;border-radius:12px;padding:12px;border-top:0;margin-top:14px;}
 html[data-skin="kakao"] .c-tip{background:#FFF6B0;border-left-color:#E9CE52;}
 html[data-skin="kakao"] .formula{background:#fff;}
-html[data-skin="kakao"] .c-kr mark{background:linear-gradient(180deg,transparent 52%,#FFF3A0 52%,#FFF3A0 94%,transparent 94%);}
+html[data-skin="kakao"] .c-kr mark{background:#FFF6B0;}
 html[data-skin="kakao"] .c-chk{border-color:#c9b400;}
 html[data-skin="kakao"] .c-say{background:#fff6b0;color:#5A4A00;}
 html[data-skin="kakao"] .study-in{padding:10px 12px calc(var(--nav-h) + 28px);}
@@ -719,7 +719,7 @@ function renderHeader(){
 
   var h = '';
   SECTIONS.forEach(function(x, i){
-    h += '<button class="tab' + (i === st.sid && !favMode && st.view !== 'study' ? ' on' : '')
+    h += '<button class="tab' + (i === st.sid && !favMode ? ' on' : '')
       + '" type="button" data-sec="' + i + '">' + esc(x.label)
       + '<i>' + bySection[i].length + '</i></button>';
   });
