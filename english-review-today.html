@@ -501,8 +501,8 @@ dialog::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);ba
     h += '<h2 class="gtitle">' + esc(c.title) + '</h2>';
     h += '<div class="formula"><span class="fmain">' + esc(c.formula) + '</span>' + (c.lead ? '<span class="fsub">' + esc(c.lead) + '</span>' : '') + '</div>';
     (c.groups || []).forEach(function(g){
-      h += '<section class="sect"><div class="sect-h"><h3>' + esc(g.h) + '</h3></div><ul class="items hidable">';
-      g.items.forEach(function(t){ h += '<li>' + esc(t) + '</li>'; });
+      h += '<section class="sect"><div class="sect-h"><h3>' + esc(g.h) + '</h3></div><ul class="items">';
+      g.items.forEach(function(t){ h += '<li class="hidable">' + esc(t) + '</li>'; });
       h += '</ul></section>';
     });
     if (c.ex && c.ex.length){
@@ -529,8 +529,8 @@ dialog::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);ba
     h += '<p class="kr hidable">' + esc(c.kr) + '</p>';
     if (c.desc) h += '<section class="sect"><div class="sect-h"><h3>설명</h3></div><p class="en hidable">' + esc(c.desc) + '</p></section>';
     if (c.ex && c.ex.length){
-      h += '<section class="sect"><div class="sect-h"><h3>예시</h3></div><ul class="items hidable">';
-      c.ex.forEach(function(e){ h += '<li><span style="font-weight:700">' + esc(e.t) + '</span>' + (e.n ? ' — ' + esc(e.n) : '') + '</li>'; });
+      h += '<section class="sect"><div class="sect-h"><h3>예시</h3></div><ul class="items">';
+      c.ex.forEach(function(e){ h += '<li class="hidable"><span style="font-weight:700">' + esc(e.t) + '</span>' + (e.n ? ' — ' + esc(e.n) : '') + '</li>'; });
       h += '</ul></section>';
     }
     if (c.tip) h += '<div class="tip hidable"><span class="lab">포인트</span>' + esc(c.tip) + '</div>';
