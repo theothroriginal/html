@@ -16,12 +16,17 @@
 <div class="wrap">
   <div class="frame">
     <div class="label">Phone 390 × 844</div>
-    <iframe id="fp" src="./english-review-today.html?f=phone&v=3" width="390" height="844" title="phone"></iframe>
+    <iframe id="fp" width="390" height="844" title="phone"></iframe>
   </div>
   <div class="frame">
     <div class="label">iPad 가로 1180 × 820</div>
-    <iframe id="ft" src="./english-review-today.html?f=tablet&v=3" width="1180" height="820" title="tablet"></iframe>
+    <iframe id="ft" width="1180" height="820" title="tablet"></iframe>
   </div>
 </div>
+<script>
+  var v = new URLSearchParams(location.search).get('v') || '0';
+  document.getElementById('fp').src = './english-review-today.html?f=phone&v=' + encodeURIComponent(v);
+  document.getElementById('ft').src = './english-review-today.html?f=tablet&v=' + encodeURIComponent(v);
+</script>
 </body>
 </html>
