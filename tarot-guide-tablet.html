@@ -1110,6 +1110,54 @@ body.pen-mode #toast{bottom:76px}
   .pbtn{width:32px;height:32px}
 }
 
+/* ==========================================================================
+   v11 — 리딩 툴바 정리 · 보드 오른쪽 아래 저장/복사 · 도감/타고난 카드 확대
+   ========================================================================== */
+
+/* 설정 버튼은 툴바 맨 오른쪽 끝 */
+.pbar .setbtn{margin-left:2px}
+
+/* 결과 복사 · 이미지 저장 — 보드 오른쪽 아래 (카드와 겹치지 않게 layoutPane 이 아래 띠를 비움) */
+.bdock{
+  position:absolute;right:calc(12px + env(safe-area-inset-right,0px));
+  bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:12;
+  display:none;align-items:center;gap:6px;padding:6px;border-radius:999px;
+  background:rgba(248,244,235,.9);backdrop-filter:blur(10px) saturate(1.05);
+  -webkit-backdrop-filter:blur(10px) saturate(1.05);
+  box-shadow:0 12px 28px -18px rgba(40,28,16,.6),0 0 0 1px rgba(70,52,34,.08);
+}
+.ovl.off ~ .bdock{display:flex}
+.pane.pen-on .bdock{display:none}
+.bdock .btn.sm{height:31px}
+#reading.pers-open .panes:not(.split) .bdock{right:calc(min(432px,42vw) + 12px)}
+.panes.split .bdock{right:8px;bottom:6px;padding:5px;gap:4px}
+.panes.split .bdock .btn.sm{height:29px}
+
+/* 타고난 카드 확대에서만 보이는 '해설' 문 (원래 타일 클릭 동작) */
+.zview .zinfo{
+  position:absolute;z-index:8;width:46px;height:46px;border-radius:50%;display:none;place-items:center;
+  left:calc(14px + env(safe-area-inset-left,0px));top:calc(14px + env(safe-area-inset-top,0px));
+  color:#fff;background:rgba(28,21,14,.62);border:1px solid rgba(255,255,255,.4);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  box-shadow:0 10px 26px -14px rgba(0,0,0,.85);transition:transform .12s,background .15s;
+}
+#m-zpic.pers .zinfo{display:grid}
+.zview .zinfo:hover{background:rgba(28,21,14,.8)}
+.zview .zinfo:active{transform:scale(.93)}
+.zview .zinfo svg{width:21px;height:21px}
+
+/* 세로 화면에서도 배열 선택 화면의 '카드 도감' 글자를 보이게 */
+@media (max-width:760px){
+  #spreads .bar .tbtn{width:auto;padding:0 11px}
+  #spreads .bar .tbtn .lbl{display:inline}
+}
+@media (max-width:940px){
+  .zview .zinfo{width:44px;height:44px;left:calc(10px + env(safe-area-inset-left,0px));top:calc(10px + env(safe-area-inset-top,0px))}
+}
+/* 분할 화면에서도 우하단 버튼 글자를 유지 (아이콘만으로는 구분이 어려움) */
+.panes.split .bdock .btn.sm{width:auto;padding:0 9px;font-size:11px}
+.panes.split .bdock .btn.sm span{display:inline}
+
 </style>
 </head>
 <body>
@@ -1367,6 +1415,7 @@ body.pen-mode #toast{bottom:76px}
   <div class="zbd"></div>
   <div class="zstage" id="zpic-stage"><img class="zpic" id="zpic-img" alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></div>
   <button class="zx" data-zclose aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <button class="zinfo" id="zpic-info" type="button" title="타고난 카드 해설" aria-label="타고난 카드 해설"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l2.1 4.3 4.7.6-3.4 3.3.8 4.7-4.2-2.3-4.2 2.3.8-4.7L4.2 8.1l4.7-.6z"/><path d="M8 20.4h8"/></svg></button>
   <div class="zhint" id="zpic-hint"></div>
 </div>
 
@@ -1763,43 +1812,73 @@ function layoutPane(P) {
   const sp = spreadOf(P);
   const bw = board.clientWidth, bh = board.clientHeight;
   const pad = Math.max(10, Math.min(18, bw * .018));
-  const availW = bw - pad * 2, availH = bh - pad * 2;
+  const availW = bw - pad * 2;
   const bb = spreadBox(sp);
-  let k = Math.min(availW / bb.w, availH / bb.h);
-  k = clamp(k, 0.12, 3);
-  stage.classList.add('nolayout');
-  const tx = pad + (availW - bb.w * k) / 2 - bb.x * k;
-  const ty = pad + (availH - bb.h * k) / 2 - bb.y * k;
-  stage.style.transform = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px)`;
-  // 점선 구역 SVG도 카드와 같은 배율로 (이전에는 1단위=1px로 그려져 k만큼 어긋났다)
-  const figEl = stage.querySelector('.zfig');
-  if (figEl) {
-    figEl.style.left = (bb.x * k).toFixed(1) + 'px';
-    figEl.style.top = (bb.y * k).toFixed(1) + 'px';
-    figEl.style.width = (bb.w * k).toFixed(1) + 'px';
-    figEl.style.height = (bb.h * k).toFixed(1) + 'px';
+
+  /* v11 : 보드 오른쪽 아래 결과 복사·이미지 저장 버튼 자리(zone)와 카드·라벨이 겹칠 때만
+     그만큼 위쪽을 비운다. 대부분의 배열은 원래 카드 크기를 그대로 유지한다. */
+  const dEl = P.el.querySelector('.bdock');
+  const br = board.getBoundingClientRect();
+  let zone = null;
+  if (dEl) {
+    const dr = dEl.getBoundingClientRect();
+    zone = (dr && dr.width > 0)
+      ? { left: dr.left - 6, right: dr.right + 6, top: dr.top - 6, bottom: dr.bottom + 6 }
+      : { left: br.right - 12 - 236, right: br.right - 12, top: br.bottom - 8 - 56, bottom: br.bottom - 8 };
   }
-  stage.style.setProperty('--lk', clamp(9.4 * k + 2.0, 6.9, 13).toFixed(1) + 'px');
-  stage.style.setProperty('--lw', clamp(118 * k, 54, 118).toFixed(0) + 'px');
-  sp.pos.forEach(p => {
-    const el = stage.querySelector(`.slot[data-slot="${p.n}"]`);
-    if (!el) return;
-    el.style.width = (slotW(p) * k).toFixed(1) + 'px';
-    el.style.height = (slotH(p) * k).toFixed(1) + 'px';
-    el.style.left = (p.x * k).toFixed(1) + 'px';
-    el.style.top = (p.y * k).toFixed(1) + 'px';
-    const sn = el.querySelector('.snum');
-    if (sn) { const f = clamp(8.6 * k + 4, 9, 13); sn.style.fontSize = f.toFixed(1) + 'px'; sn.style.minWidth = (f * 1.75).toFixed(0) + 'px'; sn.style.height = (f * 1.75).toFixed(0) + 'px'; }
-    /* v9 : 카드 폭에 맞춘 터치 영역(30~48px). 보이는 원은 CSS ::before 가 그 안에 작게 그린다. */
-    const cw = slotW(p) * k, ch = slotH(p) * k;
-    el.style.setProperty('--act', clamp(Math.min(cw, ch * 1.2) * 0.46, 30, 48).toFixed(1) + 'px');
-  });
-  (sp.tags || []).forEach(t => {
-    const el = stage.querySelector(`.gtag[data-tag="${t.t}"]`) || $$('.gtag', stage).find(g => g.querySelector('b').textContent === t.t);
-    if (!el) return;
-    el.style.fontSize = clamp(10 * k + 1.4, 9, 13).toFixed(1) + 'px';
-  });
-  void stage.offsetWidth;
+  const geom = reserve => {
+    const availH = bh - pad * 2 - reserve;
+    const k = clamp(Math.min(availW / bb.w, availH / bb.h), 0.12, 3);
+    return { k, tx: pad + (availW - bb.w * k) / 2 - bb.x * k, ty: pad + (availH - bb.h * k) / 2 - bb.y * k };
+  };
+  const apply = g => {
+    const k = g.k;
+    stage.style.transform = `translate(${g.tx.toFixed(1)}px,${g.ty.toFixed(1)}px)`;
+    // 점선 구역 SVG도 카드와 같은 배율로 (이전에는 1단위=1px로 그려져 k만큼 어긋났다)
+    const figEl = stage.querySelector('.zfig');
+    if (figEl) {
+      figEl.style.left = (bb.x * k).toFixed(1) + 'px';
+      figEl.style.top = (bb.y * k).toFixed(1) + 'px';
+      figEl.style.width = (bb.w * k).toFixed(1) + 'px';
+      figEl.style.height = (bb.h * k).toFixed(1) + 'px';
+    }
+    stage.style.setProperty('--lk', clamp(9.4 * k + 2.0, 6.9, 13).toFixed(1) + 'px');
+    stage.style.setProperty('--lw', clamp(118 * k, 54, 118).toFixed(0) + 'px');
+    sp.pos.forEach(p => {
+      const el = stage.querySelector(`.slot[data-slot="${p.n}"]`);
+      if (!el) return;
+      el.style.width = (slotW(p) * k).toFixed(1) + 'px';
+      el.style.height = (slotH(p) * k).toFixed(1) + 'px';
+      el.style.left = (p.x * k).toFixed(1) + 'px';
+      el.style.top = (p.y * k).toFixed(1) + 'px';
+      const sn = el.querySelector('.snum');
+      if (sn) { const f = clamp(8.6 * k + 4, 9, 13); sn.style.fontSize = f.toFixed(1) + 'px'; sn.style.minWidth = (f * 1.75).toFixed(0) + 'px'; sn.style.height = (f * 1.75).toFixed(0) + 'px'; }
+      /* v9 : 카드 폭에 맞춘 터치 영역(30~48px). 보이는 원은 CSS ::before 가 그 안에 작게 그린다. */
+      const cw = slotW(p) * k, ch = slotH(p) * k;
+      el.style.setProperty('--act', clamp(Math.min(cw, ch * 1.2) * 0.46, 30.5, 48).toFixed(1) + 'px');
+    });
+    (sp.tags || []).forEach(t => {
+      const el = stage.querySelector(`.gtag[data-tag="${t.t}"]`) || $$('.gtag', stage).find(g => g.querySelector('b').textContent === t.t);
+      if (!el) return;
+      el.style.fontSize = clamp(10 * k + 1.4, 9, 13).toFixed(1) + 'px';
+    });
+    void stage.offsetWidth;
+  };
+  const hitsDock = () => {
+    if (!zone) return false;
+    const nodes = stage.querySelectorAll('.slot, .slabel');
+    for (const el of nodes) {
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      if (!(r.right <= zone.left || r.left >= zone.right || r.bottom <= zone.top || r.top >= zone.bottom)) return true;
+    }
+    return false;
+  };
+  stage.classList.add('nolayout');
+  let reserve = 0;
+  apply(geom(0));
+  for (let i = 0; i < 3 && hitsDock(); i++) { reserve = reserve ? Math.min(180, reserve * 2) : 56; apply(geom(reserve)); }
+  P._dockReserve = reserve;
   stage.classList.remove('nolayout');
 }
 
@@ -3787,7 +3866,9 @@ function boardGeom(P) {
   if (!bw || !bh) return null;
   const sp = spreadOf(P), bb = spreadBox(sp);
   const pad = Math.max(10, Math.min(18, bw * .018));
-  const availW = bw - pad * 2, availH = bh - pad * 2;
+  /* v11 : layoutPane 이 고른 우하단 버튼 회피량을 그대로 쓴다 (필기·이미지 저장 정렬) */
+  const dock = P._dockReserve || 0;
+  const availW = bw - pad * 2, availH = bh - pad * 2 - dock;
   const k = clamp(Math.min(availW / bb.w, availH / bb.h), 0.12, 3);
   return { bw, bh, bb, k, pad, availW, availH,
     tx: pad + (availW - bb.w * k) / 2 - bb.x * k,
@@ -4121,7 +4202,89 @@ function inkComposite(P, cv) {
   ctx.restore();
 }
 
-/* ---------- 초기화 (v7 오버라이드까지 모두 정의된 뒤) ---------- */
+/* ---------- 초기화 (v7 오버라이드까지 모두 정의된 뒤) ----------
+   v11 부터는 app_v11.js 까지 모두 정의된 뒤 app_v11.js 끝에서 init() 을 부른다. */
+
+/* ==========================================================================
+   TAROT GUIDE v11 — 2026-12-09
+   ① 타고난 카드 타일 → 화면 가운데 확대 팝업(오른쪽 위 X · 핀치 줌) → 한 번 더 → 카드 상세
+   ② 카드 도감(홈·배열 선택 어디서 열어도) 카드 → 가운데 확대 → 한 번 더 → 카드 상세
+      · 도감은 X 로 닫으면 열었던 화면(홈/배열 선택)으로 그대로 돌아간다.
+   ③ 설정 버튼은 리딩 툴바 맨 오른쪽 끝, 결과 복사·이미지 저장은 보드 오른쪽 아래로.
+   ========================================================================== */
+
+/* ---------- 리딩 툴바 + 보드 우하단 버튼 ---------- */
+function paneHTML(i) {
+  const P = PANES[i], sp = spreadOf(P);
+  return `<section class="pane${P.penOn ? ' pen-on' : ''}" data-pane="${i}">
+    <header class="pbar">
+      ${i === 0 ? `<button class="iconbtn sm" data-act="back-spreads" title="배열 선택">${ICON.back}</button>` : `<button class="iconbtn sm" data-act="close-pane" title="이 화면 닫기">${ICON.close}</button>`}
+      <button class="sp-name" data-act="sp-panel" title="배열 바꾸기">
+        <span class="cnt">${sp.count}</span><b>${esc(shortName(sp))}</b>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <span class="spacer"></span>
+      <button class="tbtn" data-act="pos">${ICON.list}<span class="lbl">자리별 해석</span></button>
+      <button class="tbtn pri" data-act="redraw">${ICON.draw}<span class="lbl">카드 뽑기</span></button>
+      <button class="tbtn" data-act="flip-all" data-flipbtn>${ICON.eye}<span class="lbl">카드 보기</span></button>
+      <button class="tbtn${P.penOn ? ' on' : ''}" data-act="pen" title="손글씨 필기">${SVG_PEN}<span class="lbl">필기</span></button>
+      <span class="gapsep"></span>
+      <span class="pers-slot">
+        <button class="tbtn" data-act="pers">${ICON.star}<span class="lbl">타고난 카드</span></button>
+      </span>
+      <span class="hide-split">
+        <button class="tbtn" data-act="split">${ICON.split}<span class="lbl">화면 분할</span></button>
+      </span>
+      <button class="iconbtn sm setbtn" data-act="settings" title="설정" aria-label="설정">${ICON.gear}</button>
+    </header>
+    <div class="pbody">
+      <div class="board">
+        <div class="stage"></div>
+        <canvas class="inkcv" aria-label="손글씨 메모"></canvas>
+        <div class="ovl"></div>
+        ${penbarHTML()}
+        <div class="bdock" role="group" aria-label="결과 저장">
+          <button class="btn sm" data-act="copy">${ICON.copy}<span>결과 복사</span></button>
+          <button class="btn sm pri" data-act="save">${ICON.save}<span>이미지 저장</span></button>
+        </div>
+      </div>
+    </div>
+  </section>`;
+}
+
+/* ---------- 카드 도감 : 1클릭 확대 → 2클릭 상세 ---------- */
+const _renderDeckV11 = renderDeck;
+renderDeck = function () {
+  _renderDeckV11();
+  $$('#deck-grid .ecard').forEach(el => el.onclick = () => openCardZoom(+el.dataset.card, null));
+};
+
+/* ---------- 타고난 카드 : 카드 타일도 보드 카드와 같은 확대 → 상세 ---------- */
+const _renderPersonsV11 = renderPersons;
+renderPersons = function () {
+  _renderPersonsV11();
+  $$('#pers-inner [data-pcard]').forEach(el => {
+    el.onclick = () => openCardZoom(+el.dataset.pcard, { pers: true });
+  });
+};
+
+/* 확대 화면에서 타고난 카드 해설(성격·직업·행성)로 가는 문 — 원래 타일 클릭 동작 보존 */
+const _openPicZoomV11 = openPicZoom;
+openPicZoom = function (i, nav, ctx) {
+  _openPicZoomV11(i, nav, ctx);
+  const pers = !!(nav && ctx && ctx.pers && CARDS[i] && CARDS[i].arcana === 'major');
+  const z = $('#m-zpic');
+  if (z) z.classList.toggle('pers', pers);
+};
+const _zinfo = $('#zpic-info');
+if (_zinfo) _zinfo.onclick = e => {
+  e.preventDefault(); e.stopPropagation();
+  const i = ZV.card ? ZV.card.i : null;
+  zClose('m-zpic');
+  if (i != null) showCardInfo(i);
+};
+
+/* ---------- 초기화 (v7·v10 오버라이드까지 모두 정의된 뒤) ---------- */
 init();
 
 </script>
