@@ -240,7 +240,9 @@ h1,h2,h3,h4,p{margin:0}
 .zfig .ln.hot{stroke:#D0685A}
 .zfig .ln.warm{stroke:#E0B062}
 
-.slot{position:absolute;transform:translate(-50%,-50%);cursor:pointer;font-size:12px;z-index:2}
+.slot{position:absolute;transform:translate(-50%,-50%);cursor:pointer;font-size:12px;z-index:2;
+  /* v13 — 카드 위 동그라미 공통 크기·여백 : 좌상단 숫자 · 좌하 교체(⇄) · 우하 비우기(✕)가 모두 같다 */
+  --dot:calc(var(--act, 48px) * .64); --dot-in:calc(var(--act, 48px) * .18)}
 .slot:active .sframe{transform:scale(.985)}
 .stack{position:absolute;inset:0;display:none;pointer-events:none}
 .slot.stacked .stack{display:block}
@@ -266,11 +268,14 @@ h1,h2,h3,h4,p{margin:0}
 .slot.empty .sframe .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted2);font-size:1.7em;font-weight:300}
 .slot.empty .face{display:none}
 .snum{
-  position:absolute;left:-5px;top:-5px;z-index:6;min-width:21px;height:21px;padding:0 5px;
+  /* v13 : ⇄·✕ 와 같은 지름(--dot) · 같은 모서리 여백(--dot-in) — 이전에는 21px 원이 카드 밖(-5px)에 걸쳐 있었다 */
+  position:absolute;left:var(--dot-in,8.6px);top:var(--dot-in,8.6px);z-index:6;
+  width:var(--dot,30.7px);height:var(--dot,30.7px);padding:0;box-sizing:border-box;
   display:inline-flex;align-items:center;justify-content:center;border-radius:999px;
-  background:rgba(255,255,255,.9);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
-  color:#231E18;font-family:var(--f-latin);font-weight:800;font-size:11.5px;line-height:1;
-  border:1px solid rgba(255,255,255,.75);box-shadow:0 3px 10px rgba(40,28,16,.22);
+  background:rgba(255,255,255,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  color:#231E18;font-family:var(--f-latin);font-weight:800;
+  font-size:calc(var(--act, 48px) * .30);line-height:1;
+  border:1px solid rgba(255,255,255,.72);box-shadow:0 4px 12px rgba(40,28,16,.26);
   pointer-events:none;
 }
 /* 카드 하단 버튼 — 왼쪽 아래 교체(⇄) · 오른쪽 아래 비우기(✕)
@@ -284,7 +289,7 @@ h1,h2,h3,h4,p{margin:0}
 }
 .acts .act[data-swap]{left:0}
 .acts .act[data-clear]{right:0}
-.acts .act::before{content:"";position:absolute;width:calc(var(--act,40px) * .64);height:calc(var(--act,40px) * .64);
+.acts .act::before{content:"";position:absolute;width:var(--dot,30.7px);height:var(--dot,30.7px);
   border-radius:50%;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
   border:1px solid rgba(255,255,255,.72);box-shadow:0 4px 12px rgba(40,28,16,.26);transition:background .15s, transform .12s}
 .acts .act svg{position:relative;width:calc(var(--act,40px) * .4);height:calc(var(--act,40px) * .4)}
@@ -1179,6 +1184,33 @@ body.pen-mode #toast{bottom:76px}
   #reading.pers-open .pbar .deck-slot{display:none}
 }
 
+/* ==========================================================================
+   v13 — ① 보드 카드 위 동그라미(숫자·⇄·✕) 크기·모서리 여백 통일
+         ② 카드 확대(#m-zpic) 닫기 X · 타고난 카드 ★ 를 같은 흰 원형·같은 크기·같은 여백으로
+   ========================================================================== */
+/* 확대 카드 위 버튼 : 보이는 흰 원의 지름과 카드 모서리에서의 여백을 보드 카드와 같은 값으로 */
+#m-zpic{--zdot:30.7px;--zdot-in:8.6px}
+#m-zpic .zx,#m-zpic .zinfo{
+  color:#231E18;background:none;border:0;box-shadow:none;
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+#m-zpic .zx::before,#m-zpic .zinfo::before{
+  content:"";position:absolute;left:50%;top:50%;
+  width:var(--zdot,30.7px);height:var(--zdot,30.7px);box-sizing:border-box;
+  transform:translate(-50%,-50%);border-radius:50%;
+  background:rgba(255,255,255,.94);
+  border:1px solid rgba(255,255,255,.72);
+  box-shadow:0 4px 12px rgba(40,28,16,.26);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  transition:background .15s, transform .12s;
+}
+#m-zpic .zx:hover,#m-zpic .zinfo:hover{background:none}
+#m-zpic .zx:hover::before,#m-zpic .zinfo:hover::before{background:#fff}
+#m-zpic .zx:active,#m-zpic .zinfo:active{transform:none}
+#m-zpic .zx:active::before,#m-zpic .zinfo:active::before{transform:translate(-50%,-50%) scale(.92)}
+#m-zpic .zx svg{position:relative;z-index:1;width:calc(var(--zdot,30.7px) * .52);height:calc(var(--zdot,30.7px) * .52)}
+#m-zpic .zinfo svg{position:relative;z-index:1;width:calc(var(--zdot,30.7px) * .58);height:calc(var(--zdot,30.7px) * .58)}
+
 </style>
 </head>
 <body>
@@ -1872,8 +1904,7 @@ function layoutPane(P) {
       el.style.height = (slotH(p) * k).toFixed(1) + 'px';
       el.style.left = (p.x * k).toFixed(1) + 'px';
       el.style.top = (p.y * k).toFixed(1) + 'px';
-      const sn = el.querySelector('.snum');
-      if (sn) { const f = clamp(8.6 * k + 4, 9, 13); sn.style.fontSize = f.toFixed(1) + 'px'; sn.style.minWidth = (f * 1.75).toFixed(0) + 'px'; sn.style.height = (f * 1.75).toFixed(0) + 'px'; }
+      /* v13 : 숫자 동그라미의 크기·자리·글자는 CSS 가 --act 로 계산한다 (⇄·✕ 와 같은 지름·같은 모서리 여백) */
       /* v9 : 카드 폭에 맞춘 터치 영역(30~48px). 보이는 원은 CSS ::before 가 그 안에 작게 그린다. */
       const cw = slotW(p) * k, ch = slotH(p) * k;
       el.style.setProperty('--act', clamp(Math.min(cw, ch * 1.2) * 0.46, 30.5, 48).toFixed(1) + 'px');
@@ -4312,13 +4343,13 @@ if (_zinfo) _zinfo.onclick = e => {
 init();
 
 /* ==========================================================================
-   TAROT GUIDE v12 — 2026-12-09
-   ② 카드 확대(#m-zpic)의 닫기 X 를 화면 우상단이 아니라 **확대된 카드의 오른쪽 위 모서리**로.
-      · 보드 카드 / 카드 도감 / 타고난 카드 / 상세 페이지 카드 그림 — 모두 같은 #m-zpic 을 쓰므로 한 곳에서 처리
-      · 카드가 화면에서 차지하는 자리(레이아웃 상자)를 기준으로 px 를 계산해 붙인다.
-        핀치로 확대·이동해도 X 는 카드 위 같은 자리에 머물고, 화면 밖으로 잘리지 않는다.
-      · 타고난 카드의 해설(★) 버튼은 같은 높이의 카드 왼쪽 위 모서리로 옮겨 좌우를 맞춘다.
-   ③ 리딩 툴바의 카드 도감 버튼은 app_v11.js 의 paneHTML 이 만든다 (동작은 기존 data-act="deck").
+   TAROT GUIDE v13 — 2026-12-09
+   확대 카드(#m-zpic)의 닫기 X · 타고난 카드 ★ 를 **보드 카드 위 동그라미와 같은**
+   크기(지름 30.7px = 보드 최대 카드의 ⇄·✕ 와 동일) · 같은 모서리 여백(8.6px)으로 붙인다.
+   · v12 의 카드 모서리 계산을 이어받아, 흰 원(::before, --zdot)의 가장자리가
+     카드 오른쪽/왼쪽 위 모서리에서 정확히 --zdot-in 만큼 들어오게 놓는다.
+     버튼 요소 자체는 46px 터치 영역이라 누르기 쉽다.
+   · 보드 카드 / 카드 도감 / 타고난 카드 / 상세 페이지 카드 그림 — 모두 같은 #m-zpic 이라 한 곳에서 처리.
    ========================================================================== */
 
 (function () {
@@ -4328,15 +4359,33 @@ init();
 
   function px(n) { return (Math.round(n * 10) / 10) + 'px'; }
 
-  /* 확대 카드의 자리(변형 전 레이아웃 상자) — 카드가 stage 가운데에 놓인다 */
+  /* 확대 카드의 자리(레이아웃 상자) — 카드가 stage 가운데에 놓인다.
+     크기는 계산된 스타일(변형 영향 없음)에서, 중심은 변형에 흔들리지 않는 사각형 중심에서 얻는다.
+     (열림 애니메이션·핀치 확대 중에도 같은 자리를 가리킨다) */
   function cardBox() {
     const st = STAGE(), img = IMG();
     if (!st || !img) return null;
-    const w = img.offsetWidth, h = img.offsetHeight;
+    const cs = getComputedStyle(img);
+    const w = parseFloat(cs.width) || img.offsetWidth;
+    const h = parseFloat(cs.height) || img.offsetHeight;
     if (!w || !h) return null;
-    const s = st.getBoundingClientRect();
-    const cx = s.left + s.width / 2, cy = s.top + s.height / 2;
+    const r = img.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     return { left: cx - w / 2, top: cy - h / 2, width: w, height: h };
+  }
+
+  /* CSS 의 단일 기준값(--zdot = 보이는 흰 원 지름, --zdot-in = 모서리 여백) */
+  function dotSpec() {
+    const z = Z();
+    let d = 30.7, i = 8.6;
+    if (z) {
+      const cs = getComputedStyle(z);
+      const vd = parseFloat(cs.getPropertyValue('--zdot'));
+      const vi = parseFloat(cs.getPropertyValue('--zdot-in'));
+      if (vd > 0) d = vd;
+      if (vi >= 0 && !isNaN(vi)) i = vi;
+    }
+    return { dot: d, inset: i };
   }
 
   function place() {
@@ -4344,45 +4393,41 @@ init();
     if (!z || !z.classList.contains('on')) return;
     const b = cardBox();
     if (!b) return;
-    const x = z.querySelector('.zx');
-    if (!x) return;
-    const bw = x.offsetWidth || 46, bh = x.offsetHeight || 46;
-    /* 모서리 안쪽으로 살짝 들어가게 — 카드가 작아도 버튼이 카드 밖으로 나가지 않는다 */
-    const inset = Math.max(4, Math.min(Math.round(Math.min(b.width, b.height) * 0.035), 14, Math.round(b.width * 0.12)));
-    let left = b.left + b.width - bw - inset;
-    let top = b.top + inset;
-    /* 어떤 경우에도 화면 밖으로 나가 잘리거나 누르기 어려워지지 않게 */
-    left = Math.min(Math.max(left, 6), innerWidth - bw - 6);
-    top = Math.min(Math.max(top, 6), innerHeight - bh - 6);
-    x.style.left = px(left);
-    x.style.top = px(top);
-    x.style.right = 'auto';
-    x.style.bottom = 'auto';
+    const { dot, inset } = dotSpec();
 
-    /* 타고난 카드 해설(★) — 같은 높이의 카드 왼쪽 위 모서리 */
+    /* 버튼 상자(터치 영역)를 놓아 '보이는 흰 원'의 가장자리가 카드 모서리에서 inset 만큼 들어오게 한다 */
+    const fit = (el, fromLeft) => {
+      const w = el.offsetWidth || 46, h = el.offsetHeight || 46;
+      const cx = fromLeft ? b.left + inset + dot / 2 : b.left + b.width - inset - dot / 2;
+      const cy = b.top + inset + dot / 2;
+      let left = cx - w / 2;
+      let top = cy - h / 2;
+      /* 어떤 경우에도 화면 밖으로 나가 잘리거나 누르기 어려워지지 않게 */
+      left = Math.min(Math.max(left, 6), innerWidth - w - 6);
+      top = Math.min(Math.max(top, 6), innerHeight - h - 6);
+      el.style.left = px(left);
+      el.style.top = px(top);
+      el.style.right = 'auto';
+      el.style.bottom = 'auto';
+    };
+
+    const x = z.querySelector('.zx');
+    if (x) fit(x, false);
     const info = z.querySelector('.zinfo');
-    if (info) {
-      const iw = info.offsetWidth || bw;
-      let il = b.left + inset;
-      il = Math.min(Math.max(il, 6), innerWidth - iw - 6);
-      info.style.left = px(il);
-      info.style.top = px(top);
-      info.style.right = 'auto';
-      info.style.bottom = 'auto';
-    }
+    if (info) fit(info, true);
   }
 
   /* 열 때 · 그림이 준비될 때 · 화면 크기가 바뀔 때 다시 계산 */
-  const _openPicZoomV12 = openPicZoom;
+  const _openPicZoomV13 = openPicZoom;
   openPicZoom = function (i, nav, ctx) {
-    _openPicZoomV12(i, nav, ctx);
+    _openPicZoomV13(i, nav, ctx);
     place();
     requestAnimationFrame(place);
   };
 
-  const _openCardZoomV12 = openCardZoom;
+  const _openCardZoomV13 = openCardZoom;
   openCardZoom = function (i, ctx) {
-    _openCardZoomV12(i, ctx);
+    _openCardZoomV13(i, ctx);
     place();
     requestAnimationFrame(place);
   };
@@ -4390,7 +4435,6 @@ init();
   const img = IMG();
   if (img) {
     img.addEventListener('load', place);
-    /* 카드 이미지는 openPicZoom 에서 src 를 바꾼다 — 로드가 늦어도 한 번 더 맞춘다 */
     img.addEventListener('transitionend', place);
   }
   const stage = STAGE();
@@ -4401,8 +4445,8 @@ init();
   window.addEventListener('resize', place);
   window.addEventListener('orientationchange', () => setTimeout(place, 120));
 
-  /* 상세 페이지 → 카드 그림 확대(openPicZoom(i,false)) · 도감 · 보드 · 타고난 카드 모두 위 래퍼를 지난다 */
   window.__v12PlaceZoomClose = place;
+  window.__v13PlaceZoomClose = place;
 })();
 
 </script>
