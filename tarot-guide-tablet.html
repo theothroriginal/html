@@ -1158,6 +1158,27 @@ body.pen-mode #toast{bottom:76px}
 .panes.split .bdock .btn.sm{width:auto;padding:0 9px;font-size:11px}
 .panes.split .bdock .btn.sm span{display:inline}
 
+/* ==========================================================================
+   v12 — ① 카드 도감 닫기 버튼을 헤더 오른쪽 끝으로
+         ② 확대 카드의 오른쪽 위 모서리에 닫기 X (위치는 app_v12.js 가 px 로 계산)
+         ③ 리딩/보드 화면 툴바의 카드 도감 버튼
+   ========================================================================== */
+.deck-top .deck-x{margin-left:auto;flex:0 0 auto;align-self:center;
+  background:var(--paper-2);border:1px solid var(--line);color:var(--ink2)}
+.deck-top .deck-x svg{width:15px;height:15px}
+.deck-top .deck-x:hover{background:var(--paper)}
+
+/* 확대 카드의 닫기 X·해설 ★ — JS 가 카드 모서리에 붙인다 (실패 시 기존 화면 우상단 그대로) */
+#m-zpic .zx,#m-zpic .zinfo{transition:transform .12s,background .15s}
+
+/* 리딩 툴바 : 카드 도감 진입 */
+.pbar .deck-slot{display:flex;align-items:center;flex:0 0 auto}
+@media (max-width:940px){
+  /* 좁은 화면의 분할 보기·타고난 카드 패널 열림에서는 툴바가 꽉 차므로 도감 버튼을 숨긴다 */
+  .panes.split .pbar .deck-slot{display:none}
+  #reading.pers-open .pbar .deck-slot{display:none}
+}
+
 </style>
 </head>
 <body>
@@ -1303,8 +1324,8 @@ body.pen-mode #toast{bottom:76px}
         <div class="pk-filters" id="deck-chips"></div>
         <div class="deck-search">
           <input id="deck-q" type="search" placeholder="카드 이름으로 찾기 · 죽음, 동전 9, 왕" autocomplete="off">
-          <button class="iconbtn sm" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         </div>
+        <button class="iconbtn sm deck-x" data-close aria-label="닫기" title="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
       <div class="deck-body" id="deck-body"><div class="pk-grid deck-grid" id="deck-grid"></div></div>
     </div>
@@ -4235,6 +4256,9 @@ function paneHTML(i) {
       <span class="hide-split">
         <button class="tbtn" data-act="split">${ICON.split}<span class="lbl">화면 분할</span></button>
       </span>
+      <span class="deck-slot">
+        <button class="tbtn" data-act="deck" title="카드 도감" aria-label="카드 도감"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.9h6a2 2 0 012 2v12.2a2 2 0 00-2-2H4z"/><path d="M20 4.9h-6a2 2 0 00-2 2v12.2a2 2 0 012-2h6z"/></svg><span class="lbl">카드 도감</span></button>
+      </span>
       <button class="iconbtn sm setbtn" data-act="settings" title="설정" aria-label="설정">${ICON.gear}</button>
     </header>
     <div class="pbody">
@@ -4286,6 +4310,100 @@ if (_zinfo) _zinfo.onclick = e => {
 
 /* ---------- 초기화 (v7·v10 오버라이드까지 모두 정의된 뒤) ---------- */
 init();
+
+/* ==========================================================================
+   TAROT GUIDE v12 — 2026-12-09
+   ② 카드 확대(#m-zpic)의 닫기 X 를 화면 우상단이 아니라 **확대된 카드의 오른쪽 위 모서리**로.
+      · 보드 카드 / 카드 도감 / 타고난 카드 / 상세 페이지 카드 그림 — 모두 같은 #m-zpic 을 쓰므로 한 곳에서 처리
+      · 카드가 화면에서 차지하는 자리(레이아웃 상자)를 기준으로 px 를 계산해 붙인다.
+        핀치로 확대·이동해도 X 는 카드 위 같은 자리에 머물고, 화면 밖으로 잘리지 않는다.
+      · 타고난 카드의 해설(★) 버튼은 같은 높이의 카드 왼쪽 위 모서리로 옮겨 좌우를 맞춘다.
+   ③ 리딩 툴바의 카드 도감 버튼은 app_v11.js 의 paneHTML 이 만든다 (동작은 기존 data-act="deck").
+   ========================================================================== */
+
+(function () {
+  const Z = () => document.getElementById('m-zpic');
+  const IMG = () => document.getElementById('zpic-img');
+  const STAGE = () => document.getElementById('zpic-stage');
+
+  function px(n) { return (Math.round(n * 10) / 10) + 'px'; }
+
+  /* 확대 카드의 자리(변형 전 레이아웃 상자) — 카드가 stage 가운데에 놓인다 */
+  function cardBox() {
+    const st = STAGE(), img = IMG();
+    if (!st || !img) return null;
+    const w = img.offsetWidth, h = img.offsetHeight;
+    if (!w || !h) return null;
+    const s = st.getBoundingClientRect();
+    const cx = s.left + s.width / 2, cy = s.top + s.height / 2;
+    return { left: cx - w / 2, top: cy - h / 2, width: w, height: h };
+  }
+
+  function place() {
+    const z = Z();
+    if (!z || !z.classList.contains('on')) return;
+    const b = cardBox();
+    if (!b) return;
+    const x = z.querySelector('.zx');
+    if (!x) return;
+    const bw = x.offsetWidth || 46, bh = x.offsetHeight || 46;
+    /* 모서리 안쪽으로 살짝 들어가게 — 카드가 작아도 버튼이 카드 밖으로 나가지 않는다 */
+    const inset = Math.max(4, Math.min(Math.round(Math.min(b.width, b.height) * 0.035), 14, Math.round(b.width * 0.12)));
+    let left = b.left + b.width - bw - inset;
+    let top = b.top + inset;
+    /* 어떤 경우에도 화면 밖으로 나가 잘리거나 누르기 어려워지지 않게 */
+    left = Math.min(Math.max(left, 6), innerWidth - bw - 6);
+    top = Math.min(Math.max(top, 6), innerHeight - bh - 6);
+    x.style.left = px(left);
+    x.style.top = px(top);
+    x.style.right = 'auto';
+    x.style.bottom = 'auto';
+
+    /* 타고난 카드 해설(★) — 같은 높이의 카드 왼쪽 위 모서리 */
+    const info = z.querySelector('.zinfo');
+    if (info) {
+      const iw = info.offsetWidth || bw;
+      let il = b.left + inset;
+      il = Math.min(Math.max(il, 6), innerWidth - iw - 6);
+      info.style.left = px(il);
+      info.style.top = px(top);
+      info.style.right = 'auto';
+      info.style.bottom = 'auto';
+    }
+  }
+
+  /* 열 때 · 그림이 준비될 때 · 화면 크기가 바뀔 때 다시 계산 */
+  const _openPicZoomV12 = openPicZoom;
+  openPicZoom = function (i, nav, ctx) {
+    _openPicZoomV12(i, nav, ctx);
+    place();
+    requestAnimationFrame(place);
+  };
+
+  const _openCardZoomV12 = openCardZoom;
+  openCardZoom = function (i, ctx) {
+    _openCardZoomV12(i, ctx);
+    place();
+    requestAnimationFrame(place);
+  };
+
+  const img = IMG();
+  if (img) {
+    img.addEventListener('load', place);
+    /* 카드 이미지는 openPicZoom 에서 src 를 바꾼다 — 로드가 늦어도 한 번 더 맞춘다 */
+    img.addEventListener('transitionend', place);
+  }
+  const stage = STAGE();
+  if (stage && 'MutationObserver' in window) {
+    /* 핀치로 크기가 바뀌어도 X 는 카드 자리에 그대로 (레이아웃 상자는 변하지 않는다) */
+    new MutationObserver(() => place()).observe(stage, { attributes: true, attributeFilter: ['class'] });
+  }
+  window.addEventListener('resize', place);
+  window.addEventListener('orientationchange', () => setTimeout(place, 120));
+
+  /* 상세 페이지 → 카드 그림 확대(openPicZoom(i,false)) · 도감 · 보드 · 타고난 카드 모두 위 래퍼를 지난다 */
+  window.__v12PlaceZoomClose = place;
+})();
 
 </script>
 </body>
