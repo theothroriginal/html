@@ -433,15 +433,24 @@ h1,h2,h3,h4,p{margin:0}
 .deck-grid .ecard b{display:none}
 .deck-grid .ecard span{display:none}
 
-/* v15 — '전체 78' : 메이저 / 지팡이·컵·검·동전(숫자 10장) / 궁정 16장 여섯 묶음 */
-.deck-grid.grouped{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
-  gap:6px;width:max-content;max-width:100%;height:auto;align-content:flex-start}
-.dgroup{display:flex;align-items:center;gap:8px}
-.dgrp-lb{flex:0 0 auto;width:54px;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;
-  gap:1px;padding-right:6px;border-right:1px solid var(--line2);text-align:right;align-self:stretch}
+/* v16 — '전체 78' : 메이저 22 + 지팡이·컵·검·동전(각 1~10번 + 궁정 4장) 다섯 묶음 */
+.deck-grid.grouped{display:flex;flex-direction:column;align-items:stretch;justify-content:center;
+  gap:6px;width:100%;max-width:100%;height:auto;align-content:flex-start}
+.dgroup{display:flex;align-items:center;gap:8px;width:100%}
+.dgrp-lb{flex:0 0 auto;width:58px;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;
+  gap:1px;padding-right:6px;border-right:1px solid var(--line2);text-align:right;align-self:stretch;overflow:hidden}
 .dgrp-lb b{font-size:11px;font-weight:800;letter-spacing:-.02em;color:var(--ink);line-height:1.2;white-space:nowrap}
-.dgrp-lb em{font-family:var(--f-latin);font-style:normal;font-size:7.5px;letter-spacing:.1em;color:var(--muted2);font-weight:800;white-space:nowrap;line-height:1.2}
+.dgrp-lb em{font-family:var(--f-latin);font-style:normal;font-size:7.2px;letter-spacing:.07em;color:var(--muted2);font-weight:800;white-space:nowrap;line-height:1.2}
 .dgrp-lb i{font-style:normal;font-size:9px;line-height:1.2;color:var(--muted2);font-weight:700}
+/* v16 — 한 수트 : 1~10번 왼쪽, 궁정 4장 오른쪽 끝. 그 사이는 넓은 여백 + 세로 구분선 */
+.dgrp-flow{flex:1 1 auto;min-width:0;display:flex;flex-direction:row;align-items:center;justify-content:flex-start}
+.dgrp-flow:not(.two){justify-content:space-between}
+.dgrp-flow.two{flex-direction:column;align-items:flex-start}
+.dgrp-flow:not(.two) .dgrp-court{border-left:1px solid var(--line2);padding-left:12px;margin-left:12px}
+.dgrp-flow.two .dgrp-court{margin-top:10px}
+/* 검색으로 궁정만 남은 묶음 — 1~10번이 없으니 구분선·여백 없이 그 자리에서 시작 */
+.dgrp-flow.solo{justify-content:flex-start}
+.dgrp-flow.solo .dgrp-court{border-left:0;padding-left:0;margin-left:0}
 .dgrp-grid{display:grid;gap:6px;justify-content:flex-start;align-content:center;grid-auto-rows:min-content;padding:0}
 .dgrp-grid .ecard{width:var(--cw,48px)}
 .dgrp-grid .ecard img{height:calc(var(--cw,48px) / .572)}
@@ -2110,30 +2119,58 @@ function renderPkChips() {
   $('#pk-chips').innerHTML = chipsHTML(pkFilter);
   $$('#pk-chips .chip').forEach(b => b.onclick = () => { pkFilter = b.dataset.f; renderPkChips(); renderPicker(); layoutPk(); });
 }
-/* v15 — '전체 78' 은 메이저 / 지팡이·컵·검·동전(각 숫자 10장) / 궁정 16장, 여섯 묶음으로 나눠 보여준다.
-   칩의 구분(수트 10장 · 궁정 16장)과 똑같이 나누고, 도감과 카드 선택이 같은 함수를 쓰므로 두 창 배열이 언제나 같다. */
+/* v15 — '전체 78' 은 메이저 / 지팡이·컵·검·동전 / 궁정으로 나눠 보여준다.
+   v16 — 묶음을 다섯 개로 : 메이저 22 + 수트 넷(각 1~10번 + 궁정 4장을 한 줄에 간격으로 분리).
+   도감과 카드 선택이 같은 함수를 쓰므로 두 창 배열이 언제나 같다. */
 const CARD_GROUPS = [
-  { k: 'major', ko: '메이저', en: 'MAJOR', test: c => c.arcana === 'major' },
-  { k: 'wands', ko: '지팡이', en: 'WANDS', test: c => c.arcana === 'minor' && c.suit === 'wands' },
-  { k: 'cups', ko: '컵', en: 'CUPS', test: c => c.arcana === 'minor' && c.suit === 'cups' },
-  { k: 'swords', ko: '검', en: 'SWORDS', test: c => c.arcana === 'minor' && c.suit === 'swords' },
-  { k: 'pentacles', ko: '동전', en: 'PENTACLES', test: c => c.arcana === 'minor' && c.suit === 'pentacles' },
-  { k: 'court', ko: '궁정', en: 'COURT', test: c => c.arcana === 'court' }
+  { k: 'major', ko: '메이저', en: 'MAJOR' },
+  { k: 'wands', ko: '지팡이', en: 'WANDS', suit: 'wands' },
+  { k: 'cups', ko: '컵', en: 'CUPS', suit: 'cups' },
+  { k: 'swords', ko: '검', en: 'SWORDS', suit: 'swords' },
+  { k: 'pentacles', ko: '동전', en: 'PENTACLES', suit: 'pentacles' }
 ];
 /* v14 — 카드 이름 라벨 없이 그림만 / v15 — 묶음 보기에서는 묶음 소제목(왼쪽 라벨)만 붙는다. */
 function cardTile(c) { return `<div class="ecard" data-card="${c.i}"><img src="${IMG[c.i]}" alt="${esc(c.ko)}"></div>`; }
+/* v16 — 한 묶음 = [라벨][1~10번 그리드][간격·구분선][궁정 그리드]. 메이저는 1~10번 자리에 22장 전체.
+   검색으로 어떤 수트의 1~10번이 하나도 안 남으면 그 수트의 궁정 카드는 수트 옆이 아니라
+   맨 뒤 '궁정' 묶음으로 모은다(예: '여왕' → 궁정 한 줄에 4장, 수트 라벨 옆에 카드 한 장씩 쌓이지 않게). */
+function groupHTML(g, list, numsSuits) {
+  if (g.k === 'major') {
+    const cs = list.filter(c => c.arcana === 'major');
+    if (!cs.length) return '';
+    return `<section class="dgroup" data-g="major">`
+      + `<div class="dgrp-lb"><b>${g.ko}</b><em>${g.en}</em><i>${cs.length}</i></div>`
+      + `<div class="dgrp-flow" data-g="major"><div class="dgrp-grid dgrp-nums">${cs.map(cardTile).join('')}</div></div>`
+      + `</section>`;
+  }
+  const ns = list.filter(c => c.arcana === 'minor' && c.suit === g.suit);
+  const cs = (numsSuits && !numsSuits.has(g.suit)) ? [] : list.filter(c => c.arcana === 'court' && c.suit === g.suit);
+  if (!ns.length && !cs.length) return '';
+  return `<section class="dgroup" data-g="${g.k}">`
+    + `<div class="dgrp-lb"><b>${g.ko}</b><em>${g.en}</em><i>${ns.length + cs.length}</i></div>`
+    + `<div class="dgrp-flow" data-g="${g.k}">`
+    + (ns.length ? `<div class="dgrp-grid dgrp-nums">${ns.map(cardTile).join('')}</div>` : '')
+    + (cs.length ? `<div class="dgrp-grid dgrp-court">${cs.map(cardTile).join('')}</div>` : '')
+    + `</div></section>`;
+}
+function courtOrphans(list, numsSuits) {
+  const cs = list.filter(c => c.arcana === 'court' && !(numsSuits && numsSuits.has(c.suit)));
+  if (!cs.length) return '';
+  return `<section class="dgroup" data-g="court">`
+    + `<div class="dgrp-lb"><b>궁정</b><em>COURT</em><i>${cs.length}</i></div>`
+    + `<div class="dgrp-flow" data-g="court"><div class="dgrp-grid dgrp-court">${cs.map(cardTile).join('')}</div></div>`
+    + `</section>`;
+}
 function paintCards(grid, list, grouped, onPick) {
   grid.classList.toggle('grouped', grouped);
   if (!grouped) {
     grid.innerHTML = list.map(cardTile).join('');
   } else {
-    grid.innerHTML = CARD_GROUPS.map(g => {
-      const cs = list.filter(g.test);
-      if (!cs.length) return '';
-      return `<section class="dgroup" data-g="${g.k}">`
-        + `<div class="dgrp-lb"><b>${g.ko}</b><em>${g.en}</em><i>${cs.length}</i></div>`
-        + `<div class="dgrp-grid" data-g="${g.k}">${cs.map(cardTile).join('')}</div></section>`;
-    }).join('');
+    const numsSuits = new Set(CARD_GROUPS.filter(g => g.suit)
+      .filter(g => list.some(c => c.arcana === 'minor' && c.suit === g.suit))
+      .map(g => g.suit));
+    grid.innerHTML = CARD_GROUPS.map(g => groupHTML(g, list, numsSuits)).join('')
+      + courtOrphans(list, numsSuits);
   }
   grid.querySelectorAll('.ecard').forEach(el => el.onclick = () => onPick(+el.dataset.card));
 }
@@ -2209,27 +2246,61 @@ function fitCardGrid(body, grid) {
   grid.style.gridTemplateColumns = `repeat(${best.cols}, ${cw}px)`;
   grid.style.setProperty('--cw', cw + 'px');
 }
-/* v15 — 여섯 묶음을 한 화면에 담는 카드 크기를 찾는다 : 카드 폭을 큰 값에서부터 줄여 가며
-   묶음마다 필요한 줄 수를 세어 높이에 들어오는 첫 폭을 쓴다. 각 묶음의 줄은 빈칸이 남지 않게 고르게 나눈다.
-   아주 작은 화면에서 최소 폭으로도 넘치면 그때만 창 안쪽 세로 스크롤을 허용한다. */
+/* v16 — 다섯 묶음을 한 화면에 담는 카드 크기를 찾는다 : 카드 폭을 큰 값에서부터 줄여 가며
+   묶음마다 필요한 줄 수를 세어 높이에 들어오는 첫 폭을 쓴다.
+   수트 한 묶음은 [1~10번]과 [궁정 4장]을 같은 줄에 간격(구분선)으로 떼어 놓고, 폭이 모자라면
+   궁정 4장만 아랫줄로 내려 두 줄로 만든다(세로 화면). 아주 작은 화면에서 최소 폭으로도 넘치면
+   그때만 창 안쪽 세로 스크롤을 허용한다. */
 function layoutGroups(grid, body) {
-  const groups = [...grid.querySelectorAll('.dgrp-grid')];
+  const groups = [...grid.querySelectorAll('.dgroup')].map(el => {
+    const nums = el.querySelector('.dgrp-nums'), court = el.querySelector('.dgrp-court');
+    return { el, flow: el.querySelector('.dgrp-flow'), nums, court,
+      n1: nums ? nums.children.length : 0, n2: court ? court.children.length : 0,
+      major: el.dataset.g === 'major' };
+  });
   if (!groups.length) return;
   const cs = getComputedStyle(body);
   const aw = body.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
   const ah = body.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
   if (aw <= 0 || ah <= 0) return;
-  const GAP = 6, GGAP = 6, LB = 62, MAXW = 168, MINW = 22;
+  const GAP = 6, GGAP = 6, SEPS = 25, STK = 10, LB = 73, MAXW = 168, MINW = 22, RAT = 0.572;
   const planAt = cw => {
-    const maxCols = Math.max(1, Math.floor((aw - LB + GAP) / (cw + GAP)));
-    let h = GGAP * (groups.length - 1);
-    const plan = groups.map(el => {
-      const n = el.children.length;
-      const rows = Math.ceil(n / maxCols);
-      h += rows * (cw / 0.572) + (rows - 1) * GAP;
-      return { el, cols: Math.ceil(n / rows) };
+    const avail = aw - LB;
+    const maxCols = Math.max(1, Math.floor((avail + GAP) / (cw + GAP)));
+    let h = GGAP * (groups.length - 1), bad = false;
+    const plan = groups.map(g => {
+      const ch = cw / RAT;
+      if (g.major) {
+        let cols = Math.min(11, maxCols);
+        let rows = Math.max(1, Math.ceil(g.n1 / cols));
+        cols = Math.ceil(g.n1 / rows);
+        h += rows * ch + (rows - 1) * GAP;
+        return { g, two: false, solo: false, cols1: cols, rows1: rows, cols2: 0, rows2: 0, w: cols * cw + (cols - 1) * GAP };
+      }
+      if (!g.n1) {
+        /* 궁정만 남은 묶음(검색 결과) — 한 줄에 들어가는 만큼 열로 나눠 쌓는다.
+           4장 이하(여왕·왕 찾기)는 카드가 조금 작아지더라도 한 줄로 모은다. */
+        const cols = Math.max(1, Math.min(g.n2, maxCols));
+        const rows = Math.max(1, Math.ceil(g.n2 / cols));
+        if (g.n2 <= 4 && cols < g.n2) { bad = true; return { g, two: false, solo: true, cols1: 0, rows1: 0, cols2: cols, rows2: rows }; }
+        h += rows * ch + (rows - 1) * GAP;
+        return { g, two: false, solo: true, cols1: 0, rows1: 0, cols2: cols, rows2: rows };
+      }
+      const sep = (g.n1 && g.n2) ? SEPS : 0;
+      const rowW = g.n1 * cw + Math.max(0, g.n1 - 1) * GAP + sep + g.n2 * cw + Math.max(0, g.n2 - 1) * GAP;
+      if (rowW <= avail + 0.5) {
+        h += ch;
+        return { g, two: false, solo: false, cols1: g.n1, rows1: 1, cols2: g.n2, rows2: 1, w: rowW };
+      }
+      const cols1 = g.n1 ? Math.max(1, Math.min(g.n1, maxCols)) : 0;
+      const rows1 = g.n1 ? Math.ceil(g.n1 / cols1) : 0;
+      const cols2 = g.n2 ? Math.max(1, Math.min(g.n2, maxCols)) : 0;
+      const rows2 = g.n2 ? Math.ceil(g.n2 / cols2) : 0;
+      const rows = rows1 + rows2;
+      h += rows * ch + Math.max(0, rows - 1) * GAP + (rows1 && rows2 ? STK : 0);
+      return { g, two: true, solo: false, cols1, rows1, cols2, rows2, w: 0 };
     });
-    return { plan, h };
+    return { plan, h: bad ? Infinity : h };
   };
   let pick = null;
   for (let cw = Math.min(MAXW, Math.floor(aw - LB)); cw >= MINW; cw--) {
@@ -2238,9 +2309,11 @@ function layoutGroups(grid, body) {
   }
   const scroll = !pick;
   if (!pick) pick = { cw: MINW, plan: planAt(MINW).plan };
-  pick.plan.forEach(({ el, cols }) => {
-    el.style.gridTemplateColumns = `repeat(${cols}, ${pick.cw}px)`;
-    el.style.setProperty('--cw', pick.cw + 'px');
+  pick.plan.forEach(({ g, two, solo, cols1, rows1, cols2, rows2 }) => {
+    g.flow.classList.toggle('two', two);
+    g.flow.classList.toggle('solo', !!solo);
+    if (g.nums) g.nums.style.gridTemplateColumns = `repeat(${Math.max(1, cols1)}, ${pick.cw}px)`;
+    if (g.court) g.court.style.gridTemplateColumns = `repeat(${Math.max(1, cols2)}, ${pick.cw}px)`;
   });
   grid.style.setProperty('--cw', pick.cw + 'px');
   body.classList.toggle('gscroll', scroll);
