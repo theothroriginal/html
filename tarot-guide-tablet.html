@@ -573,12 +573,26 @@ h1,h2,h3,h4,p{margin:0}
 #pers-inner{transform-origin:top center}
 .pblock{padding:2px 0 8px}
 .pblock+.pblock{border-top:1px dashed var(--line);padding-top:8px}
-.prow{display:flex;align-items:center;gap:6px}
-.prow .who{min-width:0;flex:1;display:flex;align-items:baseline;gap:6px}
+.prow{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap}
+.prow .who{min-width:0;flex:1 1 auto;display:flex;align-items:baseline;gap:6px;overflow:hidden}
 .prow .pname{font-size:13.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.prow .pdate{font-family:var(--f-latin);font-size:12px;font-weight:700;color:var(--ink2);white-space:nowrap}
+.prow .pdate{font-family:var(--f-latin);font-size:12px;font-weight:700;color:var(--ink2);white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .prow .pwd{font-family:var(--f-sans);font-size:11px;font-weight:700;color:var(--accent-deep);background:var(--accent-soft);border-radius:999px;padding:1px 6px}
 .prow .pdate.empty{color:var(--muted2)}
+.prow .pctl{display:flex;align-items:center;gap:5px;flex:0 0 auto;margin-left:auto}
+/* v17 — 올해기준 연도 */
+.prow .pyear{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 5px 0 8px;border-radius:999px;
+  background:var(--paper-2);border:1px solid var(--line);cursor:text;transition:border-color .16s,background .16s}
+.prow .pyear:hover{border-color:var(--accent)}
+.prow .pyear:focus-within{border-color:var(--accent);background:#fff;box-shadow:0 0 0 2px var(--accent-soft)}
+.prow .pyear>span{font-size:9.5px;font-weight:800;letter-spacing:.01em;color:var(--muted);white-space:nowrap}
+.prow .pyear input{width:3.9em;height:20px;padding:0 2px;border:0;border-radius:6px;background:#fff;
+  font-family:var(--f-latin);font-size:11.5px;font-weight:800;color:var(--ink);text-align:center;
+  font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
+.prow .pyear input:focus{outline:none}
+.prow .pyear input::-webkit-outer-spin-button,.prow .pyear input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.ptile.ychg{border-color:var(--accent);background:#fff;animation:ychg .62s ease}
+@keyframes ychg{0%{box-shadow:0 0 0 2px var(--accent)}70%{box-shadow:0 0 0 2px var(--accent-soft)}100%{box-shadow:0 0 0 2px transparent}}
 .prow button.edit{height:28px;padding:0 10px;border-radius:999px;background:var(--paper-2);border:1px solid var(--line);font-size:11.5px;font-weight:800;color:var(--ink2)}
 .prow button.pdel{width:26px;height:26px;border-radius:50%;background:var(--paper-2);border:1px solid var(--line);color:var(--muted);display:grid;place-items:center}
 .prow button.pdel svg{width:12px;height:12px}
@@ -2544,20 +2558,27 @@ function openElements(highlight) {
 }
 
 /* ---------------- personality ---------------- */
-let PERSONS = [{ name: '나', birth: '' }];
+/* v17: 올해기준(refYear) — 올해 카드를 계산하는 기준 연도. 없거나 범위 밖이면 현재 연도 */
+function thisYearRef() { return new Date().getFullYear(); }
+function normRefYear(v) {
+  const n = Math.round(+v);
+  return (isFinite(n) && n >= 1900 && n <= 2100) ? n : thisYearRef();
+}
+function refYearOf(p) { return normRefYear(p && p.refYear); }
+let PERSONS = [{ name: '나', birth: '', refYear: thisYearRef() }];
 try {
   const s = JSON.parse(localStorage.getItem(LS_PERS) || 'null');
-  if (s && Array.isArray(s.persons) && s.persons.length) PERSONS = s.persons.slice(0, 2).map(p => ({ name: p.name || '나', birth: p.birth || '' }));
+  if (s && Array.isArray(s.persons) && s.persons.length) PERSONS = s.persons.slice(0, 2).map(p => ({ name: p.name || '나', birth: p.birth || '', refYear: normRefYear(p.refYear) }));
 } catch (e) { }
 function savePersons() { try { localStorage.setItem(LS_PERS, JSON.stringify({ persons: PERSONS })); } catch (e) { } }
 function openPers() { renderPersons(); $('#reading').classList.add('pers-open'); setTimeout(() => { PANES.forEach(layoutPane); fitPersons(); }, 280); }
 function closePers() { $('#reading').classList.remove('pers-open'); setTimeout(() => PANES.forEach(layoutPane), 280); }
 function addPerson() {
   if (PERSONS.length >= 2) { toast('상대방은 한 명까지 함께 볼 수 있습니다'); return; }
-  PERSONS.push({ name: '상대방', birth: '' }); renderPersons(); savePersons(); fitPersons();
+  PERSONS.push({ name: '상대방', birth: '', refYear: thisYearRef() }); renderPersons(); savePersons(); fitPersons();
 }
 function removePerson(i) { if (PERSONS.length <= 1) return; PERSONS.splice(i, 1); renderPersons(); savePersons(); fitPersons(); }
-function clearPerson(i) { PERSONS[i].birth = ''; renderPersons(); savePersons(); fitPersons(); toast('생년월일을 비웠습니다'); }
+function clearPerson(i) { PERSONS[i].birth = ''; PERSONS[i].refYear = thisYearRef(); renderPersons(); savePersons(); fitPersons(); toast('생년월일을 비웠습니다'); }
 function digitSum(n) { return String(n).split('').reduce((a, b) => a + (+b), 0); }
 function reduce22(n) { let s = n; while (s > 22) s = digitSum(s); return s; }
 function corr(x) { return x < 10 ? x : (x % 10) + Math.floor(x / 10); }
@@ -3135,13 +3156,14 @@ function readingText(P) {
     const yearNow = new Date().getFullYear();
     L.push('');
     withBirth.forEach((p, idx) => {
-      const r = calcPerson(p.birth, yearNow);
+      const refY = refYearOf(p);
+      const r = calcPerson(p.birth, refY);
       if (!r) return;
       const role = withBirth.length > 1 ? (idx === 0 ? '질문자' : '상대방') : '질문자';
       const nm = x => x ? x.ko + ' (' + x.en + ')' : '—';
       L.push('[참고: ' + role + ' 타고난 카드]');
       L.push('이름: ' + (p.name || role));
-      L.push('생년월일: ' + p.birth + ' (기준 ' + yearNow + '년)');
+      L.push('생년월일: ' + p.birth + ' (기준 ' + refY + '년)');
       L.push('- 성격 카드: ' + nm(r.pers));
       L.push('- 영혼 카드: ' + nm(r.soul));
       L.push('- 카드 대응 별자리: ' + (r.astroName || '—'));
@@ -3461,13 +3483,13 @@ function pDateText(p) {
   return `${p.birth.slice(0, 4)}. ${p.birth.slice(5, 7)}. ${p.birth.slice(8, 10)}. (${wd}) · ${z}`;
 }
 function renderPersons() {
-  const yearNow = new Date().getFullYear();
   const inner = $('#pers-inner');
   if (inner) inner.style.setProperty('--pcard-h', (PERSONS.length > 1 ? 88 : 108) + 'px');
   const addBtn = $('#add-person');
   if (addBtn) addBtn.style.display = PERSONS.length >= 2 ? 'none' : '';
   $('#pers-inner').innerHTML = PERSONS.map((p, idx) => {
-    const r = calcPerson(p.birth, yearNow);
+    const refY = refYearOf(p);
+    const r = calcPerson(p.birth, refY);
     const tiles = r ? `
       ${pTile('영혼 카드', r.soul, 'soul')}
       ${pTile('성격 카드', r.pers, 'pers')}
@@ -3490,8 +3512,14 @@ function renderPersons() {
           <button class="pname" data-pedit="${idx}">${esc(p.name || (idx ? '상대방' : '나'))}</button>
           <button class="pdate ${p.birth ? '' : 'empty'}" data-pedit="${idx}">${pDateText(p)}</button>
         </div>
-        <button class="edit" data-pclear="${idx}">비우기</button>
-        ${idx > 0 ? `<button class="pdel" data-pdel="${idx}" aria-label="삭제">${ICON.close}</button>` : ''}
+        <div class="pctl">
+          <label class="pyear" title="올해 카드를 계산할 기준 연도">
+            <span>올해기준</span>
+            <input type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" maxlength="4" value="${refY}" data-pyear="${idx}" aria-label="올해기준 연도">
+          </label>
+          <button class="edit" data-pclear="${idx}">비우기</button>
+          ${idx > 0 ? `<button class="pdel" data-pdel="${idx}" aria-label="삭제">${ICON.close}</button>` : ''}
+        </div>
       </div>
       <div class="pgrid">${tiles}</div>
     </div>`;
@@ -3501,7 +3529,52 @@ function renderPersons() {
   $$('#pers-inner [data-pedit]').forEach(el => el.onclick = () => openBirth(+el.dataset.pedit));
   $$('#pers-inner [data-pclear]').forEach(el => el.onclick = () => clearPerson(+el.dataset.pclear));
   $$('#pers-inner [data-pdel]').forEach(el => el.onclick = () => removePerson(+el.dataset.pdel));
+  bindYearInputs();
   requestAnimationFrame(() => { if ($('#reading').classList.contains('pers-open')) fitPersons(); });
+}
+
+/* v17 — 올해기준 연도 입력 : 입력 중에는 타일만 바꿔 포커스를 잃지 않게 하고,
+   blur/change 에서 범위 밖·빈 값을 직전 유효 연도로 되돌린다. */
+function bindYearInputs() {
+  $$('#pers-inner [data-pyear]').forEach(el => {
+    const idx = +el.dataset.pyear;
+    el.value = refYearOf(PERSONS[idx]);
+    const selAll = () => { try { el.select(); } catch (e) { } };
+    el.addEventListener('focus', selAll);
+    /* 탭/클릭으로 들어와도 커서가 끝에 내려앉지 않고 연도 전체가 선택되게 (click 이후 한 번 더) */
+    el.addEventListener('click', selAll);
+    el.addEventListener('pointerup', () => setTimeout(selAll, 0));
+    el.addEventListener('input', () => {
+      let v = String(el.value == null ? '' : el.value).replace(/[^\d]/g, '');
+      if (v.length > 4) { v = v.slice(0, 4); el.value = v; }
+      if (v.length === 4) {
+        const y = +v;
+        if (y >= 1900 && y <= 2100) { PERSONS[idx].refYear = y; savePersons(); updateYearTile(idx); }
+      }
+    });
+    const norm = () => { el.value = refYearOf(PERSONS[idx]); };
+    el.addEventListener('change', norm);
+    el.addEventListener('blur', norm);
+  });
+}
+/* 올해 카드 타일([data-pkey="year"])만 그 자리에서 갱신 — 패널 전체 리렌더 없음 */
+function updateYearTile(idx) {
+  const blk = document.querySelector(`#pers-inner .pblock[data-idx="${idx}"]`);
+  if (!blk) return;
+  const p = PERSONS[idx];
+  const r = calcPerson(p.birth, refYearOf(p));
+  const tile = blk.querySelector('.ptile[data-pkey="year"]');
+  if (!r || !r.year || !tile) return;
+  const c = r.year;
+  tile.dataset.pcard = c.i;
+  const img = tile.querySelector('img');
+  if (img) { img.setAttribute('src', IMG[c.i]); img.alt = c.ko; }
+  tile.onclick = () => openCardZoom(c.i, { pers: true });
+  tile.classList.remove('ychg');
+  void tile.offsetWidth;
+  tile.classList.add('ychg');
+  setTimeout(() => tile.classList.remove('ychg'), 640);
+  return c.i;
 }
 
 /* ---------------- 생년월일 팝업 ---------------- */
