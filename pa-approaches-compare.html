@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>행정학 접근법 비교 매트릭스 · PA-08</title>
+<style>
+/* ============================================================
+   PA-08 · 행정학 접근법 비교 매트릭스
+   Brutalism(2px #111 grid) + Minimal + Typographic-centric
+   iPad mini 6 : 1133×744 landscape (no-scroll) / 744×1133 portrait
+   ============================================================ */
+:root{
+  --paper:#F6F5F0;
+  --cell:#FFFFFF;
+  --ink:#111111;
+  --muted:#555555;
+  --orange:#FF4D00;
+  --tint:#FFF5F0;
+  --tint2:#FFE2D4;
+  --line:#E6E3DA;
+  --bar:56px;
+  --foot:28px;
+  --font:-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --mono:'SF Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0; padding:0; background:var(--paper); color:var(--ink);}
+body{
+  font-family:var(--font);
+  font-size:14px;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  height:100vh;
+  height:100dvh;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+}
+button{font-family:inherit; color:inherit; background:none; border:0; padding:0; margin:0; cursor:pointer; touch-action:manipulation;}
+:focus-visible{outline:2px solid var(--orange); outline-offset:2px;}
+h1,h2,h3,h4,p{margin:0;}
+
+/* ---------- TOP BAR ---------- */
+.topbar{
+  flex:0 0 var(--bar);
+  height:var(--bar);
+  background:var(--ink);
+  color:#fff;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:0 12px 0 16px;
+  border-bottom:2px solid var(--ink);
+  z-index:30;
+}
+.brand{display:flex; align-items:baseline; gap:6px; font-family:var(--mono); font-size:9.5px; letter-spacing:.1em; white-space:nowrap;}
+.brand b{color:var(--orange); font-weight:700; font-size:10.5px;}
+.brand .sl{color:#7a7a7a;}
+.brand .tt{color:#b9b9b9;}
+.topbar h1{
+  font-size:clamp(12.5px, 2.05vh, 17px);
+  font-weight:800;
+  letter-spacing:-.02em;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  margin-left:6px;
+}
+.modes{margin-left:auto; display:flex; align-items:center; gap:6px; flex:0 0 auto;}
+.mode{
+  height:40px;
+  padding:0 11px;
+  border:2px solid #fff;
+  background:transparent;
+  color:#fff;
+  font-size:11.5px;
+  font-weight:800;
+  letter-spacing:-.01em;
+  white-space:nowrap;
+  transition:background .12s, color .12s, border-color .12s;
+}
+.mode:hover{background:#2a2a2a;}
+.mode[aria-selected="true"], .mode.on{background:var(--orange); border-color:var(--orange); color:#fff;}
+.mode.examtoggle{color:#e9e9e9;}
+.mode.examtoggle.on{background:#fff; border-color:#fff; color:var(--ink);}
+.mode.examtoggle .dot{display:inline-block; width:6px; height:6px; background:var(--orange); margin-right:6px; vertical-align:1px;}
+.mode.examtoggle.on .dot{background:var(--ink);}
+
+/* ---------- VIEWS ---------- */
+main{flex:1 1 auto; min-height:0; position:relative; display:flex; flex-direction:column;}
+.view{display:none; min-height:0; flex:1 1 auto;}
+.view.on{display:flex; flex-direction:column;}
+
+/* ============================================================
+   1:1 COMPARE
+   ============================================================ */
+#view-compare{background:var(--cell);}
+.compare{
+  flex:1 1 auto;
+  min-height:0;
+  display:grid;
+  grid-template-columns:1fr 96px 1fr;
+  height:calc(100vh - var(--bar) - var(--foot));
+  height:calc(100dvh - var(--bar) - var(--foot));
+}
+.col{
+  min-height:0;
+  min-width:0;
+  background:var(--cell);
+  display:grid;
+  grid-template-rows:78px repeat(5, 1fr) 1.2fr;
+}
+.col.flash{animation:flash .5s ease-out;}
+@keyframes flash{0%{box-shadow:inset 0 0 0 4px var(--orange);} 100%{box-shadow:inset 0 0 0 4px rgba(255,77,0,0);}}
+
+.chead{padding:8px 14px 0; min-width:0; display:flex; flex-direction:column; justify-content:flex-start; gap:1px;}
+.chead .meta{
+  font-family:var(--mono);
+  font-size:clamp(7.5px, 1.15vh, 10px);
+  letter-spacing:.07em;
+  color:var(--muted);
+  text-transform:uppercase;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.titlerow{display:flex; align-items:center; gap:8px; min-width:0;}
+.chead h2{
+  flex:1 1 auto;
+  min-width:0;
+  font-size:clamp(16px, 2.95vh, 27px);
+  font-weight:800;
+  letter-spacing:-.035em;
+  line-height:1.12;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.ctl{flex:0 0 auto; display:flex; align-items:center; gap:3px;}
+.navb{
+  width:28px; height:40px;
+  border:2px solid var(--ink);
+  background:var(--cell);
+  font-size:14px; line-height:1;
+  font-weight:700;
+  display:flex; align-items:center; justify-content:center;
+}
+.navb:hover{background:var(--ink); color:#fff;}
+.selwrap{position:relative; display:block;}
+.selwrap::after{
+  content:'▾';
+  position:absolute; right:6px; top:50%; transform:translateY(-52%);
+  font-size:8px; color:var(--ink); pointer-events:none;
+}
+.selwrap select{
+  -webkit-appearance:none; appearance:none;
+  width:132px; height:40px;
+  border:2px solid var(--ink);
+  border-radius:0;
+  background:var(--cell);
+  font-family:var(--font);
+  font-size:10.5px;
+  font-weight:800;
+  letter-spacing:-.03em;
+  padding:0 16px 0 6px;
+  color:var(--ink);
+  outline:none;
+}
+.chead .sub2{
+  font-size:clamp(9px, 1.4vh, 12px);
+  color:var(--muted);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  letter-spacing:-.01em;
+}
+
+.row{
+  min-height:0;
+  min-width:0;
+  padding:4px 14px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  overflow:hidden;
+}
+.lead{
+  font-size:clamp(14px, 2.42vh, 21px);
+  font-weight:800;
+  line-height:1.28;
+  letter-spacing:-.03em;
+  color:var(--ink);
+  word-break:keep-all;
+}
+.sub{
+  margin-top:3px;
+  font-size:clamp(10px, 1.6vh, 13px);
+  line-height:1.4;
+  color:var(--muted);
+  letter-spacing:-.01em;
+  word-break:keep-all;
+}
+.chips{display:flex; flex-wrap:wrap; gap:5px; align-content:center;}
+.chip{
+  display:inline-block;
+  border:2px solid var(--ink);
+  background:var(--cell);
+  padding:3px 7px;
+  font-size:clamp(9px, 1.5vh, 12.5px);
+  font-weight:800;
+  letter-spacing:-.03em;
+  line-height:1.25;
+  white-space:nowrap;
+}
+.chip.o{background:var(--orange); border-color:var(--orange); color:#fff;}
+.row[data-k="x"]{background:var(--tint); border-top:2px solid var(--ink); padding:6px 12px;}
+.row[data-k="x"] .lead{
+  display:inline-block;
+  background:var(--tint2);
+  padding:3px 7px;
+  font-size:clamp(12.5px, 2.15vh, 19px);
+}
+.xk{color:var(--orange);}
+.row[data-k="x"] .sub{margin-top:4px;}
+
+/* axis */
+.axis{
+  min-height:0;
+  background:var(--paper);
+  border-left:2px solid var(--ink);
+  border-right:2px solid var(--ink);
+  display:grid;
+  grid-template-rows:78px repeat(5, 1fr) 1.2fr;
+}
+.axhead{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding-top:4px;}
+.swapbtn{
+  width:76px; height:40px;
+  border:2px solid var(--ink);
+  background:var(--cell);
+  font-family:var(--mono);
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.02em;
+  display:flex; align-items:center; justify-content:center; gap:4px;
+}
+.swapbtn:hover{background:var(--orange); border-color:var(--orange); color:#fff;}
+.a-cap{font-family:var(--mono); font-size:7px; letter-spacing:.13em; color:#8b8b8b; text-align:center;}
+.lab{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; text-align:center; padding:2px 3px; min-height:0;}
+.lab b{font-family:var(--mono); font-size:9px; color:var(--orange); line-height:1; letter-spacing:.02em;}
+.lab span{font-size:9px; font-weight:800; line-height:1.2; color:var(--ink); letter-spacing:-.04em; word-break:keep-all;}
+.examlab{background:var(--ink); border-top:2px solid var(--ink);}
+.examlab b{color:var(--orange); font-size:8.5px;}
+.examlab span{color:#fff; font-size:9px;}
+.examlab span em{font-style:normal; color:var(--orange);}
+
+/* exam-only focus mode */
+body.exam .col .row[data-k="p"],
+body.exam .col .row[data-k="e"],
+body.exam .col .row[data-k="v"],
+body.exam .col .row[data-k="l"]{opacity:.26;}
+body.exam .col .row[data-k="k"] .chip:not(.o){opacity:.32;}
+body.exam .col .row[data-k="k"]{opacity:1;}
+body.exam .col .row[data-k="x"]{background:var(--tint2);}
+body.exam .axis .lab:not(.examlab){opacity:.35;}
+body.exam .col .row{transition:opacity .15s, background .15s;}
+
+/* ============================================================
+   TIMELINE TABLE
+   ============================================================ */
+#view-timeline{background:var(--cell);}
+.tlwrap{
+  flex:1 1 auto;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  height:calc(100vh - var(--bar) - var(--foot));
+  height:calc(100dvh - var(--bar) - var(--foot));
+}
+.tlbar{
+  flex:0 0 auto;
+  height:38px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:0 14px;
+  border-bottom:2px solid var(--ink);
+  background:var(--paper);
+}
+.tlbar .hint{font-size:10.5px; color:var(--muted); font-weight:600; letter-spacing:-.02em;}
+.tlbar .hint b{color:var(--ink);}
+.tlseg{margin-left:auto; display:flex; border:2px solid var(--ink); height:30px;}
+.tlseg button{
+  padding:0 12px; height:100%;
+  font-family:var(--mono); font-size:10.5px; font-weight:700;
+  background:var(--cell); color:var(--ink);
+  border-left:2px solid var(--ink);
+}
+.tlseg button:first-child{border-left:0;}
+.tlseg button.on{background:var(--orange); color:#fff;}
+.tlscroll{flex:1 1 auto; min-height:0; overflow:auto;}
+table.tl{
+  width:100%;
+  height:100%;
+  border-collapse:collapse;
+  table-layout:fixed;
+  background:var(--cell);
+}
+table.tl th{
+  position:sticky; top:0; z-index:2;
+  background:var(--paper);
+  border-bottom:2px solid var(--ink);
+  height:26px;
+  padding:0 8px;
+  text-align:left;
+  font-family:var(--mono);
+  font-size:8.5px;
+  letter-spacing:.09em;
+  color:#666;
+  font-weight:700;
+  text-transform:uppercase;
+}
+table.tl td{
+  border-bottom:1px solid var(--line);
+  padding:2px 8px;
+  vertical-align:middle;
+  font-size:11px;
+  line-height:1.25;
+  height:28px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+table.tl tr{cursor:pointer;}
+table.tl tbody tr:hover td{background:var(--tint);}
+table.tl tr.sel-other td{background:#FAF9F5;}
+.t-era{font-family:var(--mono); font-size:8.5px; letter-spacing:.04em; color:var(--orange); font-weight:700; width:96px; border-right:2px solid var(--ink);}
+.t-name{width:184px; font-weight:800; font-size:11.5px; letter-spacing:-.03em;}
+.t-name b{font-family:var(--mono); font-size:9px; color:var(--orange); margin-right:5px; font-weight:700;}
+.t-sum{width:auto; color:var(--muted); letter-spacing:-.02em;}
+.t-who{width:138px; font-family:var(--mono); font-size:8.5px; color:#666; letter-spacing:.01em;}
+.t-ab{width:96px; text-align:right; border-left:2px solid var(--ink); white-space:nowrap;}
+.ab{
+  display:inline-block;
+  width:30px; height:24px;
+  border:2px solid var(--ink);
+  background:var(--cell);
+  font-family:var(--mono);
+  font-size:9px; font-weight:700;
+  margin-left:4px;
+}
+.ab:hover{background:var(--orange); border-color:var(--orange); color:#fff;}
+
+/* ============================================================
+   GENEALOGY GRAPH
+   ============================================================ */
+#view-graph{background:var(--paper);}
+.graphwrap{
+  flex:1 1 auto;
+  min-height:0;
+  display:grid;
+  grid-template-rows:minmax(0,1fr) 118px;
+  height:calc(100vh - var(--bar) - var(--foot));
+  height:calc(100dvh - var(--bar) - var(--foot));
+}
+.gscroll{min-height:0; overflow:hidden; background:var(--paper);}
+.stage{
+  position:relative;
+  height:100%;
+  min-width:0;
+  display:grid;
+  grid-template-columns:repeat(9, minmax(0,1fr));
+  grid-template-rows:24px 56px minmax(0,1fr);
+  column-gap:6px;
+  padding:6px 12px 8px;
+  align-content:stretch;
+}
+.eraband{
+  display:grid;
+  grid-template-columns:repeat(9, minmax(0,1fr));
+  column-gap:6px;
+  grid-column:1 / -1;
+  grid-row:1;
+  border-bottom:2px solid var(--ink);
+  margin:0 -12px;
+  padding:0 12px;
+}
+.eraband > div{
+  font-family:var(--mono);
+  font-size:8px;
+  letter-spacing:.02em;
+  color:var(--ink);
+  font-weight:700;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  align-self:start;
+  padding-top:2px;
+}
+.eraband > div i{font-style:normal; color:var(--orange);}
+.eraband > div:first-child{color:var(--muted);}
+.gcol{
+  grid-row:3;
+  position:relative;
+  z-index:2;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-evenly;
+  gap:6px;
+  min-height:0;
+  min-width:0;
+}
+.node{
+  flex:0 0 auto;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  min-height:44px;
+  padding:5px 2px;
+  border:2px solid var(--ink);
+  background:var(--cell);
+  text-align:center;
+  transition:opacity .14s, background .14s, border-color .14s, color .14s;
+}
+.node b{font-family:var(--mono); font-size:8px; font-weight:700; color:var(--orange); line-height:1; letter-spacing:.02em;}
+.node span{font-size:10.5px; font-weight:800; line-height:1.18; letter-spacing:-.05em; word-break:keep-all;}
+.node:hover{border-color:var(--orange);}
+.node.nb{border-color:var(--orange); background:var(--tint);}
+.node.on{background:var(--ink); border-color:var(--ink);}
+.node.on span{color:#fff;}
+.node.on b{color:var(--orange);}
+.node.dim{opacity:.28;}
+#edges{position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; overflow:visible; z-index:1;}
+.edge{fill:none; stroke-linecap:round; transition:opacity .14s, stroke-width .14s; opacity:.62;}
+.edge.inh{stroke:#111; stroke-width:1.5;}
+.edge.crit{stroke:var(--orange); stroke-width:1.8; stroke-dasharray:7 4;}
+.edge.off{opacity:.08;}
+.edge.hot{stroke-width:2.2; stroke-dasharray:none; opacity:1;}
+.elab{
+  font-family:var(--font);
+  font-size:8.5px;
+  font-weight:700;
+  letter-spacing:-.03em;
+  fill:var(--ink);
+  paint-order:stroke;
+  stroke:#F6F5F0;
+  stroke-width:3.2px;
+  stroke-linejoin:round;
+  opacity:0;
+  transition:opacity .14s;
+}
+.elab.crit{fill:var(--orange);}
+.elab.show{opacity:1;}
+
+/* inspector */
+.inspector{
+  border-top:2px solid var(--ink);
+  background:var(--cell);
+  display:grid;
+  grid-template-columns:216px minmax(0,1fr) 196px;
+  min-height:0;
+}
+.inspector .ph{
+  grid-column:1 / -1;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:0 16px;
+  font-size:11.5px;
+  color:var(--muted);
+  letter-spacing:-.02em;
+}
+.inspector .ph b{color:var(--ink); font-weight:800;}
+.inspector .ph .lg{display:flex; align-items:center; gap:6px; font-family:var(--mono); font-size:8.5px; letter-spacing:.03em; color:#666;}
+.inspector .ph .sw{display:inline-block; width:26px; height:0; border-top:2px solid var(--ink);}
+.inspector .ph .sw.o{border-top:2px dashed var(--orange);}
+.inspector.act .ph{display:none;}
+.ibody{display:none;}
+.inspector.act .ibody{display:contents;}
+.i-id{padding:12px 14px; border-right:2px solid var(--ink); min-width:0; display:flex; flex-direction:column; justify-content:center; gap:2px;}
+.i-meta{font-family:var(--mono); font-size:8.5px; letter-spacing:.05em; color:var(--orange); font-weight:700;}
+.i-name{font-size:15px; font-weight:800; letter-spacing:-.035em; line-height:1.15;}
+.i-era{font-size:9.5px; color:var(--muted); font-family:var(--mono); letter-spacing:.02em;}
+.i-mid{padding:9px 14px; min-width:0; display:flex; flex-direction:column; justify-content:center; gap:4px; overflow:hidden;}
+.i-birth{
+  font-size:11px; line-height:1.38; color:var(--ink); letter-spacing:-.02em;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  word-break:keep-all;
+}
+.relrow{display:flex; align-items:center; gap:4px; flex-wrap:wrap; overflow:hidden; max-height:44px;}
+.relrow .tag{font-family:var(--mono); font-size:7.5px; letter-spacing:.06em; color:#777; font-weight:700; flex:0 0 auto;}
+.rel{
+  border:1.5px solid var(--ink);
+  background:var(--cell);
+  padding:2px 5px;
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:-.03em;
+  line-height:1.3;
+  white-space:nowrap;
+}
+.rel.crit{border-color:var(--orange); color:var(--orange); background:var(--tint);}
+.rel:hover{background:var(--ink); border-color:var(--ink); color:#fff;}
+.rel.crit:hover{background:var(--orange); color:#fff;}
+.i-act{padding:10px 12px; border-left:2px solid var(--ink); display:flex; flex-direction:column; justify-content:center; gap:6px;}
+.cmpbtn{
+  height:40px;
+  border:2px solid var(--ink);
+  background:var(--cell);
+  font-size:11.5px;
+  font-weight:800;
+  letter-spacing:-.02em;
+  display:flex; align-items:center; justify-content:center; gap:5px;
+}
+.cmpbtn:hover{background:var(--ink); color:#fff;}
+.cmpbtn.a:hover{background:var(--orange); border-color:var(--orange);}
+
+/* ---------- FOOTER ---------- */
+.foot{
+  flex:0 0 var(--foot);
+  height:var(--foot);
+  border-top:2px solid var(--ink);
+  background:var(--paper);
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:0 14px;
+  font-family:var(--mono);
+  font-size:8.5px;
+  letter-spacing:.02em;
+  color:#4b4b4b;
+  overflow:hidden;
+  white-space:nowrap;
+}
+.foot .k{color:var(--ink); font-weight:700;}
+.foot .r{margin-left:auto; color:#8a8a8a; overflow:hidden; text-overflow:ellipsis;}
+.foot .modehint{display:none;}
+.foot .ponly{display:none;}
+.inspector .ph .ponly{display:none;}
+body[data-mode="graph"] .foot .modehint{display:inline; color:var(--orange); font-weight:700;}
+@media (max-width:980px), (orientation:portrait){
+  .foot .ponly{display:none;}
+  .inspector .ph .ponly{display:inline;}
+}
+
+/* ============================================================
+   PORTRAIT / NARROW  (744×1133 · phone)
+   ============================================================ */
+@media (max-width:980px), (orientation:portrait){
+  body{overflow:auto; height:auto; min-height:100vh; min-height:100dvh;}
+  .topbar{
+    flex:0 0 auto; height:auto; min-height:52px;
+    padding:8px 12px; flex-wrap:wrap; gap:8px;
+  }
+  .brand{font-size:9px; order:1;}
+  .topbar h1{font-size:13px; margin-left:4px; flex:1 1 auto; order:2;}
+  .modes{width:100%; overflow-x:auto; gap:4px; padding-bottom:1px; order:3;}
+  .mode{height:38px; padding:0 9px; font-size:10.5px; flex:0 0 auto;}
+  main{display:block;}
+  .view.on{display:block;}
+  .compare{display:block; height:auto;}
+  .col{display:block; height:auto;}
+  .chead{padding:10px 14px 8px; border-bottom:2px solid var(--ink);}
+  .chead h2{font-size:22px;}
+  .chead .meta{font-size:9px;}
+  .chead .sub2{font-size:10.5px; white-space:normal;}
+  .axis{display:flex; align-items:center; gap:10px; padding:8px 14px; border-left:0; border-right:0; border-top:2px solid var(--ink); border-bottom:2px solid var(--ink);}
+  .axhead{flex-direction:row; gap:8px; padding:0;}
+  .swapbtn{width:auto; padding:0 14px;}
+  .a-cap{display:none;}
+  .axis .lab{display:none;}
+  .row{padding:12px 14px; overflow:visible;}
+  .row + .row{border-top:1px solid var(--line);}
+  .row::before{
+    content:attr(data-label);
+    font-family:var(--mono); font-size:8px; letter-spacing:.08em; color:#9a9a9a;
+    margin-bottom:4px; display:block;
+  }
+  .row[data-k="x"]{border-top:2px solid var(--ink); padding:12px 14px;}
+  .row[data-k="x"]::before{color:var(--orange);}
+  .lead{font-size:16.5px;}
+  .sub{font-size:12px;}
+  .chip{font-size:11.5px;}
+  .row[data-k="x"] .lead{font-size:15px;}
+  .tlwrap{height:auto;}
+  .tlbar{height:auto; flex-wrap:wrap; padding:8px 12px; gap:8px;}
+  .tlscroll{overflow:auto;}
+  table.tl{min-width:720px;}
+  table.tl th{position:static;}
+  .graphwrap{display:block; height:auto;}
+  .gscroll{overflow-x:auto; -webkit-overflow-scrolling:touch; border-bottom:2px solid var(--ink);}
+  .stage{min-width:1010px; height:520px;}
+  .inspector{grid-template-columns:1fr; min-height:0; }
+  .inspector .ph{flex-wrap:wrap; padding:12px 14px; gap:8px;}
+  .i-id{border-right:0; border-bottom:2px solid var(--ink); padding:10px 14px;}
+  .i-mid{padding:10px 14px;}
+  .i-act{border-left:0; border-top:2px solid var(--ink); flex-direction:row;}
+  .cmpbtn{flex:1;}
+  .foot{display:none;}
+}
+@media (prefers-reduced-motion: reduce){
+  *{transition:none !important; animation:none !important;}
+}
+</style>
+</head>
+<body data-mode="compare">
+
+<header class="topbar">
+  <div class="brand"><b>PA-08</b><span class="sl">//</span><span class="tt">20 THEORIES</span></div>
+  <h1>행정학 접근법 비교 매트릭스</h1>
+  <nav class="modes" role="tablist" aria-label="보기 모드">
+    <button class="mode" role="tab" data-mode="compare" aria-selected="true">1:1 비교</button>
+    <button class="mode" role="tab" data-mode="timeline" aria-selected="false">연도별 타임라인</button>
+    <button class="mode" role="tab" data-mode="graph" aria-selected="false">계보 · 관계도</button>
+    <button class="mode examtoggle" id="examBtn" aria-pressed="false" title="01~05 행을 톤다운하고 06 시험 포인트와 핵심 키워드만 부각"><span class="dot"></span>시험 빈출만</button>
+  </nav>
+</header>
+
+<main>
+  <!-- 1:1 -->
+  <section class="view on" id="view-compare" role="tabpanel" aria-label="1:1 비교">
+    <div class="compare" id="compare"></div>
+  </section>
+
+  <!-- TIMELINE -->
+  <section class="view" id="view-timeline" role="tabpanel" aria-label="연도별 타임라인">
+    <div class="tlwrap">
+      <div class="tlbar">
+        <span class="hint">행을 누르면 <b>선택한 칸</b>에 들어가 1:1 비교로 이동합니다</span>
+        <div class="tlseg" role="group" aria-label="행 선택 시 넣을 칸">
+          <button class="on" data-slot="A">행 → A</button>
+          <button data-slot="B">행 → B</button>
+        </div>
+      </div>
+      <div class="tlscroll">
+        <table class="tl">
+          <colgroup><col style="width:94px"><col style="width:186px"><col><col style="width:168px"><col style="width:96px"></colgroup>
+          <thead>
+            <tr><th>연대</th><th>이론</th><th>주요 내용</th><th>학자</th><th style="text-align:right">비교</th></tr>
+          </thead>
+          <tbody id="tlbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- GRAPH -->
+  <section class="view" id="view-graph" role="tabpanel" aria-label="계보 관계도">
+    <div class="graphwrap">
+      <div class="gscroll">
+        <div class="stage" id="stage">
+          <div class="eraband" id="eraband" aria-hidden="true"></div>
+          <svg id="edges" aria-hidden="true"></svg>
+        </div>
+      </div>
+      <div class="inspector" id="inspector">
+        <div class="ph">
+          <b>계보 관계도</b>
+          <span>이론 노드를 탭하면 등장 배경과 비판·계승 관계가 표시됩니다.<span class="ponly"> 가로로 밀어 전체 연대를 볼 수 있습니다.</span></span>
+          <span class="lg"><span class="sw"></span>계승·영향</span>
+          <span class="lg"><span class="sw o"></span>비판·반발</span>
+        </div>
+        <div class="ibody">
+          <div class="i-id">
+            <div class="i-meta"></div>
+            <div class="i-name"></div>
+            <div class="i-era"></div>
+          </div>
+          <div class="i-mid">
+            <div class="i-birth"></div>
+            <div class="relrow pre"></div>
+            <div class="relrow post"></div>
+          </div>
+          <div class="i-act">
+            <button class="cmpbtn a" data-slot="A">→ A로 비교</button>
+            <button class="cmpbtn b" data-slot="B">→ B로 비교</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span><span class="k">←/→</span> 이론 A</span>
+  <span><span class="k">A/D</span> 이론 B</span>
+  <span><span class="k">S</span> 좌우 스왑</span>
+  <span><span class="k">TAB</span> 모드 전환</span>
+  <span class="modehint" id="modehint">· 노드 탭 = 관계 보기 · ESC 선택 해제</span>
+  <span class="r">PA-08 · OFFLINE SINGLE FILE · iPad mini 6 1133×744</span>
+</footer>
+
+<script>
+'use strict';
+
+/* ============================================================
+   DATA — 20 approaches (교재 8장 요약 표 + 9급 행정학 기준)
+   ============================================================ */
+var THEORIES = [
+{ no:1, name:'역사적 접근', abbr:'', era:'19세기 말', sch:'—',
+  who:'유럽 행정학 전통', tags:'역사주의 · 발생론적 방법',
+  summary:'사례연구 · 발생론적 설명',
+  birth:'행정을 역사적 산물로 보고 제도의 발생·변천을 사례연구로 설명하려 한 최초의 접근법.',
+  p:{h:'행정은 역사적 산물 — 발생과 변천을 추적', s:'현재의 제도를 과거로 거슬러 설명하는 발생론적 이해'},
+  k:[{t:'사례연구',o:1},{t:'발생론적 설명',o:1},{t:'역사주의'},{t:'시대구분'},{t:'문헌·사료'}],
+  e:{h:'역사주의 · 인문학적 방법', s:'사료·문헌 중심의 질적 서술, 개별 사례의 맥락 이해'},
+  v:{h:'제도의 유래와 맥락 이해', s:'행정현상을 시간의 흐름 속에서 설명, 보편이론 추구는 아님'},
+  l:{h:'서술적 연구에 머물러 일반화 미흡', s:'예측력·이론화 부족, 처방적 대안 제시가 어려움'},
+  x:{h:'발생론적 설명·사례연구 = 역사적 접근', s:'법률·제도적 접근(공식 절차·제도)과 혼동 주의. 접근법 발전의 첫 단계로 제시'} },
+
+{ no:2, name:'법률·제도적 접근', abbr:'', era:'19세기 말', sch:'—',
+  who:'Wilson · Goodnow', tags:'법학적 전통 · 정치행정이원론',
+  summary:'공식적인 절차나 제도 연구',
+  birth:'행정을 법규의 집행으로 보고 법·조직·절차 등 공식적 제도를 연구하는 전통적 접근.',
+  p:{h:'행정 = 법의 집행, 공식적 제도 연구', s:'법규·조직·절차 등 공식적 측면을 연구 대상으로 삼음'},
+  k:[{t:'공식적 절차·제도',o:1},{t:'법규 중심',o:1},{t:'형식적 합법성'},{t:'정치·행정이원론'},{t:'조직·기구 분석'}],
+  e:{h:'법학적 · 형식적 방법', s:'성문 법규와 조직표 분석, 행정을 법의 집행으로 규정'},
+  v:{h:'합법성 · 절차적 정당성', s:'법규 준수와 통제, 제도·기구의 정비'},
+  l:{h:'실제 행정행태와 환경을 놓침', s:'행정을 법의 집행으로 협소화, 비공식·인간적 측면 간과'},
+  x:{h:'행정 = 법의 집행 행정관', s:'Wilson·Goodnow의 정치·행정이원론과 결합. 행태론(실제 행태 연구)과 구분'} },
+
+{ no:3, name:'과학적 관리론', abbr:'', era:'1911년', sch:'Taylor',
+  who:'Taylor', tags:'능률주의 · 관리과정론',
+  summary:'시간동작 연구 · 성과급',
+  birth:'능률 향상을 위해 공장의 관리 기법을 정부에 적용, 1911년 Taylor가 「과학적 관리의 원리」로 체계화.',
+  p:{h:'능률 추구 — 관리과정으로서의 행정', s:'공장 관리의 원리를 정부에 적용, 최소 비용·최대 효과'},
+  k:[{t:'시간동작 연구',o:1},{t:'성과급',o:1},{t:'능률성'},{t:'표준화·과학적 선발'},{t:'과업관리'}],
+  e:{h:'합리적·경제적 인간관 (호모 파베르)', s:'관찰·실험의 실증적 방법, 보편적 관리원리 추구'},
+  v:{h:'능률성 · 경제성 최우선', s:'표준화·전문화·계층제, 통제와 감독 중심'},
+  l:{h:'기계적 인간관 — 심리·사회적 측면 무시', s:'민주성·형평성 경시, 환경과 조직 내 인간관계 간과'},
+  x:{h:'Taylor = 1911년, 핵심은 능률성', s:'시간동작연구·성과급은 과학적 관리론. 인간관계론과 뒤바꾼 선지 주의'} },
+
+{ no:4, name:'인간관계론', abbr:'', era:'1924년', sch:'Mayo, Roethlisberger',
+  who:'Mayo · Roethlisberger', tags:'인간관계 · 사회적 인간관',
+  summary:'사회적·심리적 욕구 · 비공식집단',
+  birth:'과학적 관리론의 기계적 인간관을 보완하며, 1924년 호손실험을 계기로 등장.',
+  p:{h:'능률에서 인간으로 — 사회적·심리적 존재', s:'비공식집단과 만족·사기가 생산성에 영향을 준다고 봄'},
+  k:[{t:'사회적·심리적 욕구',o:1},{t:'비공식집단',o:1},{t:'호손실험'},{t:'만족·사기'},{t:'민주적 리더십'}],
+  e:{h:'사회적 인간관 (호모 소시우스)', s:'심리학·사회학적 실험, Mayo의 호손실험에서 출발'},
+  v:{h:'만족 · 사기 · 협동', s:'비공식조직 중시, 참여·의사소통·인간관계 훈련'},
+  l:{h:'만족–생산성의 인과관계 불명확', s:'환경·구조적 요인 무시, 지나친 심리주의'},
+  x:{h:'호손실험(1924) = Mayo · Roethlisberger', s:'경제적 인간 → 사회적 인간 전환점. 능률이라는 목표 자체는 유지'} },
+
+{ no:5, name:'행태론', abbr:'', era:'1947년', sch:'Barnard, Simon',
+  who:'Barnard · Simon', tags:'행태주의 · 논리실증',
+  summary:'의사결정행태 · 이론정립 · 논리실증주의',
+  birth:'제도·법규 중심 연구와 규범적 접근을 비판하고, 1947년 Simon이 논리실증주의에 기대어 실제 행태를 과학화.',
+  p:{h:'제도·규범이 아닌 실제 행태를 과학적으로', s:'의사결정하는 인간의 행동을 경험적으로 분석해 이론 정립'},
+  k:[{t:'의사결정행태',o:1},{t:'논리실증주의',o:1},{t:'가치–사실 분리'},{t:'계량화'},{t:'이론정립'}],
+  e:{h:'논리실증주의 · 가치중립', s:'경험적·계량적 방법, 사실과 가치를 분리해 검증 가능한 명제 추구'},
+  v:{h:'설명·예측 가능한 일반이론', s:'엄밀성·과학성, 연구기법의 정교화'},
+  l:{h:'가치·규범 외면으로 적실성 저하', s:'지나친 계량화·기법 편중, 현실 문제 해결과 유리'},
+  x:{h:'1947 Simon 「행정행태론」', s:'Barnard(1938 「경영자의 역할」)와 함께. 가치–사실 분리가 행태론의 표지'} },
+
+{ no:6, name:'생태론', abbr:'', era:'1950년대', sch:'Gaus, Selznick',
+  who:'Gaus · Selznick', tags:'생태적 접근 · 환경론',
+  summary:'환경 고려 · 행정은 종속변수',
+  birth:'행태론의 폐쇄성을 넘어 행정을 환경과의 관계에서 이해하려는 생태적 관점으로 등장.',
+  p:{h:'행정은 환경에 적응하는 종속변수', s:'환경과의 관계 속에서 행정을 이해하는 개방적 시각'},
+  k:[{t:'환경 고려',o:1},{t:'행정 = 종속변수',o:1},{t:'문화·역사적 맥락'},{t:'적응'},{t:'비교 연구'}],
+  e:{h:'문화인류학적 · 환경론적 접근', s:'사회·문화·역사적 조건을 변수로, 행정을 환경의 함수로 파악'},
+  v:{h:'환경 적응성 · 현실 적합성', s:'행정을 사회 전체 속에 위치시켜 설명, 비교연구의 토대'},
+  l:{h:'환경결정론에 치우침', s:'행정의 독자성·능동성 과소평가, 이론화 미흡'},
+  x:{h:'행정 = 종속변수 → 생태론 (Gaus)', s:'체제론은 투입-전환-산출-환류의 균형·환류를 강조해 구분'} },
+
+{ no:7, name:'체제론', abbr:'', era:'1950년대', sch:'Easton, Sharkansky',
+  who:'Easton · Sharkansky', tags:'체제이론 · 균형',
+  summary:'균형이론 · 투입-전환-산출-환류',
+  birth:'일반체제이론을 행정에 적용해, 행정을 환경과 상호작용하는 하나의 체제로 통합적으로 설명.',
+  p:{h:'행정 = 환경과 상호작용하는 하나의 체제', s:'투입-전환-산출-환류의 순환으로 행정을 통합적으로 설명'},
+  k:[{t:'투입-전환-산출-환류',o:1},{t:'균형이론',o:1},{t:'개방체제'},{t:'구조·기능'},{t:'피드백'}],
+  e:{h:'일반체제이론 · 구조기능주의', s:'전체와 부분의 관계를 기능적으로 분석, 환경과의 교환 중시'},
+  v:{h:'체제의 균형 · 유지 · 적응', s:'구조와 기능의 통합적 이해, 정책과정 분석틀 제공'},
+  l:{h:'추상성·보수성 — 갈등과 변동 소홀', s:'가치 문제 외면, 실증적 검증 곤란'},
+  x:{h:'Easton · Sharkansky (1950년대)', s:'투입-전환-산출-환류 = 체제론. 생태론(환경·종속변수)과 짝지어 출제'} },
+
+{ no:8, name:'비교행정', abbr:'', era:'1950년대', sch:'Riggs, Heady',
+  who:'Riggs · Heady', tags:'비교행정 · 일반이론',
+  summary:'일반이론 추구 · 선진국 우월주의',
+  birth:'행정학의 보편이론을 세우려 1950년대 국가 간 비교연구가 활발해졌으나, 선진국 편향으로 한계에 부딪힘.',
+  p:{h:'여러 나라 행정을 비교해 일반이론을', s:'국가 간 비교로 보편적 명제를 검증하려는 시도'},
+  k:[{t:'일반이론 추구',o:1},{t:'선진국 우월주의',o:1},{t:'비교·검증'},{t:'생태적 접근'},{t:'형식적 접근 비판'}],
+  e:{h:'경험적 · 비교연구', s:'형식적·법률적 접근을 비판, 생태적 접근과 결합'},
+  v:{h:'보편성 · 이론 정립', s:'다국가 사례 비교로 가설 검증, 행정의 과학화'},
+  l:{h:'선진국 우월주의 (문화편향)', s:'이론 정립 실패, 비교 기준·자료의 문제, 개발도상국 분석 부적합'},
+  x:{h:'Riggs · Heady, 선진국 우월주의', s:'이 비판이 발전행정 등장의 배경. Riggs의 프리즘 모형이 대표'} },
+
+{ no:9, name:'발전행정', abbr:'', era:'1960년대', sch:'Esman, Weidner',
+  who:'Esman · Weidner', tags:'발전행정 · 기관형성',
+  summary:'국가 주도형 발전 · 기관형성',
+  birth:'비교행정이 개발도상국의 현실을 설명하지 못하자, 1960년대 발전을 위한 실천적 행정론으로 등장.',
+  p:{h:'행정을 국가 발전의 도구로', s:'개발도상국의 발전을 촉진하는 능동적·처방적 행정'},
+  k:[{t:'국가 주도형 발전',o:1},{t:'기관형성',o:1},{t:'정치발전'},{t:'계획·동원'},{t:'행정=독립변수'}],
+  e:{h:'실천적 · 처방적 접근', s:'비교행정의 반성에서 출발, 발전론·계획이론에 기반'},
+  v:{h:'발전 · 성장 · 계획', s:'계획·조정·자원동원, 기관과 제도의 형성'},
+  l:{h:'성장·자본 중심의 편향', s:'민주성·형평성 경시, 문화 특수성 무시'},
+  x:{h:'Esman(기관형성) · Weidner', s:'선진국 우월주의 비판에 대한 반작용. 행정을 발전의 독립변수로 보는 점이 생태론과 반대'} },
+
+{ no:10, name:'후기행태주의', abbr:'', era:'1960~70년대', sch:'Easton',
+  who:'Easton', tags:'후기행태주의 · 적실성',
+  summary:'적실성(현실 적합성)과 실천',
+  birth:'행태론이 가치와 현실 문제를 외면한다는 비판 속에, 1960년대 후반 Easton이 적실성을 앞세워 등장.',
+  p:{h:'행태론의 과학성 + 적실성 회복', s:'엄밀성은 인정하되 현실 문제 해결과 가치 문제로 눈을 돌림'},
+  k:[{t:'적실성(현실 적합성)',o:1},{t:'실천·처방',o:1},{t:'가치문제 관심'},{t:'사회문제 해결'}],
+  e:{h:'계량적 방법 + 가치·규범 수용', s:'가치–사실의 이분법을 완화, Easton의 새로운 혁명(1969)'},
+  v:{h:'현실 적실성 · 정책 처방', s:'사회문제 해결과 사회적 책임 강조'},
+  l:{h:'방법론적 엄밀성 약화 우려', s:'이론 체계화 미흡, 실천성 확보 곤란'},
+  x:{h:'적실성 = 후기행태주의', s:'행태론(가치–사실 분리·이론정립)과 적실성·실천으로 갈라 놓는 선지가 단골'} },
+
+{ no:11, name:'신행정학', abbr:'', era:'1960~70년대', sch:'Waldo, Frederickson',
+  who:'Waldo · Frederickson', tags:'신행정학 · 형평성',
+  summary:'가치 중시 · 형평성 · 고객 지향적 행정',
+  birth:'1968년 Minnowbrook 회의를 계기로, 전통행정학·행태론의 가치 중립을 비판하며 등장.',
+  p:{h:'가치·형평성의 회복, 고객 지향 행정', s:'소외계층을 위한 사회적 형평성과 민주성을 추구'},
+  k:[{t:'가치 중시',o:1},{t:'형평성',o:1},{t:'고객 지향'},{t:'반관료제'},{t:'옹호행정'}],
+  e:{h:'규범적 · 가치론적 접근', s:'논리실증주의 비판, 현상학·비판이론의 영향'},
+  v:{h:'사회적 형평성 · 민주성', s:'소외계층 옹호(대변), 시민 참여와 탈관료제'},
+  l:{h:'이론과 방법론이 빈약', s:'규범적 주장에 그침, 실천전략·정체성 미비'},
+  x:{h:'Waldo(1968 Minnowbrook) · Frederickson', s:'NPS(Denhardt, 2000)와 혼동 금지. 신행정학의 표지는 사회적 형평성'} },
+
+{ no:12, name:'현상학·행위이론', abbr:'', era:'1960~70년대', sch:'Husserl, Harmon',
+  who:'Husserl · Harmon', tags:'현상학 · 행위이론',
+  summary:'직관적 포착 · 상호작용 · 간주관성',
+  birth:'행태론의 논리실증주의와 객관주의를 비판하며, 행위자의 주관적 의미를 이해하려는 흐름으로 등장.',
+  p:{h:'행위자의 주관적 의미세계를 이해', s:'실증주의를 넘어 직관적으로 행위의 의미를 포착'},
+  k:[{t:'직관적 포착',o:1},{t:'상호작용·간주관성',o:1},{t:'생활세계'},{t:'해석·이해'}],
+  e:{h:'현상학(Husserl) · 상징적 상호작용론', s:'주관적 의미와 맥락 중시, 해석적·질적 방법'},
+  v:{h:'이해 · 공감 · 의미의 회복', s:'대화와 참여, 행위자 관점에서의 설명'},
+  l:{h:'주관성에 치우쳐 검증 곤란', s:'일반화 어려움, 처방적 대안 미흡'},
+  x:{h:'간주관성·직관적 포착 = 현상학', s:'Harmon의 행위이론. 비판적 자기성찰은 비판이론으로 갈라 놓는 선지 주의'} },
+
+{ no:13, name:'비판이론', abbr:'', era:'1960~70년대', sch:'Habermas, Denhardt',
+  who:'Habermas · Denhardt', tags:'비판이론 · 해방',
+  summary:'소외 현상 극복 · 비판적 자기 성찰',
+  birth:'도구적 이성과 관료제의 지배를 비판하며, 프랑크푸르트학파의 이론이 행정학에 도입.',
+  p:{h:'도구적 합리성 비판, 소외 극복', s:'이성의 비판적 사용으로 해방과 자율을 지향'},
+  k:[{t:'소외 현상 극복',o:1},{t:'비판적 자기성찰',o:1},{t:'도구적 이성 비판'},{t:'의사소통'}],
+  e:{h:'프랑크푸르트학파 (Habermas)', s:'실증주의·기술적 이성 비판, 변증법적·해석적 방법'},
+  v:{h:'해방 · 자율 · 의사소통적 합리성', s:'비판적 성찰, 담론·숙의를 통한 합의'},
+  l:{h:'추상적·규범적, 대안 미흡', s:'실천적 처방과 검증 부족, 관료제 비판에 머묾'},
+  x:{h:'Habermas · Denhardt', s:'소외 극복·비판적 자기성찰은 비판이론, 간주관성은 현상학으로 구분'} },
+
+{ no:14, name:'공공선택이론', abbr:'', era:'1970~90년대', sch:'Buchanan, Ostrom',
+  who:'Buchanan · Ostrom', tags:'공공선택 · 신정치경제학',
+  summary:'비시장경제학(신정치경제학) · 정부실패 인식',
+  birth:'정부 역할 확대의 실패를 인식하며, 정치·행정을 시장처럼 분석하는 신정치경제학으로 등장.',
+  p:{h:'정치·행정을 시장처럼 분석', s:'합리적 경제인의 교환 관계로 공공부문을 설명'},
+  k:[{t:'비시장경제학',o:1},{t:'정부실패',o:1},{t:'방법론적 개인주의'},{t:'공공재·무임승차'}],
+  e:{h:'경제학적 · 연역적 방법', s:'합리적 선택과 방법론적 개인주의, 공리주의적 인간관'},
+  v:{h:'효율 · 선택 · 최소정부', s:'시장화·민영화·경쟁, 분권과 선택권 확대'},
+  l:{h:'공익·규범적 가치 무시', s:'이타성·공공정신 간과, 지나친 시장 신봉'},
+  x:{h:'Buchanan · Ostrom, 정부실패', s:'정부실패를 체계화해 NPM의 이론적 기초가 됨. 시장실패와 뒤바꾼 선지 주의'} },
+
+{ no:15, name:'신제도론', abbr:'', era:'1970~90년대', sch:'Williamson, Ostrom',
+  who:'Williamson · Ostrom', tags:'신제도론 · 제도주의',
+  summary:'제도와 행위자 · 제도와 제도 간 관계',
+  birth:'행태론이 제도를 무시했다는 반성 속에, 제도가 행위자를 제약하고 다시 형성된다는 관점으로 부상.',
+  p:{h:'제도와 행위자의 상호관계', s:'제도가 행위자를, 행위자가 제도를 다시 형성'},
+  k:[{t:'제도와 행위자',o:1},{t:'제도 간 관계',o:1},{t:'경로의존성'},{t:'제도적 동형화'}],
+  e:{h:'역사적·사회학적·합리적 선택 신제도론', s:'제도의 설명력 회복, 맥락과 제약을 강조'},
+  v:{h:'제도의 설명력 회복', s:'제도 설계와 변화 분석, 제도 간 상호작용'},
+  l:{h:'이론의 분절 · 복잡성', s:'통합된 분석틀 미비, 변수 과다'},
+  x:{h:'행태론(개인 행태) ↔ 신제도론(제도)', s:'Ostrom은 공공선택·신제도론에 모두 등장하므로 시대와 맥락으로 구분'} },
+
+{ no:16, name:'신공공관리론', abbr:'NPM', era:'1970~90년대', sch:'Osborne & Gaebler',
+  who:'Osborne & Gaebler', tags:'신공공관리 · 시장주의',
+  summary:'민간경영 기법 및 시장 기법 도입',
+  birth:'정부실패와 관료제 비판 속에, 민간 경영기법과 시장 원리로 정부를 기업가적으로 재편하려는 흐름.',
+  p:{h:'정부실패 극복을 위한 기업가적 정부', s:'방향잡기(노젓기 X)에 집중, 집행은 시장·민간에 위탁'},
+  k:[{t:'민간경영·시장기법 도입',o:1},{t:'경쟁·성과급'},{t:'작은 정부'},{t:'고객(Customer)'},{t:'방향잡기'}],
+  e:{h:'신자유주의 · 공공선택이론', s:'합리적·경제적 인간관, 시장주의와 관리주의'},
+  v:{h:'능률성·효과성·성과(Output)', s:'분권화·성과계약·바우처, 시장 원리 적용'},
+  l:{h:'공공성·형평성 약화, 책임성 결여', s:'시민을 수동적 소비자로 축소, 부서 간 협력 곤란'},
+  x:{h:'방향잡기(Steering) = NPM, 노젓기 X', s:'정부의 봉사 기능 중시는 NPS(섬기기). 고객(Customer)도 NPM의 표지'} },
+
+{ no:17, name:'뉴거버넌스론', abbr:'', era:'1970~90년대', sch:'Peters, Rhodes',
+  who:'Peters · Rhodes', tags:'뉴거버넌스 · 네트워크',
+  summary:'정부·기업·시민사회의 협력',
+  birth:'시장 중심 NPM의 한계를 보완하며, 정부·기업·시민사회가 함께 통치하는 네트워크 시대를 설명.',
+  p:{h:'정부 혼자 통치하지 않는다', s:'정부·기업·시민사회의 협력적 네트워크 통치'},
+  k:[{t:'정부·기업·시민사회 협력',o:1},{t:'네트워크',o:1},{t:'수평성·분권'},{t:'신뢰·파트너십'}],
+  e:{h:'조직이론 · 네트워크 이론', s:'정부와 사회의 관계 재정립, 다원적 거버넌스'},
+  v:{h:'협력 · 조정 · 신뢰', s:'네트워크·파트너십·공동생산, 탈관료제'},
+  l:{h:'책임성·통제의 불명확', s:'조정 비용과 경계 문제, 공익 책임 소재 모호'},
+  x:{h:'Peters · Rhodes, 정부·기업·시민사회 협력', s:'NPM(시장·경쟁)과 구분. 뉴거버넌스의 표지는 네트워크·협력'} },
+
+{ no:18, name:'신공공서비스론', abbr:'NPS', era:'1970~90년대', sch:'Denhardt',
+  who:'Denhardt', tags:'신공공서비스 · 민주적 시민권',
+  summary:'정부의 서비스(봉사) 기능 중시',
+  birth:'NPM의 시장주의·고객주의를 비판하며, 2000년 Denhardt 부부가 민주적 가치를 앞세워 제시.',
+  p:{h:'시민에 대한 봉사(Service)', s:'시민은 고객이 아니라 공동의 주인, 정부는 섬기는 역할'},
+  k:[{t:'봉사 기능 중시',o:1},{t:'담론·대화'},{t:'시민(Citizen)'},{t:'공공성·민주성'},{t:'섬기기'}],
+  e:{h:'민주적 시민권 · 인간존엄', s:'현상학·비판이론·포스트모더니즘 기반, 대화적 방법'},
+  v:{h:'민주성 · 형평성 · 공익', s:'협력적·민주적 행정, 시민 참여와 공동생산'},
+  l:{h:'이상주의적 · 규범적 성격', s:'관리·효율의 수단 부족, 성과·책임 메커니즘 약함'},
+  x:{h:'섬기기(Serving) = NPS, 노젓기 아님', s:'NPM(방향잡기·고객)과 대비. Denhardt 부부(2000)가 대표'} },
+
+{ no:19, name:'혼돈이론', abbr:'', era:'1980년대~', sch:'—',
+  who:'복잡계 과학', tags:'혼돈이론 · 비선형',
+  summary:'나비효과 · 질적 연구 · 자생적 학습',
+  birth:'예측 불가능한 복잡성을 설명하려 1980년대 자연과학의 혼돈이론이 행정학에 도입.',
+  p:{h:'비선형 세계, 질서는 스스로 창발', s:'작은 차이가 큰 결과를 낳고 예측은 원천적으로 불가능'},
+  k:[{t:'나비효과',o:1},{t:'질적 연구',o:1},{t:'자생적 학습'},{t:'비선형·불확실성'}],
+  e:{h:'복잡계 과학 · 질적 접근', s:'비선형·비예측성, 스스로 조직화하는 질서를 가정'},
+  v:{h:'적응 · 학습 · 유연성', s:'자생적 질서와 학습조직, 통제 최소화'},
+  l:{h:'예측·처방이 곤란', s:'인과관계 불명확, 행정 적용의 실효성 논란'},
+  x:{h:'나비효과·자생적 학습 = 혼돈이론', s:'포스트모더니즘(해체·담론)과 구분. 1980년대 이후 접근'} },
+
+{ no:20, name:'포스트모더니즘', abbr:'', era:'1980년대~', sch:'Farmer, Fox & Miller',
+  who:'Farmer · Fox & Miller', tags:'포스트모더니즘 · 해체',
+  summary:'상상·해체·영역해체·타자성 / 담론이론·심의민주주의',
+  birth:'탈근대의 다원성을 반영해, 보편적 합리성과 거대담론을 해체하고 타자성에 주목.',
+  p:{h:'거대담론 해체, 타자성에 주목', s:'보편적 합리성을 의심하고 언어·담론의 다원성을 강조'},
+  k:[{t:'상상·해체·영역해체·타자성',o:1},{t:'담론이론·심의민주주의',o:1},{t:'다원성'},{t:'언어·기호'}],
+  e:{h:'포스트구조주의 · 후기현대주의', s:'언어·담론 중심, 반실증주의·해체적 방법'},
+  v:{h:'다원성 · 타자성 · 차이', s:'담론과 심의민주주의, 영역해체'},
+  l:{h:'상대주의·허무주의의 위험', s:'대안 프로그램 미흡, 비판에 머묾'},
+  x:{h:'상상·해체·영역해체·타자성 4종 세트', s:'Farmer · Fox & Miller. 담론이론·심의민주주의가 함께 묶여 출제'} }
+];
+
+/* 관계도 엣지: [from, to, kind, label]  inh=계승·영향 / crit=비판·반발 */
+var EDGES = [
+  [1,3,'inh','발생적 이해의 토대'],
+  [2,3,'crit','법규·제도 중심 탈피'],
+  [3,4,'crit','기계적 인간관 비판'],
+  [3,5,'inh','과학적·가치중립 실증'],
+  [4,5,'inh','행태의 경험적 연구'],
+  [5,6,'inh','폐쇄성 극복·환경'],
+  [5,7,'inh','개방체제·상호작용'],
+  [5,8,'inh','비교·검증의 확장'],
+  [6,9,'crit','정태성 비판'],
+  [8,9,'crit','선진국 편향 비판'],
+  [5,10,'crit','적실성·가치 배제'],
+  [5,11,'crit','가치·규범 외면'],
+  [5,12,'crit','논리실증·객관주의'],
+  [5,13,'crit','도구적 이성 비판'],
+  [10,11,'inh','적실성·실천 강화'],
+  [9,14,'crit','정부실패·관료제 비판'],
+  [14,15,'inh','제도·규칙으로 확장'],
+  [14,16,'inh','시장·경쟁 원리'],
+  [15,16,'inh','신제도경제학'],
+  [16,17,'crit','시장만능 비판'],
+  [16,18,'crit','공익·민주성 약화'],
+  [7,19,'inh','복잡계·비선형'],
+  [13,20,'inh','탈근대·담론']
+];
+
+var GRAPH_COLS = [
+  {era:'19세기 말', items:[1,2]},
+  {era:'1911', items:[3]},
+  {era:'1924', items:[4]},
+  {era:'1947', items:[5]},
+  {era:'1950년대', items:[6,7,8]},
+  {era:'1960년대', items:[9]},
+  {era:'1960~70년대', items:[10,11,12,13]},
+  {era:'1970~90년대', items:[14,15,16,17,18]},
+  {era:'1980년대~', items:[19,20]}
+];
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+var $ = function(s, r){ return (r||document).querySelector(s); };
+var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+var pad2 = function(n){ return (n<10?'0':'')+n; };
+var mod = function(n,m){ return ((n%m)+m)%m; };
+var byNo = function(no){ return THEORIES[no-1]; };
+var state = { a:15, b:17, mode:'compare', exam:false, slot:'A', sel:null };
+
+/* ============================================================
+   1:1 COMPARE — build once, paint often
+   ============================================================ */
+var AXIS_LABELS = [
+  ['01','핵심 전제<br>행정관'],
+  ['02','핵심 키워드<br>(교재 요약)'],
+  ['03','인식론<br>이론 기반'],
+  ['04','추구 가치<br>운영 방식'],
+  ['05','한계<br>비판']
+];
+
+function colTemplate(slot){
+  var L = slot === 'a' ? 'A' : 'B';
+  return '' +
+    '<div class="chead">' +
+      '<div class="meta"></div>' +
+      '<div class="titlerow">' +
+        '<h2></h2>' +
+        '<div class="ctl">' +
+          '<button class="navb" data-nav="'+slot+'" data-dir="-1" aria-label="이론 '+L+' 이전">‹</button>' +
+          '<span class="selwrap"><select id="sel-'+slot+'" aria-label="이론 '+L+' 선택"></select></span>' +
+          '<button class="navb" data-nav="'+slot+'" data-dir="1" aria-label="이론 '+L+' 다음">›</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="sub2"></div>' +
+    '</div>' +
+    '<div class="row" data-k="p" data-label="01 핵심 전제 · 행정관"><h4 class="lead"></h4><p class="sub"></p></div>' +
+    '<div class="row" data-k="k" data-label="02 핵심 키워드 (교재 요약)"><div class="chips"></div></div>' +
+    '<div class="row" data-k="e" data-label="03 인식론 · 이론적 기반"><h4 class="lead"></h4><p class="sub"></p></div>' +
+    '<div class="row" data-k="v" data-label="04 추구 가치 · 운영 방식"><h4 class="lead"></h4><p class="sub"></p></div>' +
+    '<div class="row" data-k="l" data-label="05 한계 · 비판"><h4 class="lead"></h4><p class="sub"></p></div>' +
+    '<div class="row" data-k="x" data-label="06 시험 빈출 · 함정 포인트"><h4 class="lead"></h4><p class="sub"></p></div>';
+}
+
+function buildCompare(){
+  var cmp = $('#compare');
+  cmp.innerHTML = '';
+
+  var colA = document.createElement('div');
+  colA.className = 'col'; colA.id = 'col-a';
+  colA.innerHTML = colTemplate('a');
+  cmp.appendChild(colA);
+
+  var axis = document.createElement('div');
+  axis.className = 'axis';
+  var html = '<div class="axhead"><button class="swapbtn" id="swap" aria-label="A와 B 이론 맞바꾸기">⇄ SWAP</button><div class="a-cap">SAME CRITERIA</div></div>';
+  AXIS_LABELS.forEach(function(l){
+    html += '<div class="lab"><b>'+l[0]+'</b><span>'+l[1]+'</span></div>';
+  });
+  html += '<div class="lab examlab"><b>06 · EXAM</b><span>시험 빈출<br>함정 포인트</span></div>';
+  axis.innerHTML = html;
+  cmp.appendChild(axis);
+
+  var colB = document.createElement('div');
+  colB.className = 'col'; colB.id = 'col-b';
+  colB.innerHTML = colTemplate('b');
+  cmp.appendChild(colB);
+
+  ['a','b'].forEach(function(slot){
+    var sel = $('#sel-'+slot);
+    THEORIES.forEach(function(t, i){
+      var o = document.createElement('option');
+      o.value = String(i);
+      o.textContent = pad2(t.no) + ' ' + t.name;
+      sel.appendChild(o);
+    });
+  });
+
+  cmp.addEventListener('click', function(e){
+    var nav = e.target.closest('[data-nav]');
+    if (nav) { step(nav.getAttribute('data-nav'), parseInt(nav.getAttribute('data-dir'),10)); return; }
+    if (e.target.closest('#swap')) swap();
+  });
+  ['a','b'].forEach(function(slot){
+    $('#sel-'+slot).addEventListener('change', function(e){
+      state[slot] = parseInt(e.target.value, 10);
+      paintCompare();
+    });
+  });
+}
+
+function paintCompare(){
+  ['a','b'].forEach(function(slot){
+    var t = THEORIES[state[slot]];
+    var col = $('#col-'+slot);
+    var L = slot === 'a' ? 'THEORY A' : 'THEORY B';
+    $('.meta', col).textContent = L + ' · ' + pad2(t.no) + ' / 20 · ' + t.era;
+    $('h2', col).textContent = t.name + (t.abbr ? ' (' + t.abbr + ')' : '');
+    $('.sub2', col).textContent = t.who + ' · ' + t.tags;
+    $('#sel-'+slot, col).value = String(state[slot]);
+
+    $('[data-k="p"] .lead', col).textContent = t.p.h;
+    $('[data-k="p"] .sub', col).textContent = t.p.s;
+
+    var chips = $('[data-k="k"] .chips', col);
+    chips.innerHTML = t.k.map(function(c){
+      return '<span class="chip' + (c.o ? ' o' : '') + '">' + c.t + '</span>';
+    }).join('');
+
+    $('[data-k="e"] .lead', col).textContent = t.e.h;
+    $('[data-k="e"] .sub', col).textContent = t.e.s;
+    $('[data-k="v"] .lead', col).textContent = t.v.h;
+    $('[data-k="v"] .sub', col).textContent = t.v.s;
+    $('[data-k="l"] .lead', col).textContent = t.l.h;
+    $('[data-k="l"] .sub', col).textContent = t.l.s;
+
+    var x = $('[data-k="x"]', col);
+    $('.lead', x).innerHTML = '<span class="xk">[함정]</span> ' + t.x.h;
+    $('.sub', x).textContent = t.x.s;
+  });
+  syncTimelineMark();
+}
+
+function step(slot, dir){
+  var other = slot === 'a' ? 'b' : 'a';
+  do { state[slot] = mod(state[slot] + dir, THEORIES.length); }
+  while (state[slot] === state[other]);
+  paintCompare();
+}
+
+function swap(){
+  var t = state.a; state.a = state.b; state.b = t;
+  paintCompare();
+  flashCols();
+}
+
+function flashCols(){
+  ['#col-a','#col-b'].forEach(function(id){
+    var el = $(id);
+    el.classList.remove('flash');
+    void el.offsetWidth;
+    el.classList.add('flash');
+  });
+}
+
+/* ============================================================
+   TIMELINE
+   ============================================================ */
+function buildTimeline(){
+  var tb = $('#tlbody');
+  var html = '';
+  var i = 0;
+  while (i < THEORIES.length){
+    var era = THEORIES[i].era;
+    var group = [];
+    while (i < THEORIES.length && THEORIES[i].era === era){ group.push(THEORIES[i]); i++; }
+    group.forEach(function(t, gi){
+      html += '<tr data-i="' + (t.no-1) + '">';
+      if (gi === 0) html += '<td class="t-era" rowspan="' + group.length + '">' + era + '</td>';
+      html += '<td class="t-name"><b>' + pad2(t.no) + '</b>' + t.name + '</td>';
+      html += '<td class="t-sum">' + t.summary + '</td>';
+      html += '<td class="t-who">' + t.sch + '</td>';
+      html += '<td class="t-ab"><button class="ab" data-i="' + (t.no-1) + '" data-slot="A">A</button>' +
+              '<button class="ab" data-i="' + (t.no-1) + '" data-slot="B">B</button></td>';
+      html += '</tr>';
+    });
+  }
+  tb.innerHTML = html;
+
+  tb.addEventListener('click', function(e){
+    var b = e.target.closest('.ab');
+    if (b){ setSlot(b.getAttribute('data-slot').toLowerCase(), parseInt(b.getAttribute('data-i'),10)); return; }
+    var tr = e.target.closest('tr[data-i]');
+    if (tr) setSlot(state.slot.toLowerCase(), parseInt(tr.getAttribute('data-i'),10));
+  });
+
+  $$('.tlseg button').forEach(function(b){
+    b.addEventListener('click', function(){
+      state.slot = b.getAttribute('data-slot');
+      $$('.tlseg button').forEach(function(x){ x.classList.toggle('on', x === b); });
+    });
+  });
+}
+
+function syncTimelineMark(){
+  $$('#tlbody tr').forEach(function(tr){
+    var i = parseInt(tr.getAttribute('data-i'),10);
+    tr.classList.toggle('sel-other', i === state.a || i === state.b);
+  });
+}
+
+function setSlot(slot, idx){
+  state[slot] = idx;
+  state.mode = 'compare';
+  applyMode();
+  paintCompare();
+  flashCols();
+}
+
+/* ============================================================
+   GENEALOGY GRAPH
+   ============================================================ */
+function buildGraph(){
+  var stage = $('#stage');
+  var band = $('#eraband');
+  band.innerHTML = GRAPH_COLS.map(function(c){
+    return '<div>' + c.era + ' <i>' + pad2(c.items.length) + '</i></div>';
+  }).join('');
+
+  GRAPH_COLS.forEach(function(c){
+    var col = document.createElement('div');
+    col.className = 'gcol';
+    c.items.forEach(function(no){
+      var t = byNo(no);
+      var b = document.createElement('button');
+      b.className = 'node';
+      b.setAttribute('data-no', String(no));
+      b.setAttribute('aria-label', pad2(no) + ' ' + t.name);
+      b.innerHTML = '<b>' + pad2(no) + '</b><span>' + t.name + '</span>';
+      b.addEventListener('click', function(){ selectNode(no === state.sel ? null : no); });
+      col.appendChild(b);
+    });
+    stage.appendChild(col);
+  });
+}
+
+function nodeEl(no){ return $('.node[data-no="' + no + '"]'); }
+
+function drawEdges(){
+  var stage = $('#stage');
+  var svg = $('#edges');
+  if (!stage || !stage.clientWidth) return;
+  var base = stage.getBoundingClientRect();
+  var esc = function(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+  var items = [];
+
+  var rects = {};
+  THEORIES.forEach(function(t){
+    var el = nodeEl(t.no);
+    if (!el) return;
+    var r = el.getBoundingClientRect();
+    rects[t.no] = { x:r.left - base.left, y:r.top - base.top, w:r.width, h:r.height };
+  });
+
+  var band = $('#eraband');
+  var bandBottom = band ? band.getBoundingClientRect().bottom - base.top : 30;
+  var colOf = function(no){
+    for (var i=0;i<GRAPH_COLS.length;i++){ if (GRAPH_COLS[i].items.indexOf(no) >= 0) return i; }
+    return 0;
+  };
+  var laneCount = 0, gapCount = {};
+  var R = 7;
+  function rounded(pts){
+    if (pts.length < 3) return 'M'+pts[0][0]+','+pts[0][1]+' L'+pts[1][0]+','+pts[1][1];
+    var d = 'M' + pts[0][0] + ',' + pts[0][1];
+    for (var i=1;i<pts.length-1;i++){
+      var p0 = pts[i-1], p1 = pts[i], p2 = pts[i+1];
+      var dx1 = p1[0]-p0[0], dy1 = p1[1]-p0[1], l1 = Math.sqrt(dx1*dx1+dy1*dy1) || 1;
+      var dx2 = p2[0]-p1[0], dy2 = p2[1]-p1[1], l2 = Math.sqrt(dx2*dx2+dy2*dy2) || 1;
+      var rr = Math.min(R, l1/2, l2/2);
+      var ax = p1[0] - dx1/l1*rr, ay = p1[1] - dy1/l1*rr;
+      var bx = p1[0] + dx2/l2*rr, by = p1[1] + dy2/l2*rr;
+      d += ' L' + ax + ',' + ay + ' Q' + p1[0] + ',' + p1[1] + ' ' + bx + ',' + by;
+    }
+    var last = pts[pts.length-1];
+    return d + ' L' + last[0] + ',' + last[1];
+  }
+
+  EDGES.forEach(function(e, idx){
+    var a = rects[e[0]], b = rects[e[1]];
+    if (!a || !b) return;
+    var d, type = e[2], frac = 0.5;
+    var sameCol = Math.abs(a.x - b.x) < 1.5;
+
+    if (sameCol){
+      var colItems = GRAPH_COLS[colOf(e[0])].items;
+      var gap = colItems.indexOf(e[1]) - colItems.indexOf(e[0]);
+      if (gap === 1){
+        var sx0 = a.x + a.w/2, sy0 = a.y + a.h + 1;
+        var tx0 = b.x + b.w/2, ty0 = b.y - 2;
+        d = 'M' + sx0 + ',' + sy0 + ' C' + sx0 + ',' + (sy0+14) + ' ' + tx0 + ',' + (ty0-14) + ' ' + tx0 + ',' + ty0;
+      } else {
+        var gk = gapCount[e[0]] || 0; gapCount[e[0]] = gk + 1;
+        var cx = Math.max(3, a.x - 4 - gk*3.5);
+        var sy1 = a.y + a.h*0.7, ty1 = b.y + b.h*0.3;
+        d = rounded([[a.x, sy1],[cx, sy1],[cx, ty1],[b.x - 2, ty1]]);
+      }
+    } else {
+      var span = Math.abs(colOf(e[1]) - colOf(e[0]));
+      if (span >= 2){
+        /* 상단 버스 레인: 노드를 관통하지 않고 열 사이 빈 통로와 상단 여백으로 우회 */
+        var lane = laneCount++;
+        var laneY = bandBottom + 8 + lane*6.2;
+        var gxS = Math.max(2, a.x - 4);
+        var gxT = Math.max(2, b.x - 5);
+        var sy2 = a.y + a.h/2, ty2 = b.y + b.h/2;
+        d = rounded([[a.x - 2, sy2],[gxS, sy2],[gxS, laneY],[gxT, laneY],[gxT, ty2],[b.x - 2, ty2]]);
+        frac = 0.26 + (lane % 4) * 0.14;
+      } else {
+        var dir = b.x > a.x ? 1 : -1;
+        var x1 = dir > 0 ? a.x + a.w : a.x;
+        var y1 = a.y + a.h/2;
+        var x2 = dir > 0 ? b.x - 2 : b.x + b.w + 2;
+        var y2 = b.y + b.h/2;
+        var mx = (x1 + x2) / 2;
+        d = 'M' + x1 + ',' + y1 + ' C' + mx + ',' + y1 + ' ' + mx + ',' + y2 + ' ' + x2 + ',' + y2;
+      }
+    }
+
+    items.push({ d: d, type: type, from: e[0], to: e[1], label: e[3], frac: frac });
+  });
+
+  var defs = '<defs>' + ['b:#111111','o:#FF4D00'].map(function(pair){
+    var k = pair.split(':')[0], c = pair.split(':')[1];
+    return '<marker id="ar-' + k + '" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">' +
+           '<path d="M0,0 L10,5 L0,10 z" fill="' + c + '"/></marker>';
+  }).join('') + '</defs>';
+
+  svg.innerHTML = defs + items.map(function(it){
+    return '<path d="' + it.d + '" class="edge ' + (it.type === 'crit' ? 'crit' : 'inh') + '"' +
+           ' marker-end="url(#ar-' + (it.type === 'crit' ? 'o' : 'b') + ')"' +
+           ' data-from="' + it.from + '" data-to="' + it.to + '"/>';
+  }).join('');
+
+  var pathEls = svg.querySelectorAll('path.edge');
+  var labs = '';
+  items.forEach(function(it, i){
+    if (!pathEls[i]) return;
+    var b = rects[it.to];
+    if (!b) return;
+    /* 라벨은 항상 목표 노드의 왼쪽 위에 붙여 "무엇 때문에 생긴 이론인지"를 바로 읽게 함 */
+    var lx = b.x - 7;
+    var ly = b.y + 13;
+    labs += '<text x="' + lx + '" y="' + ly + '" text-anchor="end" class="elab ' +
+            (it.type === 'crit' ? 'crit' : '') + '" data-from="' + it.from + '" data-to="' + it.to + '">' +
+            esc(it.label) + '</text>';
+  });
+  if (labs) svg.insertAdjacentHTML('beforeend', labs);
+
+  applyHighlight();
+}
+
+function selectNode(no){
+  state.sel = no;
+  $$('.node').forEach(function(n){
+    var i = parseInt(n.getAttribute('data-no'),10);
+    n.classList.remove('on','nb','dim');
+    if (no == null) return;
+    if (i === no) n.classList.add('on');
+    else if (isNeighbor(i, no)) n.classList.add('nb');
+    else n.classList.add('dim');
+  });
+  $$('.edge').forEach(function(p){
+    p.classList.remove('off','hot');
+    var f = parseInt(p.getAttribute('data-from'),10), t = parseInt(p.getAttribute('data-to'),10);
+    if (no == null) return;
+    if (f === no || t === no) p.classList.add('hot'); else p.classList.add('off');
+  });
+  $$('.elab').forEach(function(tx){
+    var f = parseInt(tx.getAttribute('data-from'),10), t = parseInt(tx.getAttribute('data-to'),10);
+    tx.classList.toggle('show', no != null && (f === no || t === no));
+  });
+  renderInspector();
+}
+
+function isNeighbor(a, b){
+  return EDGES.some(function(e){
+    return (e[0] === a && e[1] === b) || (e[1] === a && e[0] === b);
+  });
+}
+
+function applyHighlight(){ selectNode(state.sel); }
+
+function renderInspector(){
+  var ins = $('#inspector');
+  var t = state.sel ? byNo(state.sel) : null;
+  if (!t){ ins.classList.remove('act'); return; }
+  ins.classList.add('act');
+  $('.i-meta').textContent = pad2(t.no) + ' / 20 · ' + t.era;
+  $('.i-name').textContent = t.name + (t.abbr ? ' (' + t.abbr + ')' : '');
+  $('.i-era').textContent = t.sch === '—' ? '학자 미상' : t.sch;
+  $('.i-birth').textContent = t.birth;
+
+  var pre = EDGES.filter(function(e){ return e[1] === t.no; });
+  var post = EDGES.filter(function(e){ return e[0] === t.no; });
+
+  var preBox = $('.relrow.pre', ins), postBox = $('.relrow.post', ins);
+  preBox.innerHTML = '<span class="tag">선행</span>' + (pre.length ? pre.map(function(e){
+    var s = byNo(e[0]);
+    return '<button class="rel ' + e[2] + '" data-goto="' + e[0] + '">← ' + pad2(s.no) + ' ' + s.name + ' · ' + e[3] + '</button>';
+  }).join('') : '<span class="tag" style="color:#aaa">없음</span>');
+  postBox.innerHTML = '<span class="tag">후속</span>' + (post.length ? post.map(function(e){
+    var s = byNo(e[1]);
+    return '<button class="rel ' + e[2] + '" data-goto="' + e[1] + '">→ ' + pad2(s.no) + ' ' + s.name + ' · ' + e[3] + '</button>';
+  }).join('') : '<span class="tag" style="color:#aaa">없음</span>');
+}
+
+/* ============================================================
+   MODES / GLOBAL EVENTS
+   ============================================================ */
+function applyMode(){
+  $$('.view').forEach(function(v){ v.classList.toggle('on', v.id === 'view-' + state.mode); });
+  $$('.mode[data-mode]').forEach(function(b){
+    var on = b.getAttribute('data-mode') === state.mode;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  document.body.setAttribute('data-mode', state.mode);
+
+  if (state.mode === 'graph'){
+    requestAnimationFrame(function(){ drawEdges(); });
+  }
+}
+
+function setMode(m){
+  state.mode = m;
+  applyMode();
+}
+
+function cycleMode(){
+  var order = ['compare','timeline','graph'];
+  setMode(order[(order.indexOf(state.mode) + 1) % order.length]);
+}
+
+function init(){
+  buildCompare();
+  buildTimeline();
+  buildGraph();
+  paintCompare();
+
+  $$('.mode[data-mode]').forEach(function(b){
+    b.addEventListener('click', function(){ setMode(b.getAttribute('data-mode')); });
+  });
+
+  var examBtn = $('#examBtn');
+  examBtn.addEventListener('click', function(){
+    state.exam = !state.exam;
+    document.body.classList.toggle('exam', state.exam);
+    examBtn.classList.toggle('on', state.exam);
+    examBtn.setAttribute('aria-pressed', state.exam ? 'true' : 'false');
+  });
+
+  $('#inspector').addEventListener('click', function(e){
+    var g = e.target.closest('[data-goto]');
+    if (g){ selectNode(parseInt(g.getAttribute('data-goto'),10)); return; }
+    var c = e.target.closest('.cmpbtn');
+    if (c && state.sel){
+      setSlot(c.getAttribute('data-slot').toLowerCase(), state.sel - 1);
+    }
+  });
+
+  /* graph: 빈 곳 탭 = 선택 해제 */
+  $('#stage').addEventListener('click', function(e){
+    if (!e.target.closest('.node')) selectNode(null);
+  });
+
+  var rRAF;
+  function redraw(){
+    if (state.mode !== 'graph') return;
+    cancelAnimationFrame(rRAF);
+    rRAF = requestAnimationFrame(drawEdges);
+  }
+  window.addEventListener('resize', redraw);
+  window.addEventListener('orientationchange', function(){ setTimeout(redraw, 220); });
+
+  document.addEventListener('keydown', function(e){
+    var tag = (e.target.tagName || '').toLowerCase();
+    if (tag === 'select' || tag === 'input' || tag === 'textarea' || e.target.isContentEditable) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+    var k = e.key;
+    if (k === 'Tab' && !e.shiftKey){
+      e.preventDefault();
+      cycleMode();
+      return;
+    }
+    if (k === 'ArrowLeft'){ e.preventDefault(); step('a', -1); }
+    else if (k === 'ArrowRight'){ e.preventDefault(); step('a', 1); }
+    else if (k === 'a' || k === 'A'){ e.preventDefault(); step('b', -1); }
+    else if (k === 'd' || k === 'D'){ e.preventDefault(); step('b', 1); }
+    else if (k === 's' || k === 'S'){ e.preventDefault(); swap(); }
+    else if (k === 'Escape'){ if (state.mode === 'graph') selectNode(null); }
+  });
+
+  /* 첫 진입 시 레이아웃 확정 후 엣지 1회 계산 */
+  setTimeout(function(){ if (state.mode === 'graph') drawEdges(); }, 60);
+}
+
+init();
+</script>
+</body>
+</html>
