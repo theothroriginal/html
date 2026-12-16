@@ -580,17 +580,17 @@ h1,h2,h3,h4,p{margin:0}
 .prow .pwd{font-family:var(--f-sans);font-size:11px;font-weight:700;color:var(--accent-deep);background:var(--accent-soft);border-radius:999px;padding:1px 6px}
 .prow .pdate.empty{color:var(--muted2)}
 .prow .pctl{display:flex;align-items:center;gap:5px;flex:0 0 auto;margin-left:auto}
-/* v17 — 올해기준 연도 */
-.prow .pyear{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 5px 0 8px;border-radius:999px;
-  background:var(--paper-2);border:1px solid var(--line);cursor:text;transition:border-color .16s,background .16s}
-.prow .pyear:hover{border-color:var(--accent)}
-.prow .pyear:focus-within{border-color:var(--accent);background:#fff;box-shadow:0 0 0 2px var(--accent-soft)}
+/* v18 — 올해기준 : 입력 대신 휠 피커를 여는 버튼 */
+.prow .pyear{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 6px 0 8px;border-radius:999px;
+  background:var(--paper-2);border:1px solid var(--line);cursor:pointer;transition:border-color .16s,background .16s,box-shadow .16s}
+.prow .pyear:hover{border-color:var(--accent);background:#fff}
+.prow .pyear:active,.prow .pyear.is-on{background:var(--accent-soft);border-color:var(--accent)}
+.prow .pyear:focus-visible{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
 .prow .pyear>span{font-size:9.5px;font-weight:800;letter-spacing:.01em;color:var(--muted);white-space:nowrap}
-.prow .pyear input{width:3.9em;height:20px;padding:0 2px;border:0;border-radius:6px;background:#fff;
-  font-family:var(--f-latin);font-size:11.5px;font-weight:800;color:var(--ink);text-align:center;
-  font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
-.prow .pyear input:focus{outline:none}
-.prow .pyear input::-webkit-outer-spin-button,.prow .pyear input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.prow .pyear strong{display:inline-flex;align-items:center;justify-content:center;min-width:3.4em;height:20px;padding:0 4px;
+  border-radius:6px;background:var(--paper);border:1px solid var(--line2);
+  font-family:var(--f-latin);font-size:11.5px;font-weight:800;color:var(--ink);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.prow .pyear .pcar{width:9px;height:9px;flex:0 0 auto;color:var(--muted);margin:-1px 0 0 -1px}
 .ptile.ychg{border-color:var(--accent);background:#fff;animation:ychg .62s ease}
 @keyframes ychg{0%{box-shadow:0 0 0 2px var(--accent)}70%{box-shadow:0 0 0 2px var(--accent-soft)}100%{box-shadow:0 0 0 2px transparent}}
 .prow button.edit{height:28px;padding:0 10px;border-radius:999px;background:var(--paper-2);border:1px solid var(--line);font-size:11.5px;font-weight:800;color:var(--ink2)}
@@ -853,6 +853,29 @@ body.pen-mode #toast{bottom:76px}
 .wheel:after{bottom:0;background:linear-gradient(rgba(252,250,245,0),var(--paper-2))}
 .wcol .wi{height:20px;font-size:11px}
 .wcol .wi.on{font-size:12.5px}
+
+/* v18 — 올해 기준 연도 휠 피커 : 생년월일 팝업과 같은 팔레트·감각, 1열 연도 휠 */
+.ypop{inset:38px 8px auto;max-height:calc(100% - 50px)}
+.yp-ttl{flex:1;min-width:0;text-align:center}
+.yp-ttl h4{font-size:12.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.yp-ttl p{margin-top:1px;font-size:10px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yp-sp{width:30px;height:30px;flex:0 0 auto}
+.ywrap{margin-top:8px;padding:0}
+.ywheel{grid-template-columns:1fr;height:96px}
+.ywheel .whi{left:22%;right:22%}
+.ywheel .wcol .wi{font-family:var(--f-latin);font-size:13px;font-weight:700;color:var(--muted2);letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.ywheel .wcol .wi.on{color:var(--ink);font-size:16px;font-weight:800}
+.yp-prev{min-height:15px;margin-top:6px;font-size:10.5px;font-weight:700;color:var(--muted);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yp-prev.has{color:var(--accent-deep)}
+.yp-prev b{font-weight:800;color:var(--ink)}
+.yp-foot{display:flex;align-items:center;gap:6px;margin-top:8px}
+.yp-foot button{height:31px;border-radius:999px;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;transition:border-color .16s,background .16s}
+.yp-now{flex:0 0 auto;padding:0 11px;background:var(--paper-2);border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.yp-now:hover{border-color:var(--accent);background:#fff}
+.yp-cancel{flex:1 1 auto;background:transparent;border:1px solid var(--line);color:var(--muted)}
+.yp-cancel:hover{border-color:var(--line);background:var(--paper-2);color:var(--ink2)}
+.yp-ok{flex:1 1 auto;background:var(--accent-fill);border:1px solid transparent;color:#fff}
+.yp-ok:hover{filter:brightness(1.06)}
 .fld-note{font-size:10.5px}
 
 /* ---------- 카드 뽑기 / 준비 팝업 : 같은 크기 3상태 ---------- */
@@ -1342,6 +1365,27 @@ body.pen-mode #toast{bottom:76px}
             <div class="wheel" id="wheel"></div>
           </div>
           <p class="fld-note" id="b-note"></p>
+        </div>
+      </div>
+      <!-- v18 — 올해 기준 연도 휠 피커 (같은 패널 안에서만 열린다) -->
+      <div class="bpop ypop" id="ypop" role="dialog" aria-label="올해 기준 연도">
+        <div class="bpop-head">
+          <button class="bp-x" id="y-cancel" aria-label="닫기">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+          <div class="yp-ttl"><h4>올해 기준 연도</h4><p id="y-who">나</p></div>
+          <span class="yp-sp" aria-hidden="true"></span>
+        </div>
+        <div class="bpop-body">
+          <div class="wheelwrap ywrap">
+            <div class="wheel ywheel" id="ywheel"></div>
+          </div>
+          <p class="yp-prev" id="y-prev"></p>
+          <div class="yp-foot">
+            <button type="button" class="yp-now" id="y-now">올해(2026)</button>
+            <button type="button" class="yp-cancel" id="y-cancel2">취소</button>
+            <button type="button" class="yp-ok" id="y-ok">적용</button>
+          </div>
         </div>
       </div>
     </aside>
@@ -3473,6 +3517,7 @@ function openPers() {
 function closePers() {
   $('#reading').classList.remove('pers-open');
   closeBirth();
+  closeRefYear();
   setTimeout(() => PANES.forEach(layoutPane), 300);
 }
 function closeBirth() { $('#bpop').classList.remove('on'); }
@@ -3513,10 +3558,10 @@ function renderPersons() {
           <button class="pdate ${p.birth ? '' : 'empty'}" data-pedit="${idx}">${pDateText(p)}</button>
         </div>
         <div class="pctl">
-          <label class="pyear" title="올해 카드를 계산할 기준 연도">
-            <span>올해기준</span>
-            <input type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" maxlength="4" value="${refY}" data-pyear="${idx}" aria-label="올해기준 연도">
-          </label>
+          <button type="button" class="pyear" data-pyear-btn="${idx}" title="올해 카드를 계산할 기준 연도 · 눌러서 연도 고르기" aria-haspopup="dialog" aria-label="올해기준 연도 ${refY}년, 눌러서 변경">
+            <span>올해기준</span><strong>${refY}</strong>
+            <svg class="pcar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5l6 5.5 6-5.5"/></svg>
+          </button>
           <button class="edit" data-pclear="${idx}">비우기</button>
           ${idx > 0 ? `<button class="pdel" data-pdel="${idx}" aria-label="삭제">${ICON.close}</button>` : ''}
         </div>
@@ -3529,34 +3574,135 @@ function renderPersons() {
   $$('#pers-inner [data-pedit]').forEach(el => el.onclick = () => openBirth(+el.dataset.pedit));
   $$('#pers-inner [data-pclear]').forEach(el => el.onclick = () => clearPerson(+el.dataset.pclear));
   $$('#pers-inner [data-pdel]').forEach(el => el.onclick = () => removePerson(+el.dataset.pdel));
-  bindYearInputs();
+  $$('#pers-inner [data-pyear-btn]').forEach(el => el.onclick = () => openRefYear(+el.dataset.pyearBtn));
   requestAnimationFrame(() => { if ($('#reading').classList.contains('pers-open')) fitPersons(); });
 }
 
-/* v17 — 올해기준 연도 입력 : 입력 중에는 타일만 바꿔 포커스를 잃지 않게 하고,
-   blur/change 에서 범위 밖·빈 값을 직전 유효 연도로 되돌린다. */
-function bindYearInputs() {
-  $$('#pers-inner [data-pyear]').forEach(el => {
-    const idx = +el.dataset.pyear;
-    el.value = refYearOf(PERSONS[idx]);
-    const selAll = () => { try { el.select(); } catch (e) { } };
-    el.addEventListener('focus', selAll);
-    /* 탭/클릭으로 들어와도 커서가 끝에 내려앉지 않고 연도 전체가 선택되게 (click 이후 한 번 더) */
-    el.addEventListener('click', selAll);
-    el.addEventListener('pointerup', () => setTimeout(selAll, 0));
-    el.addEventListener('input', () => {
-      let v = String(el.value == null ? '' : el.value).replace(/[^\d]/g, '');
-      if (v.length > 4) { v = v.slice(0, 4); el.value = v; }
-      if (v.length === 4) {
-        const y = +v;
-        if (y >= 1900 && y <= 2100) { PERSONS[idx].refYear = y; savePersons(); updateYearTile(idx); }
-      }
-    });
-    const norm = () => { el.value = refYearOf(PERSONS[idx]); };
-    el.addEventListener('change', norm);
-    el.addEventListener('blur', norm);
-  });
+/* v18 — 올해기준 연도 : 직접 입력 대신 휠 피커 팝업(생년월일 휠과 같은 감각).
+   적용 전에는 PERSONS.refYear 를 건드리지 않으므로 취소·배경 클릭·X 로 닫으면 그대로다. */
+const YREF = { idx: 0, i: 0, y: thisYearRef(), list: [] };
+function yRefList() {
+  if (!YREF.list.length) { const a = []; for (let y = 2100; y >= 1900; y--) a.push(y); YREF.list = a; }
+  return YREF.list;
 }
+function yRefIndex(y) { const i = yRefList().indexOf(normRefYear(y)); return i < 0 ? yRefList().indexOf(thisYearRef()) : i; }
+function personLabel(idx) {
+  const p = PERSONS[idx] || {};
+  const nm = p.name || (idx ? '상대방' : '나');
+  return p.birth ? `${nm} · ${p.birth.slice(0, 4)}. ${p.birth.slice(5, 7)}. ${p.birth.slice(8, 10)}.` : `${nm} · 생년월일 없음`;
+}
+function openRefYear(idx) {
+  const p = PERSONS[idx] || {};
+  YREF.idx = idx;
+  YREF.i = yRefIndex(refYearOf(p));
+  closeBirth();
+  const who = $('#y-who'); if (who) who.textContent = personLabel(idx);
+  const now = $('#y-now'); if (now) now.textContent = `올해(${thisYearRef()})`;
+  buildYWheel();
+  $('#ypop').classList.add('on');
+  $$('#pers-inner [data-pyear-btn]').forEach(b => b.classList.toggle('is-on', +b.dataset.pyearBtn === idx));
+  requestAnimationFrame(() => yPaint(false));
+}
+function closeRefYear() {
+  const pop = $('#ypop'); if (!pop) return;
+  pop.classList.remove('on');
+  $$('#pers-inner [data-pyear-btn]').forEach(b => b.classList.remove('is-on'));
+}
+function buildYWheel() {
+  const host = $('#ywheel'); if (!host) return;
+  const list = yRefList();
+  host.innerHTML = `<div class="whi"></div><div class="wcol" data-k="y"><div class="wtrack">` +
+    list.map(y => `<div class="wi" data-v="${y}">${y}</div>`).join('') + `</div></div>`;
+  attachYWheel(host.querySelector('.wcol'));
+}
+function yPaint(animate = true) {
+  const track = $('#ywheel .wtrack'); if (!track) return;
+  const list = yRefList();
+  YREF.i = clamp(YREF.i, 0, list.length - 1);
+  YREF.y = list[YREF.i];
+  track.style.transition = animate ? '' : 'none';
+  track.style.transform = `translateY(${(WPAD - YREF.i * WITEM).toFixed(1)}px)`;
+  Array.from(track.children).forEach((el, j) => el.classList.toggle('on', j === YREF.i));
+  if (!animate) requestAnimationFrame(() => { track.style.transition = ''; });
+  /* 기준 연도를 바꾸면 올해 카드가 무엇으로 바뀌는지 미리 보여 준다 */
+  const p = PERSONS[YREF.idx] || {};
+  const r = p.birth ? calcPerson(p.birth, YREF.y) : null;
+  const prev = $('#y-prev');
+  if (prev) {
+    prev.classList.toggle('has', !!(r && r.year));
+    prev.innerHTML = r && r.year ? `이 기준의 올해 카드 · <b>${esc(r.year.ko)}</b>` : '';
+  }
+}
+function ySetYear(y, animate = true) { YREF.i = yRefIndex(y); yPaint(animate); }
+function attachYWheel(col) {
+  if (!col) return;
+  const track = col.querySelector('.wtrack');
+  const maxIdx = () => yRefList().length - 1;
+  let drag = null;
+  col.addEventListener('pointerdown', e => {
+    drag = { y: e.clientY, base: 0 };
+    try { col.setPointerCapture(e.pointerId); } catch (x) { }
+    track.style.transition = 'none';
+    col.style.cursor = 'grabbing';
+  });
+  col.addEventListener('pointermove', e => {
+    if (!drag) return;
+    drag.base = e.clientY - drag.y;
+    const idxF = clamp(YREF.i - drag.base / WITEM, 0, maxIdx());
+    track.style.transform = `translateY(${(WPAD - idxF * WITEM).toFixed(1)}px)`;
+  });
+  const end = e => {
+    if (!drag) return;
+    const dy = drag.base; drag = null;
+    col.style.cursor = 'grab';
+    if (Math.abs(dy) <= 4 && e && e.clientX != null) {
+      /* 살짝 누른 경우(탭) : 누른 자리의 연도를 고른다. 포인터 캐프처 때문에 click 대상이 열이 되므로 여기서 직접 찾는다. */
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const it = el && el.closest('.wi');
+      if (it && col.contains(it)) {
+        const i = yRefList().indexOf(+it.dataset.v);
+        if (i >= 0) YREF.i = i;
+      }
+    } else {
+      YREF.i = clamp(Math.round(YREF.i - dy / WITEM), 0, maxIdx());
+    }
+    yPaint();
+    if (e.pointerId != null) { try { col.releasePointerCapture(e.pointerId); } catch (x) { } }
+  };
+  col.addEventListener('pointerup', end);
+  col.addEventListener('pointercancel', end);
+  col.addEventListener('wheel', e => {
+    e.preventDefault();
+    YREF.i = clamp(YREF.i + (e.deltaY > 0 ? 1 : -1), 0, maxIdx());
+    yPaint();
+  }, { passive: false });
+}
+function applyRefYear() {
+  const idx = YREF.idx;
+  const p = PERSONS[idx];
+  if (p) {
+    const before = refYearOf(p);
+    p.refYear = normRefYear(yRefList()[YREF.i]);
+    savePersons();
+    const st = document.querySelector(`#pers-inner .pblock[data-idx="${idx}"] .pyear strong`);
+    if (st) st.textContent = String(refYearOf(p));
+    const btn = document.querySelector(`#pers-inner [data-pyear-btn="${idx}"]`);
+    if (btn) btn.setAttribute('aria-label', `올해기준 연도 ${refYearOf(p)}년, 눌러서 변경`);
+    updateYearTile(idx);
+    if (refYearOf(p) !== before) toast(`올해기준 ${refYearOf(p)}년으로 바꿨습니다`);
+  }
+  closeRefYear();
+}
+$('#y-ok').onclick = applyRefYear;
+['y-cancel', 'y-cancel2'].forEach(id => { const el = $('#' + id); if (el) el.onclick = closeRefYear; });
+$('#y-now').onclick = () => { ySetYear(thisYearRef()); };
+/* 바깥(패널 다른 곳·보드)을 누르면 변경 없이 닫는다. Esc는 기존 동작대로 패널이 닫힌다. */
+document.addEventListener('pointerdown', e => {
+  const pop = $('#ypop');
+  if (!pop || !pop.classList.contains('on')) return;
+  if (e.target.closest('#ypop') || e.target.closest('.pyear')) return;
+  closeRefYear();
+}, true);
 /* 올해 카드 타일([data-pkey="year"])만 그 자리에서 갱신 — 패널 전체 리렌더 없음 */
 function updateYearTile(idx) {
   const blk = document.querySelector(`#pers-inner .pblock[data-idx="${idx}"]`);
@@ -3579,6 +3725,7 @@ function updateYearTile(idx) {
 
 /* ---------------- 생년월일 팝업 ---------------- */
 function openBirth(idx) {
+  closeRefYear();
   const p = PERSONS[idx] || { name: '', birth: '' };
   BIRTH.idx = idx;
   BIRTH.name = p.name || '';
