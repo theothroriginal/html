@@ -2407,16 +2407,9 @@ body.light .dbig.wk-day{ color:#111216; text-shadow:0 0 1.3em rgba(17,18,22,.12)
   }
 
   /* ==========================================================
-     6. 근무 상태
+     6. 근무 상태 (주말·공휴일 포함 설정 시간대에 항상 작동)
      ========================================================== */
-  function workdayOf(dt) {
-    var wd = dt.getDay();
-    var k = keyOf(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
-    return (wd !== 0 && wd !== 6 && !HOL[k]);
-  }
-
   function sessionAt(dt) {
-    if (!workdayOf(dt)) { return null; }
     var cur = dt.getHours() * 60 + dt.getMinutes() +
               dt.getSeconds() / 60 + dt.getMilliseconds() / 60000;
     if (state.amE > state.amS && cur >= state.amS && cur < state.amE) {
