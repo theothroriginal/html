@@ -339,8 +339,15 @@ select.qsel{width:100%;height:42px;appearance:none;-webkit-appearance:none;borde
 .qstat{flex:0 0 auto;font-size:12px;font-weight:760;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;}
 .qbar{height:6px;border-radius:3px;background:var(--line);margin-top:10px;overflow:hidden;}
 .qbar>i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,#2b82e8,var(--q-cta));transition:width .25s ease;}
-.qbox{margin-top:14px;padding:15px 14px 16px;border-radius:20px;background:var(--field);border:1px solid var(--line);text-align:center;}
-.qprompt{font-size:11.5px;font-weight:720;color:var(--muted);letter-spacing:-.2px;line-height:1.4;}
+.qbox{position:relative;margin-top:14px;padding:15px 14px 16px;border-radius:20px;background:var(--field);border:1px solid var(--line);text-align:center;}
+.qchk{position:absolute;top:10px;right:11px;z-index:1;}
+.qbox.is-checked{background:linear-gradient(158deg,var(--hl-bg2),var(--hl-bg));border-color:var(--hl-line);
+  box-shadow:0 0 0 1px var(--hl-ring),inset 0 1px 0 rgba(255,255,255,.55);}
+.qbox.is-checked .qprompt,.qbox.is-checked .qipa{color:var(--hl-muted);}
+.qbox.is-checked .qword{color:var(--hl-ink);}
+.qbox.is-checked .qkr{color:var(--hl-accent);}
+.qbox.is-checked .qchk{box-shadow:0 0 0 3px var(--hl-ring);}
+.qprompt{padding:0 30px;font-size:11.5px;font-weight:720;color:var(--muted);letter-spacing:-.2px;line-height:1.4;}
 .qwordrow{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:5px;flex-wrap:wrap;}
 .qword{font-size:clamp(28px,8vw,34px);line-height:1.15;font-weight:800;letter-spacing:-1.4px;overflow-wrap:anywhere;color:var(--text);}
 .qword.long{font-size:clamp(22px,6.6vw,30px);letter-spacing:-1px;}
@@ -367,6 +374,8 @@ select.qsel{width:100%;height:42px;appearance:none;-webkit-appearance:none;borde
 .qfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;min-height:42px;}
 .qmsg{flex:1 1 auto;min-width:0;font-size:11.5px;font-weight:650;color:var(--muted);letter-spacing:-.2px;line-height:1.45;}
 .qmsg b{color:var(--text);font-weight:800;}
+.qprev{flex:0 0 auto;height:42px;padding:0 12px;border-radius:16px;font-size:12.5px;font-weight:780;letter-spacing:-.2px;
+  color:var(--accent-ink);background:var(--blue-soft);border:1px solid var(--line);display:inline-flex;align-items:center;gap:2px;white-space:nowrap;}
 .qnext{flex:0 0 auto;height:42px;padding:0 16px;border-radius:16px;font-size:13.5px;font-weight:780;letter-spacing:-.2px;color:#fff;
   background:var(--q-cta);box-shadow:0 8px 18px rgba(14,97,203,.24);display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}
 .qres-head{text-align:center;padding:4px 0 2px;}
@@ -1091,7 +1100,7 @@ dialog::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);ba
 
   /* ---------- 랜덤 단어 퀴즈 ---------- */
   var quiz = {
-    on: false, screen: 'setup', qi: 0, answered: false, picked: -1, qs: [], badge: '',
+    on: false, screen: 'setup', qi: 0, qs: [], badge: '',
     cfg: { s: 3, e: 8, exam: true, chk: false, type: 'en2kr', num: 20 }
   };
   function pad2(n){ return (n < 10 ? '0' : '') + n; }
@@ -1190,15 +1199,16 @@ dialog::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);ba
 
   function runHTML(){
     var qs = quiz.qs, i = quiz.qi, q = qs[i], c = CARDS[q.ci], total = qs.length;
-    var answered = quiz.answered, correct = 0;
-    for (var k = 0; k < qs.length; k++) if (qs[k].ok) correct++;
+    var answered = q.picked >= 0, correct = 0, done = 0;
+    for (var k = 0; k < qs.length; k++) { if (qs[k].picked === qs[k].ans) correct++; if (qs[k].picked >= 0) done++; }
     var stat = (i + 1) + ' / ' + total + ' · 정답 ' + correct;
-    var done = i + (answered ? 1 : 0);
     var pct = total ? Math.round(done / total * 100) : 0;
+    var chk = !!st.checked[q.ci];
     var h = '<div class="qcard qrun">';
     h += '<div class="qtop"><span class="qbadge">' + esc(quiz.badge) + '</span><span class="qstat" id="qStat">' + stat + '</span></div>';
     h += '<div class="qbar" role="progressbar" aria-label="퀴즈 진행" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + done + '"><i style="width:' + pct + '%"></i></div>';
-    h += '<div class="qbox">';
+    h += '<div class="qbox' + (chk ? ' is-checked' : '') + '">';
+    h += '<button class="chk qchk" type="button" data-qchk="' + q.ci + '" aria-pressed="' + (chk ? 'true' : 'false') + '" aria-label="외운 카드 체크">✓</button>';
     if (q.dir === 'en2kr') {
       h += '<p class="qprompt">' + esc(qSrcLabel(c.pi)) + ' · 아래 뜻 중 알맞은 것은?</p>';
       h += '<div class="qwordrow"><h2 class="qword' + (String(c.word).length > 10 ? ' long' : '') + '">' + esc(c.word) + '</h2>'
@@ -1215,7 +1225,7 @@ dialog::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);ba
       var cls = 'qopt', mark = String(j + 1), sr = '';
       if (answered) {
         if (j === q.ans) { cls += ' is-right'; mark = '✓'; sr = '정답 '; }
-        else if (j === quiz.picked) { cls += ' is-wrong'; mark = '✕'; sr = '내가 고른 오답 '; }
+        else if (j === q.picked) { cls += ' is-wrong'; mark = '✕'; sr = '내가 고른 오답 '; }
         else cls += ' dim';
       }
       h += '<button type="button" class="' + cls + '" data-qopt="' + j + '"' + (answered ? ' disabled' : '') + '>'
@@ -1223,10 +1233,13 @@ dialog::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);ba
         + (sr ? '<span class="sr-only">' + sr + '</span>' : '') + '</button>';
     }
     h += '</div>';
-    h += '<div class="qfoot"><p class="qmsg" id="qMsg">';
-    if (!answered) h += '보기를 고르세요 · <b>1~4</b> 키로도 고를 수 있어요';
-    else if (q.ok) h += '정답! 다음 문제로 넘어가세요';
-    else h += '아쉬워요! 정답은 <b>' + esc(optText(q, q.ans)) + '</b>';
+    h += '<div class="qfoot">';
+    if (i > 0) h += '<button type="button" class="qprev" id="qPrev">‹ 이전</button>';
+    h += '<p class="qmsg" id="qMsg">';
+    if (answered) {
+      if (q.picked === q.ans) h += '정답! 다음 문제로 넘어가세요';
+      else h += '아쉬워요! 정답은 <b>' + esc(optText(q, q.ans)) + '</b>';
+    }
     h += '</p>';
     if (answered) h += '<button type="button" class="qnext" id="qNext">' + (i === total - 1 ? '결과 보기 ›' : '다음 문제 ›') + '</button>';
     h += '</div></div>';
@@ -1235,7 +1248,7 @@ dialog::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);ba
 
   function resultHTML(){
     var qs = quiz.qs, total = qs.length, correct = 0, wrong = [];
-    qs.forEach(function(q){ if (q.ok) correct++; else wrong.push(q); });
+    qs.forEach(function(q){ if (q.picked === q.ans) correct++; else wrong.push(q); });
     var pct = total ? Math.round(correct / total * 100) : 0;
     var h = '<div class="qcard qresult">';
     h += '<div class="qres-head"><p class="qres-kicker">시험 결과</p><p class="qscore" id="qScore">' + correct + ' / ' + total + ' · ' + pct + '%</p><p class="qres-sub">정답 ' + correct + ' · 오답 ' + wrong.length + '</p></div>';
@@ -1283,42 +1296,59 @@ dialog::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);ba
       var dir = cfg.type === 'mix' ? (Math.random() < 0.5 ? 'en2kr' : 'kr2en') : cfg.type;
       return makeQuestion(ci, dir);
     });
-    quiz.qi = 0; quiz.answered = false; quiz.picked = -1;
+    quiz.qi = 0;
     quiz.badge = qTypeLabel(cfg.type) + ' · ' + qRangeLabel(cfg);
     quiz.screen = 'run';
     renderQuiz();
   }
 
   function pickOpt(k){
-    if (quiz.answered || quiz.screen !== 'run') return;
+    if (quiz.screen !== 'run') return;
     var q = quiz.qs[quiz.qi];
+    if (q.picked >= 0) return;
     if (!(k >= 0 && k < q.opts.length)) return;
     q.picked = k;
     q.ok = (k === q.ans);
-    quiz.picked = k;
-    quiz.answered = true;
     renderQuiz();
   }
 
-  function nextQ(){
-    if (!quiz.answered || quiz.screen !== 'run') return;
-    if (quiz.qi >= quiz.qs.length - 1) { quiz.screen = 'result'; renderQuiz(); return; }
-    quiz.qi++; quiz.answered = false; quiz.picked = -1;
+  function prevQ(){
+    if (quiz.screen !== 'run' || quiz.qi <= 0) return;
+    quiz.qi--;
     renderQuiz();
+  }
+
+  function nextQ(fromKey){
+    if (quiz.screen !== 'run') return;
+    var q = quiz.qs[quiz.qi];
+    if (!fromKey && q.picked < 0) return;
+    if (quiz.qi < quiz.qs.length - 1) { quiz.qi++; renderQuiz(); return; }
+    if (q.picked >= 0) { quiz.screen = 'result'; renderQuiz(); }
+  }
+
+  function toggleQuizChk(btn){
+    if (quiz.screen !== 'run') return;
+    var ci = quiz.qs[quiz.qi].ci;
+    st.checked[ci] = !st.checked[ci];
+    save(); setChkNote(); setBadge();
+    btn.setAttribute('aria-pressed', st.checked[ci] ? 'true' : 'false');
+    var box = btn.closest('.qbox');
+    if (box) box.classList.toggle('is-checked', !!st.checked[ci]);
+    toast(st.checked[ci] ? '체크했어요 · 카드 보기의 ✓ 필터에서 모아볼 수 있어요' : '체크를 해제했어요');
   }
 
   function redoWrong(){
-    var wrong = quiz.qs.filter(function(q){ return !q.ok; });
+    var wrong = quiz.qs.filter(function(q){ return q.picked !== q.ans; });
     if (!wrong.length) return;
     quiz.qs = wrong.map(function(q){ return makeQuestion(q.ci, q.dir); });
-    quiz.qi = 0; quiz.answered = false; quiz.picked = -1;
+    quiz.qi = 0;
     quiz.badge = '오답 다시 풀기 · ' + quiz.qs.length + '문제';
     quiz.screen = 'run';
     renderQuiz();
   }
 
   function checkAllWrong(){
-    var wrong = quiz.qs.filter(function(q){ return !q.ok; });
+    var wrong = quiz.qs.filter(function(q){ return q.picked !== q.ans; });
     if (!wrong.length) return;
     var allChk = wrong.every(function(q){ return !!st.checked[q.ci]; });
     wrong.forEach(function(q){ if (allChk) delete st.checked[q.ci]; else st.checked[q.ci] = true; });
@@ -1355,8 +1385,10 @@ dialog::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);ba
       renderQuiz(); return;
     }
     if (ev.target.closest('#qStart')) { startNewQuiz(); return; }
+    if ((t = ev.target.closest('[data-qchk]'))) { toggleQuizChk(t); return; }
     if ((t = ev.target.closest('[data-qopt]'))) { pickOpt(parseInt(t.getAttribute('data-qopt'), 10)); return; }
-    if (ev.target.closest('#qNext')) { nextQ(); return; }
+    if (ev.target.closest('#qPrev')) { prevQ(); return; }
+    if (ev.target.closest('#qNext')) { nextQ(false); return; }
     if (ev.target.closest('#qRedo')) { redoWrong(); return; }
     if (ev.target.closest('#qCheckAll')) { checkAllWrong(); return; }
     if (ev.target.closest('#qReset')) { quiz.screen = 'setup'; renderQuiz(); return; }
@@ -1500,13 +1532,16 @@ dialog::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);ba
     }
     if (quiz.on) {
       if (quiz.screen === 'run') {
-        if (/^[1-4]$/.test(e.key)) { e.preventDefault(); if (!quiz.answered) pickOpt(parseInt(e.key, 10) - 1); return; }
-        if (quiz.answered && (e.key === 'Enter' || e.code === 'Space' || e.key === ' ')) { e.preventDefault(); nextQ(); return; }
-        if (e.code === 'Space' || e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'Home' || e.key === 'End' || e.key === '/') { e.preventDefault(); return; }
+        if (/^[1-4]$/.test(e.key)) { e.preventDefault(); if (quiz.qs[quiz.qi].picked < 0) pickOpt(parseInt(e.key, 10) - 1); return; }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); prevQ(); return; }
+        if (e.key === 'ArrowRight' || e.code === 'Space' || e.key === ' ') { e.preventDefault(); nextQ(true); return; }
+        if (e.key === 'Enter') { e.preventDefault(); if (quiz.qs[quiz.qi].picked >= 0) nextQ(true); return; }
+        if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'Home' || e.key === 'End' || e.key === '/') { e.preventDefault(); return; }
       }
       return;
     }
-    if (e.code === 'Space' || e.key === ' ') { e.preventDefault(); toggleHideMode(); return; }
+    if ((e.key === 'b' || e.key === 'B' || e.code === 'KeyB') && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); toggleHideMode(); return; }
+    if (e.code === 'Space' || e.key === ' ') { e.preventDefault(); go(1); return; }
     if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
     if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
     if (e.key === 'Home') { e.preventDefault(); goFirst(); }
