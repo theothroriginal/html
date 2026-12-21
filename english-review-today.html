@@ -205,9 +205,7 @@ select#partSel{
 
 /* 가리기 모드 — 탭한 항목만 개별 해제(다시 탭하면 다시 가림) */
 body.hide .hidable{filter:blur(6px);opacity:.6;transition:filter .18s ease,opacity .18s ease;}
-body.hide-word .word,body.hide-word .gtitle,body.hide-word .phon,body.hide-word .phonkr{filter:blur(7px);opacity:.55;transition:filter .18s ease,opacity .18s ease;}
-body.hide-word .wmask{filter:blur(5px);opacity:.55;transition:filter .18s ease,opacity .18s ease;}
-body.hide .hidable.peek,body.hide-word .word.peek,body.hide-word .gtitle.peek,body.hide-word .phon.peek,body.hide-word .phonkr.peek,body.hide-word .wmask.peek{filter:none;opacity:1;}
+body.hide .hidable.peek{filter:none;opacity:1;}
 /* ---------- 체크한 카드 강조 색 (기본 노란색, 설정에서 변경) ---------- */
 :root{
   --hl-bg:rgba(255,241,168,.9); --hl-bg2:rgba(255,250,214,.94);
@@ -241,9 +239,7 @@ body.hide .hidable.peek,body.hide-word .word.peek,body.hide-word .gtitle.peek,bo
 .card.is-checked .exkr,.card.is-checked .src,.card.is-checked .sect-h h3,.card.is-checked .lab{color:var(--hl-muted);}
 .card.is-checked .chk{box-shadow:0 0 0 3px var(--hl-ring);}
 
-.hidable,.word,.gtitle,.phon,.phonkr,.wmask{cursor:pointer;}
-.wmask{border-radius:4px;}
-body.hide-word .wmask:not(.peek){background:rgba(9,105,220,.08);}
+.hidable{cursor:pointer;}
 
 .navrow{flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:11px 1px 0;}
 .emptydeck{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:100%;
@@ -274,6 +270,7 @@ body.hide-word .wmask:not(.peek){background:rgba(9,105,220,.08);}
   background:linear-gradient(var(--line),var(--line)) center/100% 4px no-repeat;
   -webkit-user-select:none;user-select:none;}
 .track>i{position:absolute;left:0;top:50%;height:4px;transform:translateY(-50%);
+  width:calc(7.5px + var(--p,0) * (100% - 15px));
   background:var(--accent-strong);border-radius:4px;transition:width .28s ease;pointer-events:none;}
 .thumb{position:absolute;top:50%;left:calc(var(--p,0) * (100% - 15px));width:15px;height:15px;margin-top:-7.5px;
   border-radius:50%;background:var(--paper-solid);border:2px solid var(--accent-strong);
@@ -546,7 +543,7 @@ dialog::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);ba
   var K = 'oyeo_kr_en_review_1';
   var st = { view: -1, pos: 0, checked: {}, mode: 0, rate: 1, theme: 'auto', checkedOnly: false, deckTotal: 0, hl: 'yellow' };
   try { var raw = localStorage.getItem(K); if (raw) { var o = JSON.parse(raw); if (o && typeof o === 'object') { st = Object.assign(st, o); if (typeof o.mode !== 'number') st.mode = o.hide ? 1 : 0; } } } catch(e){}
-  if (st.mode !== 1 && st.mode !== 2) st.mode = 0;
+  if (st.mode !== 1) st.mode = 0;
   st.checkedOnly = !!st.checkedOnly;
   var HL_OK = ['yellow', 'green', 'blue', 'pink', 'violet'];
   if (HL_OK.indexOf(st.hl) < 0) st.hl = 'yellow';
@@ -723,7 +720,7 @@ dialog::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);ba
       var within = list.indexOf(st.pos) + 1, total = list.length;
       progLab.textContent = st.checkedOnly ? ('체크 · ' + label.replace('나만의 단어장 ', '')) : (st.view < 0 ? '전체 진행' : label);
       progNum.textContent = within + ' / ' + total;
-      progFill.style.width = (within / total) * 100 + '%';
+      progFill.style.width = '';
       setBarVisual(within, total);
       cardEl.classList.toggle('is-checked', !!st.checked[st.pos]);
       prevBtn.disabled = within <= 1;
@@ -735,7 +732,7 @@ dialog::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);ba
       progLab.textContent = '체크한 카드';
       progNum.textContent = '0 / 0';
       progFill.style.width = '0%';
-      thumbEl.style.setProperty('--p', '0');
+      trackEl.style.setProperty('--p', '0');
       cardEl.classList.remove('is-checked');
       trackEl.setAttribute('aria-valuemax', '0');
       trackEl.setAttribute('aria-valuenow', '0');
@@ -748,9 +745,8 @@ dialog::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);ba
       ? '체크한 카드만 보는 중 · 오른쪽 위 <b>✓</b>를 풀면 이 목록에서 빠져요'
       : '좌우로 밀거나 진행 바를 끌어 넘기세요 · 블러를 탭하면 그 부분만 보여요';
     document.body.classList.toggle('hide', st.mode === 1);
-    document.body.classList.toggle('hide-word', st.mode === 2);
-    hideBtn.setAttribute('aria-pressed', st.mode ? 'true' : 'false');
-    hideTx.textContent = ['전체 보기', '뜻 가리기', '단어 가리기'][st.mode];
+    hideBtn.setAttribute('aria-pressed', st.mode === 1 ? 'true' : 'false');
+    hideTx.textContent = st.mode === 1 ? '뜻 가리기' : '전체 보기';
     setBadge();
     if (!skipSave) save();
   }
@@ -792,7 +788,7 @@ dialog::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);ba
   var dragOn = false, dragFrac = 0, dragRaf = 0, barTouch = false;
   function setBarVisual(within, total){
     var frac = total > 1 ? (within - 1) / (total - 1) : 0;
-    thumbEl.style.setProperty('--p', String(frac));
+    trackEl.style.setProperty('--p', String(frac));
     trackEl.setAttribute('aria-valuemin', '1');
     trackEl.setAttribute('aria-valuemax', String(total));
     trackEl.setAttribute('aria-valuenow', String(within));
@@ -815,7 +811,7 @@ dialog::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);ba
   }
   function seekFromX(clientX){
     dragFrac = trackFrac(clientX);
-    if (dragOn) thumbEl.style.setProperty('--p', String(dragFrac));
+    trackEl.style.setProperty('--p', String(dragFrac));
     if (dragRaf) return;
     dragRaf = requestAnimationFrame(function(){ dragRaf = 0; seekTo(dragFrac); });
   }
@@ -956,12 +952,12 @@ dialog::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);ba
   trackEl.addEventListener('pointercancel', endBarDrag);
   firstBtn.addEventListener('click', goFirst);
   nextBtn.addEventListener('click', function(){ go(1); });
-  hideBtn.addEventListener('click', function(){
-    st.mode = (st.mode + 1) % 3;
+  function toggleHideMode(){
+    st.mode = st.mode === 1 ? 0 : 1;
     paint();
     if (st.mode === 1) toast('뜻을 가렸어요 · 블러를 탭하면 그 부분만 보여요');
-    if (st.mode === 2) toast('단어를 가렸어요 · 블러를 탭하면 그 부분만 보여요');
-  });
+  }
+  hideBtn.addEventListener('click', toggleHideMode);
 
   cardEl.addEventListener('click', function(ev){
     var u = ev.target.closest('[data-unchk]');
@@ -981,18 +977,10 @@ dialog::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);ba
       }
     }
     /* 가려진 항목을 탭하면 그 항목만 해제/다시 가림 */
-    var wm = ev.target.closest('.wmask');
-    if (wm) {
-      if (st.mode === 2) { ev.stopPropagation(); wm.classList.toggle('peek'); }
-      return;
-    }
-    var pk = ev.target.closest('.hidable,.word,.gtitle,.phon,.phonkr');
-    if (st.mode && pk) {
-      var isMeaning = pk.classList.contains('hidable');
-      if ((st.mode === 1 && isMeaning) || (st.mode === 2 && !isMeaning)) {
-        ev.stopPropagation();
-        pk.classList.toggle('peek');
-      }
+    var pk = ev.target.closest('.hidable');
+    if (st.mode === 1 && pk) {
+      ev.stopPropagation();
+      pk.classList.toggle('peek');
     }
   });
 
@@ -1016,18 +1004,10 @@ dialog::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);ba
   dlgCard.addEventListener('click', function(ev){
     var t = ev.target.closest('[data-say]');
     if (t) { say(t.getAttribute('data-say'), t); return; }
-    var wm = ev.target.closest('.wmask');
-    if (wm) {
-      if (st.mode === 2) { ev.stopPropagation(); wm.classList.toggle('peek'); }
-      return;
-    }
-    var pk = ev.target.closest('.hidable,.word,.gtitle,.phon,.phonkr');
-    if (st.mode && pk) {
-      var isMeaning = pk.classList.contains('hidable');
-      if ((st.mode === 1 && isMeaning) || (st.mode === 2 && !isMeaning)) {
-        ev.stopPropagation();
-        pk.classList.toggle('peek');
-      }
+    var pk = ev.target.closest('.hidable');
+    if (st.mode === 1 && pk) {
+      ev.stopPropagation();
+      pk.classList.toggle('peek');
     }
   });
   [].forEach.call(document.querySelectorAll('[data-close]'), function(b){
@@ -1091,6 +1071,7 @@ dialog::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);ba
       if (e.key === 'Escape') { if (searchDlg.open) searchDlg.close(); if (cardDlg.open) cardDlg.close(); if (setDlg.open) setDlg.close(); }
       return;
     }
+    if (e.code === 'Space' || e.key === ' ') { e.preventDefault(); toggleHideMode(); return; }
     if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
     if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
     if (e.key === 'Home') { e.preventDefault(); goFirst(); }
