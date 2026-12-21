@@ -25,6 +25,10 @@
   --amber:#86601e; --amber-soft:rgba(162,110,22,.09);
   --violet:#5b4b9e; --violet-soft:rgba(91,75,158,.09);
   --active:rgba(255,255,255,.83); --backdrop:rgba(42,61,85,.28);
+  --q-cta:#0e61cb; --q-cta2:#1366d6; --q-ok-dot:#1c7a52; --q-bad-dot:#b02a3c;
+  --q-green:#1c7a52; --q-green-bg:rgba(39,140,98,.12); --q-green-line:rgba(28,122,82,.55); --q-green-ink:#155c3d;
+  --q-red:#b02a3c; --q-red-bg:rgba(214,64,84,.1); --q-red-line:rgba(178,42,60,.5); --q-red-ink:#9c1f31;
+  --q-ico:#e0453a;
   font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Apple SD Gothic Neo','Noto Sans CJK KR','Malgun Gothic',sans-serif;
   -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
 }
@@ -42,6 +46,9 @@
   --amber:#e3c486; --amber-soft:rgba(218,170,74,.13);
   --violet:#bdb0f0; --violet-soft:rgba(140,120,220,.16);
   --active:rgba(127,167,211,.2); --backdrop:rgba(0,7,18,.55);
+  --q-green:#8fdcb4; --q-green-bg:rgba(81,185,133,.16); --q-green-line:rgba(120,220,165,.55); --q-green-ink:#b6efd0;
+  --q-red:#ff9dab; --q-red-bg:rgba(235,90,110,.16); --q-red-line:rgba(255,140,155,.55); --q-red-ink:#ffc0c8;
+  --q-ico:#ff8f84;
 }
 *{box-sizing:border-box;}
 html,body{height:100%;}
@@ -282,6 +289,113 @@ body.hide .hidable.peek{filter:none;opacity:1;}
 .hint{margin-top:7px;text-align:center;font-size:10px;font-weight:600;color:var(--faint);letter-spacing:-.1px;}
 .hint b{color:var(--accent);font-weight:750;}
 
+/* ---------- quiz ---------- */
+.qbtn .qmark{font-size:15px;font-weight:850;letter-spacing:-.2px;line-height:1;}
+.qbtn[aria-pressed="true"]{background:var(--q-cta);box-shadow:0 7px 16px rgba(14,97,203,.24);}
+#quizWrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding-top:7px;}
+.qcard{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  border-radius:26px;padding:16px 17px 18px;
+  background:var(--paper);border:1px solid var(--edge);
+  box-shadow:var(--card-shadow),inset 0 1px 0 var(--inner-edge);
+  -webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);}
+.qtitle{display:flex;align-items:center;gap:7px;font-size:19px;font-weight:820;letter-spacing:-.7px;line-height:1.25;}
+.qtitle .qico{width:22px;height:22px;color:var(--q-ico);}
+.qsub{margin-top:5px;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:-.2px;line-height:1.5;}
+.qblock{margin-top:14px;}
+.qblock-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:7px;}
+.qlab{font-size:12px;font-weight:760;color:var(--muted);letter-spacing:-.2px;}
+.qcount{font-size:12.5px;font-weight:820;color:var(--accent-ink);font-variant-numeric:tabular-nums;white-space:nowrap;}
+.qranges{display:flex;align-items:center;gap:7px;}
+.qselwrap{position:relative;flex:1 1 0;min-width:0;}
+.qselwrap::after{content:'';position:absolute;right:11px;top:50%;width:6px;height:6px;border-right:1.8px solid var(--muted);border-bottom:1.8px solid var(--muted);transform:translateY(-70%) rotate(45deg);pointer-events:none;}
+select.qsel{width:100%;height:42px;appearance:none;-webkit-appearance:none;border-radius:14px;padding:0 24px 0 10px;
+  font-size:12.5px;font-weight:760;letter-spacing:-.3px;color:var(--text);
+  background:var(--field);border:1px solid var(--edge);box-shadow:var(--glass-shadow),inset 0 1px 0 var(--inner-edge);
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);text-overflow:ellipsis;white-space:nowrap;overflow:hidden;}
+.qtilde{flex:0 0 auto;font-size:14px;font-weight:800;color:var(--faint);}
+.qchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.qchip{display:inline-flex;align-items:center;height:34px;padding:0 11px;border-radius:999px;font-size:12px;font-weight:730;letter-spacing:-.2px;
+  color:var(--muted);background:var(--field);border:1px solid var(--line);}
+.qchip[aria-pressed="true"]{color:var(--accent-ink);background:var(--blue-soft);border-color:var(--accent-strong);box-shadow:0 0 0 2px var(--blue-soft);}
+.qtypes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+.qtype{min-height:56px;padding:8px 4px;border-radius:14px;border:1px solid var(--line);background:var(--field);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--text);}
+.qtype b{font-size:13.5px;font-weight:800;letter-spacing:-.3px;line-height:1.25;}
+.qtype span{font-size:10px;font-weight:650;color:var(--muted);letter-spacing:-.1px;line-height:1.3;}
+.qtype[aria-pressed="true"]{border-color:var(--accent-strong);background:var(--blue-soft);box-shadow:0 0 0 2px var(--blue-soft);}
+.qtype[aria-pressed="true"] b,.qtype[aria-pressed="true"] span{color:var(--accent-ink);}
+.qnums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
+.qnum{height:44px;padding:0 6px;border-radius:14px;border:1px solid var(--line);background:var(--field);
+  font-size:13px;font-weight:760;letter-spacing:-.2px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.qnum[aria-pressed="true"]{border-color:var(--accent-strong);background:var(--blue-soft);color:var(--accent-ink);box-shadow:0 0 0 2px var(--blue-soft);}
+.qempty{margin-top:11px;padding:10px 12px;border-radius:12px;background:var(--amber-soft);color:var(--text);font-size:12px;font-weight:650;line-height:1.55;letter-spacing:-.2px;}
+.qstart{width:100%;height:52px;margin-top:15px;border-radius:16px;font-size:15px;font-weight:820;letter-spacing:-.3px;color:#fff;
+  background-color:var(--q-cta);background-image:linear-gradient(160deg,var(--q-cta2),var(--q-cta));box-shadow:0 10px 22px rgba(14,97,203,.26),inset 0 1px 0 rgba(255,255,255,.28);}
+.qstart:disabled{opacity:.45;box-shadow:none;cursor:default;}
+.qhintline{margin-top:8px;text-align:center;font-size:11px;font-weight:650;color:var(--muted);letter-spacing:-.2px;}
+.qtop{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.qbadge{display:inline-flex;align-items:center;min-width:0;padding:4px 10px;border-radius:9px;font-size:11px;font-weight:760;letter-spacing:-.2px;
+  background:var(--blue-soft);color:var(--accent-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.qstat{flex:0 0 auto;font-size:12px;font-weight:760;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;}
+.qbar{height:6px;border-radius:3px;background:var(--line);margin-top:10px;overflow:hidden;}
+.qbar>i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,#2b82e8,var(--q-cta));transition:width .25s ease;}
+.qbox{margin-top:14px;padding:15px 14px 16px;border-radius:20px;background:var(--field);border:1px solid var(--line);text-align:center;}
+.qprompt{font-size:11.5px;font-weight:720;color:var(--muted);letter-spacing:-.2px;line-height:1.4;}
+.qwordrow{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:5px;flex-wrap:wrap;}
+.qword{font-size:clamp(28px,8vw,34px);line-height:1.15;font-weight:800;letter-spacing:-1.4px;overflow-wrap:anywhere;color:var(--text);}
+.qword.long{font-size:clamp(22px,6.6vw,30px);letter-spacing:-1px;}
+.qspk{width:36px;height:36px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;color:var(--accent);
+  background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(194,223,255,.46));
+  border:1px solid var(--edge);box-shadow:0 5px 12px rgba(27,114,211,.1),inset 0 1px 1px rgba(255,255,255,.8);}
+:root[data-theme="dark"] .qspk{background:linear-gradient(145deg,rgba(80,133,196,.32),rgba(48,92,153,.24));}
+.qspk .icon{width:17px;height:17px;}
+.qspk.is-on{color:#fff;background:var(--accent-strong);border-color:var(--accent-strong);}
+.qipa{margin-top:3px;font-size:14px;font-weight:650;color:var(--muted);letter-spacing:0;}
+.qkr{display:block;margin-top:8px;font-size:clamp(19px,5.4vw,24px);line-height:1.32;font-weight:800;letter-spacing:-.7px;color:var(--accent-ink);overflow-wrap:anywhere;}
+.qopts{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+.qopt{width:100%;min-height:52px;display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:16px;text-align:left;
+  background:var(--field);border:1.5px solid var(--line);color:var(--text);font-size:15px;font-weight:740;letter-spacing:-.3px;line-height:1.35;}
+.qopt .qnum-i{width:26px;height:26px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
+  font-size:11.5px;font-weight:820;color:var(--accent-ink);background:var(--blue-soft);}
+.qopt .qtx{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;}
+.qopt:disabled{opacity:1;cursor:default;}
+.qopt.dim{opacity:.64;}
+.qopt.is-right{background:var(--q-green-bg);border-color:var(--q-green-line);color:var(--q-green-ink);}
+.qopt.is-right .qnum-i{background:var(--q-ok-dot);color:#fff;}
+.qopt.is-wrong{background:var(--q-red-bg);border-color:var(--q-red-line);color:var(--q-red-ink);}
+.qopt.is-wrong .qnum-i{background:var(--q-bad-dot);color:#fff;}
+.qfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;min-height:42px;}
+.qmsg{flex:1 1 auto;min-width:0;font-size:11.5px;font-weight:650;color:var(--muted);letter-spacing:-.2px;line-height:1.45;}
+.qmsg b{color:var(--text);font-weight:800;}
+.qnext{flex:0 0 auto;height:42px;padding:0 16px;border-radius:16px;font-size:13.5px;font-weight:780;letter-spacing:-.2px;color:#fff;
+  background:var(--q-cta);box-shadow:0 8px 18px rgba(14,97,203,.24);display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}
+.qres-head{text-align:center;padding:4px 0 2px;}
+.qres-kicker{font-size:11px;font-weight:780;letter-spacing:.04em;color:var(--muted);text-transform:uppercase;}
+.qscore{margin-top:6px;font-size:30px;font-weight:850;letter-spacing:-1px;color:var(--accent-ink);font-variant-numeric:tabular-nums;line-height:1.15;}
+.qres-sub{margin-top:5px;font-size:12.5px;font-weight:650;color:var(--muted);letter-spacing:-.2px;}
+.qperfect{margin-top:14px;padding:15px 12px;border-radius:16px;background:var(--q-green-bg);border:1px solid var(--q-green-line);
+  color:var(--q-green-ink);font-size:13.5px;font-weight:760;text-align:center;letter-spacing:-.2px;line-height:1.5;}
+.qwrong-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:15px;margin-bottom:7px;}
+.qhint-mini{font-size:10.5px;font-weight:650;color:var(--muted);letter-spacing:-.1px;white-space:nowrap;}
+.qwrong-list{display:flex;flex-direction:column;gap:7px;}
+.qwrong{width:100%;display:flex;align-items:center;gap:10px;padding:10px 11px;border-radius:15px;text-align:left;
+  background:var(--field);border:1px solid var(--line);color:var(--text);}
+.qwrong-main{display:block;flex:1 1 auto;min-width:0;}
+.qwrong-w{display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
+.qwrong-w b{font-size:14.5px;font-weight:800;letter-spacing:-.4px;color:var(--text);}
+.qday{font-style:normal;font-size:10px;font-weight:760;color:var(--accent-ink);background:var(--blue-soft);border-radius:6px;padding:2px 6px;white-space:nowrap;}
+.qchkd{font-style:normal;font-size:10px;font-weight:780;color:var(--green);background:var(--green-soft);border-radius:6px;padding:2px 6px;white-space:nowrap;}
+.qwrong-k{display:block;margin-top:2px;font-size:12px;font-weight:680;color:var(--muted);letter-spacing:-.2px;line-height:1.4;}
+.qwrong-mine{display:block;margin-top:4px;font-size:11px;font-weight:680;color:var(--q-red-ink);letter-spacing:-.15px;line-height:1.4;overflow-wrap:anywhere;}
+.qwrong-mine .x{margin-right:4px;font-weight:850;}
+.qwrong-mine b{font-weight:820;}
+.qwrong-go{flex:0 0 auto;font-size:10.5px;font-weight:760;color:var(--accent-ink);background:var(--blue-soft);padding:4px 7px;border-radius:8px;white-space:nowrap;}
+.qacts{display:flex;flex-direction:column;gap:8px;margin-top:16px;}
+.qact{width:100%;height:46px;border-radius:15px;font-size:13.5px;font-weight:780;letter-spacing:-.25px;
+  border:1px solid var(--line);background:var(--field);color:var(--text);display:inline-flex;align-items:center;justify-content:center;gap:6px;}
+.qact.primary{background:var(--q-cta);border-color:transparent;color:#fff;box-shadow:0 8px 18px rgba(14,97,203,.24);}
+.qact.checked-on{background:var(--green-soft);border-color:var(--q-green-line);color:var(--green);}
+
 /* ---------- dialogs ---------- */
 dialog{border:0;padding:0;background:none;max-width:none;max-height:none;color:var(--text);}
 dialog::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);}
@@ -349,9 +463,28 @@ dialog::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);ba
   background:rgba(25,42,64,.92);color:#fff;box-shadow:0 10px 26px rgba(15,32,54,.3);
   opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;}
 .toast.on{opacity:1;transform:translate(-50%,0);}
+@media (max-width:430px){
+  .app{padding-left:11px;padding-right:11px;}
+  .brand{gap:8px;}
+  .brand-text{overflow:hidden;}
+  .app-icon{width:34px;height:34px;border-radius:11px;}
+  .tools{gap:4px;}
+  .cbtn{width:33px;height:33px;}
+  .cbtn .icon{width:17px;height:17px;}
+  h1{font-size:15px;letter-spacing:-.5px;}
+  .subline{font-size:10px;white-space:nowrap;overflow:hidden;}
+  .subline .roundchip{flex:0 0 auto;}
+  #hdTotal{display:none;}
+}
 @media (min-width:760px), (orientation:landscape) and (min-height:520px){
   .app{max-width:720px;padding:calc(16px + env(safe-area-inset-top)) 22px calc(16px + env(safe-area-inset-bottom));}
   .card{padding:22px 26px 26px;border-radius:30px;--w:clamp(30px,4.2vw,42px);}
+  .qcard{padding:22px 26px 24px;border-radius:30px;}
+  .qword{font-size:38px;}
+  .qword.long{font-size:32px;}
+  .qkr{font-size:24px;}
+  .qopt{font-size:16px;}
+  .qscore{font-size:34px;}
   .gtitle{font-size:clamp(23px,3.4vw,30px);}
   .kr{font-size:18.5px;}
   .en,.exen{font-size:15.5px;}
@@ -382,6 +515,9 @@ dialog::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);ba
         </div>
       </div>
       <div class="tools">
+        <button class="cbtn glass qbtn" id="quizBtn" type="button" aria-pressed="false" aria-label="랜덤 단어 퀴즈">
+          <span class="qmark" aria-hidden="true">Q</span>
+        </button>
         <button class="cbtn glass" id="searchBtn" type="button" aria-label="단어·개념 검색">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.7" cy="10.7" r="6.7"/><path d="m16 16 4.5 4.5"/></svg>
         </button>
@@ -395,7 +531,7 @@ dialog::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);ba
       </div>
     </div>
 
-    <div class="partrow">
+    <div class="partrow ctrl">
       <div class="selwrap">
         <select id="partSel" aria-label="복습 묶음 선택"></select>
       </div>
@@ -426,6 +562,8 @@ dialog::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);ba
     </nav>
     <p class="hint" id="hint">좌우로 밀거나 진행 바를 끌어 넘기세요 · 블러를 탭하면 그 부분만 보여요</p>
   </main>
+
+  <section class="quizwrap" id="quizWrap" hidden aria-label="랜덤 단어 퀴즈"></section>
 </div>
 
 <!-- 검색 -->
@@ -530,8 +668,21 @@ dialog::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);ba
   });
   var TOTAL = CARDS.length;
 
+  /* 퀴즈 대상: '영어 단어' 섹션(DAY 01~08 + 모의고사 2025 단어)만 */
+  var QDAYS = [], QEXAM = null, WORD_POOL = [];
+  PARTS.forEach(function(p, pi){
+    if (p.sec !== '영어 단어') return;
+    var r = PART_RANGE[pi];
+    var dm = /DAY\s*(\d+)/.exec(p.label);
+    if (dm) QDAYS.push({ day: parseInt(dm[1], 10), pi: pi, count: p.cards.length });
+    else QEXAM = { pi: pi, count: p.cards.length };
+    for (var i = r[0]; i < r[1]; i++) WORD_POOL.push(i);
+  });
+  QDAYS.sort(function(a, b){ return a.day - b.day; });
+
   var $ = function(id){ return document.getElementById(id); };
   var cardEl = $('card'), stageEl = $('stage'), selEl = $('partSel');
+  var quizBtn = $('quizBtn'), quizWrap = $('quizWrap'), partrowEl = document.querySelector('.partrow');
   var checkBtn = $('checkBtn'), checkBadge = $('checkBadge'), hintEl = $('hint');
   var progLab = $('progLab'), progNum = $('progNum'), progFill = $('progFill');
   var progEl = $('prog'), trackEl = $('track'), thumbEl = $('thumb');
@@ -776,6 +927,7 @@ dialog::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);ba
 
   function jumpTo(i){
     if (st.checkedOnly && !st.checked[i]) { st.checkedOnly = false; toast('체크한 카드만 보기를 껐어요'); }
+    if (quiz.on) applyQuizVis(false);
     st.view = CARDS[i].pi;
     selEl.value = String(st.view);
     st.pos = i;
@@ -937,6 +1089,281 @@ dialog::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);ba
     toast._t = setTimeout(function(){ toastEl.classList.remove('on'); }, 1800);
   }
 
+  /* ---------- 랜덤 단어 퀴즈 ---------- */
+  var quiz = {
+    on: false, screen: 'setup', qi: 0, answered: false, picked: -1, qs: [], badge: '',
+    cfg: { s: 3, e: 8, exam: true, chk: false, type: 'en2kr', num: 20 }
+  };
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+  function qPool(cfg){
+    var out = [];
+    QDAYS.forEach(function(d){
+      if (d.day < cfg.s || d.day > cfg.e) return;
+      var r = PART_RANGE[d.pi];
+      for (var i = r[0]; i < r[1]; i++) out.push(i);
+    });
+    if (cfg.exam && QEXAM) {
+      var r2 = PART_RANGE[QEXAM.pi];
+      for (var j = r2[0]; j < r2[1]; j++) out.push(j);
+    }
+    if (cfg.chk) out = out.filter(function(i){ return !!st.checked[i]; });
+    return out;
+  }
+  function qSrcLabel(pi){
+    var p = PARTS[pi];
+    var m = /DAY\s*\d+/.exec(p.label);
+    if (m) return m[0].replace(/\s+/, ' ');
+    if (/모의고사/.test(p.label)) return '모의고사 2025';
+    return p.label;
+  }
+  function qTypeLabel(t){ return t === 'kr2en' ? '한 → 영' : (t === 'mix' ? '섞어서' : '영 → 한'); }
+  function qRangeLabel(cfg){
+    var s = cfg.s === cfg.e ? ('DAY ' + pad2(cfg.s)) : ('DAY ' + pad2(cfg.s) + '~' + pad2(cfg.e));
+    if (cfg.exam) s += ' +모의';
+    if (cfg.chk) s += ' · 체크만';
+    return s;
+  }
+  function shuffleArr(a){
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function makeQuestion(ci, dir){
+    var c = CARDS[ci];
+    var opts = [ci];
+    var cand = shuffleArr(WORD_POOL.filter(function(k){ return k !== ci && CARDS[k].word !== c.word && CARDS[k].kr !== c.kr; }));
+    for (var n = 0; n < cand.length && opts.length < 4; n++) {
+      var d = CARDS[cand[n]], clash = false;
+      for (var m = 0; m < opts.length; m++) {
+        var o = CARDS[opts[m]];
+        if (o.word === d.word || o.kr === d.kr) { clash = true; break; }
+      }
+      if (!clash) opts.push(cand[n]);
+    }
+    shuffleArr(opts);
+    return { ci: ci, dir: dir, opts: opts, ans: opts.indexOf(ci), picked: -1, ok: false };
+  }
+  function optText(q, k){ var d = CARDS[q.opts[k]]; return q.dir === 'en2kr' ? d.kr : d.word; }
+
+  function applyQuizVis(on){
+    quiz.on = on;
+    quizWrap.hidden = !on;
+    stageEl.hidden = on;
+    if (partrowEl) partrowEl.hidden = on;
+    quizBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    quizBtn.setAttribute('aria-label', on ? '퀴즈 닫고 카드 보기로' : '랜덤 단어 퀴즈');
+    document.body.classList.toggle('quiz-on', on);
+  }
+
+  function setupHTML(){
+    var cfg = quiz.cfg, pool = qPool(cfg), n = pool.length;
+    function dayOpts(sel){
+      return QDAYS.map(function(d){
+        return '<option value="' + d.day + '"' + (d.day === sel ? ' selected' : '') + '>DAY ' + pad2(d.day) + ' (' + d.count + '단어)</option>';
+      }).join('');
+    }
+    function typeBtn(v, b, sub){
+      return '<button type="button" class="qtype" data-qact="type" data-val="' + v + '" aria-pressed="' + (cfg.type === v ? 'true' : 'false') + '"><b>' + b + '</b><span>' + sub + '</span></button>';
+    }
+    function numBtn(v, label){
+      return '<button type="button" class="qnum" data-qact="num" data-val="' + v + '" aria-pressed="' + (cfg.num === v ? 'true' : 'false') + '">' + label + '</button>';
+    }
+    var h = '<div class="qcard qsetup">';
+    h += '<h2 class="qtitle"><svg class="qico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>랜덤 단어 뜻 맞추기</h2>';
+    h += '<p class="qsub">범위와 문제 유형을 고르고 바로 시험을 시작하세요</p>';
+    h += '<div class="qblock"><div class="qblock-h"><span class="qlab">시험 범위 (몇 강부터 몇 강까지)</span><span class="qcount" id="qCount">총 ' + n + '단어</span></div>';
+    h += '<div class="qranges"><div class="qselwrap"><select id="qStartSel" class="qsel" aria-label="시작 강">' + dayOpts(cfg.s) + '</select></div><span class="qtilde" aria-hidden="true">~</span><div class="qselwrap"><select id="qEndSel" class="qsel" aria-label="끝 강">' + dayOpts(cfg.e) + '</select></div></div>';
+    h += '<div class="qchips"><button type="button" class="qchip" data-qact="exam" aria-pressed="' + (cfg.exam ? 'true' : 'false') + '">+ 모의고사 2025 포함 (' + (QEXAM ? QEXAM.count : 0) + ')</button><button type="button" class="qchip" data-qact="chk" aria-pressed="' + (cfg.chk ? 'true' : 'false') + '">체크한 단어만</button></div></div>';
+    h += '<div class="qblock"><div class="qblock-h"><span class="qlab">문제 유형</span></div><div class="qtypes">'
+      + typeBtn('en2kr', '영 → 한', '단어 보고 뜻') + typeBtn('kr2en', '한 → 영', '뜻 보고 단어') + typeBtn('mix', '섞어서', '영·한 혼합')
+      + '</div></div>';
+    h += '<div class="qblock"><div class="qblock-h"><span class="qlab">문항 수</span></div><div class="qnums">'
+      + numBtn(10, '10문제') + numBtn(20, '20문제') + numBtn(30, '30문제') + numBtn(0, '범위 전체 (' + n + ')')
+      + '</div></div>';
+    if (!n) {
+      h += '<div class="qempty">선택한 범위에 출제할 단어가 없어요.' + (cfg.chk ? ' 체크한 단어가 없으면 ‘체크한 단어만’을 끄거나 범위를 넓혀 보세요.' : ' 범위를 다시 골라 주세요.') + '</div>';
+    }
+    h += '<button type="button" class="qstart" id="qStart"' + (n ? '' : ' disabled') + '>시험 시작하기</button>';
+    if (n > 0 && cfg.num > 0 && n < cfg.num) h += '<p class="qhintline">선택한 범위에 ' + n + '단어뿐이라 ' + n + '문제로 출제돼요.</p>';
+    h += '</div>';
+    return h;
+  }
+
+  function runHTML(){
+    var qs = quiz.qs, i = quiz.qi, q = qs[i], c = CARDS[q.ci], total = qs.length;
+    var answered = quiz.answered, correct = 0;
+    for (var k = 0; k < qs.length; k++) if (qs[k].ok) correct++;
+    var stat = (i + 1) + ' / ' + total + ' · 정답 ' + correct;
+    var done = i + (answered ? 1 : 0);
+    var pct = total ? Math.round(done / total * 100) : 0;
+    var h = '<div class="qcard qrun">';
+    h += '<div class="qtop"><span class="qbadge">' + esc(quiz.badge) + '</span><span class="qstat" id="qStat">' + stat + '</span></div>';
+    h += '<div class="qbar" role="progressbar" aria-label="퀴즈 진행" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + done + '"><i style="width:' + pct + '%"></i></div>';
+    h += '<div class="qbox">';
+    if (q.dir === 'en2kr') {
+      h += '<p class="qprompt">' + esc(qSrcLabel(c.pi)) + ' · 아래 뜻 중 알맞은 것은?</p>';
+      h += '<div class="qwordrow"><h2 class="qword' + (String(c.word).length > 10 ? ' long' : '') + '">' + esc(c.word) + '</h2>'
+        + '<button class="qspk" type="button" data-qsay="' + esc(String(c.word).replace(/~/g, '')) + '" aria-label="발음 듣기">' + spkIcon() + '</button></div>';
+      if (c.ipa) h += '<p class="qipa" lang="en">/' + esc(c.ipa) + '/</p>';
+    } else {
+      h += '<p class="qprompt">' + esc(qSrcLabel(c.pi)) + ' · 알맞은 영어 단어는?</p>';
+      h += '<p class="qkr">' + esc(c.kr) + '</p>';
+    }
+    h += '</div>';
+    h += '<div class="qopts" role="group" aria-label="보기">';
+    for (var j = 0; j < q.opts.length; j++) {
+      var txt = optText(q, j);
+      var cls = 'qopt', mark = String(j + 1), sr = '';
+      if (answered) {
+        if (j === q.ans) { cls += ' is-right'; mark = '✓'; sr = '정답 '; }
+        else if (j === quiz.picked) { cls += ' is-wrong'; mark = '✕'; sr = '내가 고른 오답 '; }
+        else cls += ' dim';
+      }
+      h += '<button type="button" class="' + cls + '" data-qopt="' + j + '"' + (answered ? ' disabled' : '') + '>'
+        + '<span class="qnum-i" aria-hidden="true">' + mark + '</span><span class="qtx">' + esc(txt) + '</span>'
+        + (sr ? '<span class="sr-only">' + sr + '</span>' : '') + '</button>';
+    }
+    h += '</div>';
+    h += '<div class="qfoot"><p class="qmsg" id="qMsg">';
+    if (!answered) h += '보기를 고르세요 · <b>1~4</b> 키로도 고를 수 있어요';
+    else if (q.ok) h += '정답! 다음 문제로 넘어가세요';
+    else h += '아쉬워요! 정답은 <b>' + esc(optText(q, q.ans)) + '</b>';
+    h += '</p>';
+    if (answered) h += '<button type="button" class="qnext" id="qNext">' + (i === total - 1 ? '결과 보기 ›' : '다음 문제 ›') + '</button>';
+    h += '</div></div>';
+    return h;
+  }
+
+  function resultHTML(){
+    var qs = quiz.qs, total = qs.length, correct = 0, wrong = [];
+    qs.forEach(function(q){ if (q.ok) correct++; else wrong.push(q); });
+    var pct = total ? Math.round(correct / total * 100) : 0;
+    var h = '<div class="qcard qresult">';
+    h += '<div class="qres-head"><p class="qres-kicker">시험 결과</p><p class="qscore" id="qScore">' + correct + ' / ' + total + ' · ' + pct + '%</p><p class="qres-sub">정답 ' + correct + ' · 오답 ' + wrong.length + '</p></div>';
+    if (!wrong.length) {
+      h += '<div class="qperfect" id="qPerfect">만점이에요! 틀린 단어가 없어요 🎉</div>';
+    } else {
+      h += '<div class="qwrong-h"><span class="qlab" id="qWrongLab">오답 모아보기 · ' + wrong.length + '개</span><span class="qhint-mini">단어를 탭하면 카드 자세히 보기</span></div>';
+      h += '<div class="qwrong-list" id="qWrongList">';
+      wrong.forEach(function(q){
+        var c = CARDS[q.ci];
+        var pickedTxt = q.picked >= 0 ? optText(q, q.picked) : '';
+        var chk = !!st.checked[q.ci];
+        h += '<button type="button" class="qwrong" data-qcard="' + q.ci + '" data-qdir="' + q.dir + '">'
+          + '<span class="qwrong-main">'
+          + '<span class="qwrong-w"><b>' + esc(c.word) + '</b><em class="qday">' + esc(qSrcLabel(c.pi)) + '</em>' + (chk ? '<em class="qchkd">✓ 체크</em>' : '') + '</span>'
+          + '<span class="qwrong-k">' + esc(c.kr) + '</span>'
+          + (pickedTxt ? '<span class="qwrong-mine"><span class="x" aria-hidden="true">✕</span>내가 고른 답 · <b>' + esc(pickedTxt) + '</b></span>' : '')
+          + '</span><span class="qwrong-go">카드 ›</span></button>';
+      });
+      h += '</div>';
+    }
+    h += '<div class="qacts">';
+    if (wrong.length) {
+      h += '<button type="button" class="qact primary" id="qRedo">틀린 문제만 다시 풀기</button>';
+      var allChk = wrong.every(function(q){ return !!st.checked[q.ci]; });
+      h += '<button type="button" class="qact' + (allChk ? ' checked-on' : '') + '" id="qCheckAll" aria-pressed="' + (allChk ? 'true' : 'false') + '">' + (allChk ? '오답 체크 해제 ✓' : '오답 모두 체크하기 ✓') + '</button>';
+    }
+    h += '<button type="button" class="qact" id="qReset">새 범위로 다시 설정</button>';
+    h += '<button type="button" class="qact" id="qBack">카드 보기로 돌아가기</button>';
+    h += '</div></div>';
+    return h;
+  }
+
+  function renderQuiz(){
+    if (!quiz.on) return;
+    quizWrap.innerHTML = quiz.screen === 'setup' ? setupHTML() : (quiz.screen === 'run' ? runHTML() : resultHTML());
+  }
+
+  function startNewQuiz(){
+    var cfg = quiz.cfg, pool = qPool(cfg), n = pool.length;
+    if (!n) return;
+    var cnt = cfg.num === 0 ? n : Math.min(cfg.num, n);
+    var list = shuffleArr(pool.slice()).slice(0, cnt);
+    quiz.qs = list.map(function(ci){
+      var dir = cfg.type === 'mix' ? (Math.random() < 0.5 ? 'en2kr' : 'kr2en') : cfg.type;
+      return makeQuestion(ci, dir);
+    });
+    quiz.qi = 0; quiz.answered = false; quiz.picked = -1;
+    quiz.badge = qTypeLabel(cfg.type) + ' · ' + qRangeLabel(cfg);
+    quiz.screen = 'run';
+    renderQuiz();
+  }
+
+  function pickOpt(k){
+    if (quiz.answered || quiz.screen !== 'run') return;
+    var q = quiz.qs[quiz.qi];
+    if (!(k >= 0 && k < q.opts.length)) return;
+    q.picked = k;
+    q.ok = (k === q.ans);
+    quiz.picked = k;
+    quiz.answered = true;
+    renderQuiz();
+  }
+
+  function nextQ(){
+    if (!quiz.answered || quiz.screen !== 'run') return;
+    if (quiz.qi >= quiz.qs.length - 1) { quiz.screen = 'result'; renderQuiz(); return; }
+    quiz.qi++; quiz.answered = false; quiz.picked = -1;
+    renderQuiz();
+  }
+
+  function redoWrong(){
+    var wrong = quiz.qs.filter(function(q){ return !q.ok; });
+    if (!wrong.length) return;
+    quiz.qs = wrong.map(function(q){ return makeQuestion(q.ci, q.dir); });
+    quiz.qi = 0; quiz.answered = false; quiz.picked = -1;
+    quiz.badge = '오답 다시 풀기 · ' + quiz.qs.length + '문제';
+    quiz.screen = 'run';
+    renderQuiz();
+  }
+
+  function checkAllWrong(){
+    var wrong = quiz.qs.filter(function(q){ return !q.ok; });
+    if (!wrong.length) return;
+    var allChk = wrong.every(function(q){ return !!st.checked[q.ci]; });
+    wrong.forEach(function(q){ if (allChk) delete st.checked[q.ci]; else st.checked[q.ci] = true; });
+    save(); setBadge(); setChkNote();
+    toast(allChk ? '오답 체크를 해제했어요' : ('오답 ' + wrong.length + '개를 체크했어요'));
+    renderQuiz();
+  }
+
+  quizBtn.addEventListener('click', function(){
+    if (quiz.on) { applyQuizVis(false); paint(); }
+    else { applyQuizVis(true); renderQuiz(); }
+  });
+  quizWrap.addEventListener('change', function(ev){
+    var t = ev.target;
+    if (t.id === 'qStartSel') {
+      var v = parseInt(t.value, 10);
+      quiz.cfg.s = v; if (quiz.cfg.e < v) quiz.cfg.e = v;
+      renderQuiz();
+    } else if (t.id === 'qEndSel') {
+      var v2 = parseInt(t.value, 10);
+      quiz.cfg.e = v2; if (quiz.cfg.s > v2) quiz.cfg.s = v2;
+      renderQuiz();
+    }
+  });
+  quizWrap.addEventListener('click', function(ev){
+    var t;
+    if ((t = ev.target.closest('[data-qsay]'))) { say(t.getAttribute('data-qsay'), t); return; }
+    if ((t = ev.target.closest('[data-qact]'))) {
+      var a = t.getAttribute('data-qact');
+      if (a === 'exam') quiz.cfg.exam = !quiz.cfg.exam;
+      else if (a === 'chk') quiz.cfg.chk = !quiz.cfg.chk;
+      else if (a === 'type') quiz.cfg.type = t.getAttribute('data-val');
+      else if (a === 'num') quiz.cfg.num = parseInt(t.getAttribute('data-val'), 10);
+      renderQuiz(); return;
+    }
+    if (ev.target.closest('#qStart')) { startNewQuiz(); return; }
+    if ((t = ev.target.closest('[data-qopt]'))) { pickOpt(parseInt(t.getAttribute('data-qopt'), 10)); return; }
+    if (ev.target.closest('#qNext')) { nextQ(); return; }
+    if (ev.target.closest('#qRedo')) { redoWrong(); return; }
+    if (ev.target.closest('#qCheckAll')) { checkAllWrong(); return; }
+    if (ev.target.closest('#qReset')) { quiz.screen = 'setup'; renderQuiz(); return; }
+    if (ev.target.closest('#qBack')) { applyQuizVis(false); paint(); return; }
+    if ((t = ev.target.closest('[data-qcard]'))) { openCardModal(parseInt(t.getAttribute('data-qcard'), 10)); return; }
+  });
+
   /* ---------- events ---------- */
   prevBtn.addEventListener('click', function(){ go(-1); });
   trackEl.addEventListener('pointerdown', function(e){
@@ -1069,6 +1496,14 @@ dialog::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);ba
     if (e.target && /input|select|textarea/i.test(e.target.tagName)) return;
     if (searchDlg.open || cardDlg.open || setDlg.open) {
       if (e.key === 'Escape') { if (searchDlg.open) searchDlg.close(); if (cardDlg.open) cardDlg.close(); if (setDlg.open) setDlg.close(); }
+      return;
+    }
+    if (quiz.on) {
+      if (quiz.screen === 'run') {
+        if (/^[1-4]$/.test(e.key)) { e.preventDefault(); if (!quiz.answered) pickOpt(parseInt(e.key, 10) - 1); return; }
+        if (quiz.answered && (e.key === 'Enter' || e.code === 'Space' || e.key === ' ')) { e.preventDefault(); nextQ(); return; }
+        if (e.code === 'Space' || e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'Home' || e.key === 'End' || e.key === '/') { e.preventDefault(); return; }
+      }
       return;
     }
     if (e.code === 'Space' || e.key === ' ') { e.preventDefault(); toggleHideMode(); return; }
