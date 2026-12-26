@@ -190,16 +190,16 @@ select#partSel{
 .sect{margin-top:15px;padding-top:13px;border-top:1px solid var(--line);}
 .sect-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;}
 .sect-h h3{font-size:11px;font-weight:800;letter-spacing:.02em;color:var(--faint);text-transform:uppercase;}
-.mini{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;color:var(--accent);
-  padding:3px 8px;border-radius:8px;background:var(--blue-soft);}
-.mini .icon{width:12px;height:12px;}
 .en{font-size:14.5px;line-height:1.62;letter-spacing:-.15px;color:var(--text);}
 .ex + .ex{margin-top:11px;}
 .exen{display:flex;align-items:flex-start;gap:8px;font-size:13.5px;line-height:1.55;font-weight:600;letter-spacing:-.1px;}
 .exen .t{flex:1 1 auto;min-width:0;}
-.exen .es{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;color:var(--accent);
-  background:var(--blue-soft);margin-top:-2px;}
-.exen .es .icon{width:13px;height:13px;}
+/* 작은 원형 스피커 버튼 — 영영풀이 듣기(.sect-h .es)와 예문 듣기(.exen .es) 공용 */
+.exen .es,.sect-h .es{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;color:var(--accent);
+  background:var(--blue-soft);font-size:13.5px;font-weight:600;}
+.exen .es{margin-top:-2px;}
+.exen .es .icon,.sect-h .es .icon{width:13px;height:13px;}
+.exen .es.is-on,.sect-h .es.is-on{color:#fff;background:var(--accent-strong);}
 .exkr{margin-top:4px;padding-left:2px;font-size:12.5px;line-height:1.5;color:var(--muted);letter-spacing:-.2px;}
 .items li{position:relative;padding-left:13px;font-size:13px;line-height:1.62;letter-spacing:-.2px;color:var(--text);}
 .items li+li{margin-top:5px;}
@@ -240,7 +240,7 @@ body.hide .hidable.peek{filter:none;opacity:1;}
 }
 .card.is-checked .word,.card.is-checked .gtitle{color:var(--hl-ink);}
 .card.is-checked .kr{color:var(--hl-accent);}
-.card.is-checked .tag,.card.is-checked .mini,.card.is-checked .chip.pos{color:var(--hl-accent);}
+.card.is-checked .tag,.card.is-checked .chip.pos{color:var(--hl-accent);}
 .card.is-checked .chip.lv{color:var(--hl-green);}
 .card.is-checked .idx,.card.is-checked .phon,.card.is-checked .phonkr,.card.is-checked .der,
 .card.is-checked .exkr,.card.is-checked .src,.card.is-checked .sect-h h3,.card.is-checked .lab{color:var(--hl-muted);}
@@ -774,16 +774,17 @@ dialog::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);ba
     var isLong = String(c.word).length > 10;
     h += '<div class="headline"><div class="titlewrap" data-len="' + (isLong ? 'long' : '') + '"><h2 class="word">' + esc(c.word) + '</h2>';
     if (c.ipa) h += '<span class="phon" lang="en">/' + esc(c.ipa) + '/</span>';
-    h += '</div><button class="spk" type="button" data-say="' + esc(c.word.replace(/~/g, '')) + '" aria-label="발음 듣기">' + spkIcon() + '</button></div>';
+    h += '</div><button class="spk" type="button" data-say-slot="word" data-say="' + esc(c.word.replace(/~/g, '')) + '" aria-label="발음 듣기">' + spkIcon() + '</button></div>';
     if (c.phon) h += '<p class="phonkr">' + esc(c.phon) + '</p>';
     h += '<div class="chips"><span class="chip pos">' + esc(c.pos) + '</span><span class="chip lv">' + esc(PARTS[c.pi].label) + '</span></div>';
     h += '<p class="kr hidable">' + esc(c.kr) + '</p>';
     if (c.der) h += '<p class="der hidable"><span class="lab">파생형</span>' + mask(c.der, c) + '</p>';
-    h += '<section class="sect"><div class="sect-h"><h3>영영풀이</h3><button class="mini" type="button" data-say="' + esc(c.en) + '">' + spkIcon() + '듣기</button></div><p class="en">' + mask(c.en, c) + '</p></section>';
+    h += '<section class="sect"><div class="sect-h"><h3>영영풀이</h3><button class="es" type="button" data-say-slot="def" data-say="' + esc(c.en) + '" aria-label="영영풀이 듣기">' + spkIcon() + '</button></div><p class="en">' + mask(c.en, c) + '</p></section>';
     if (c.ex && c.ex.length){
       h += '<section class="sect"><div class="sect-h"><h3>예문</h3></div>';
-      c.ex.forEach(function(e){
-        h += '<div class="ex"><div class="exen"><span class="t">' + mask(e.en, c) + '</span><button class="es" type="button" data-say="' + esc(e.en) + '" aria-label="예문 듣기">' + spkIcon() + '</button></div>';
+      c.ex.forEach(function(e, ei){
+        var exSlot = ei < 2 ? ' data-say-slot="ex' + (ei + 1) + '"' : '';
+        h += '<div class="ex"><div class="exen"><span class="t">' + mask(e.en, c) + '</span><button class="es" type="button"' + exSlot + ' data-say="' + esc(e.en) + '" aria-label="예문 듣기">' + spkIcon() + '</button></div>';
         if (e.kr) h += '<p class="exkr hidable">' + esc(e.kr) + '</p>';
         h += '</div>';
       });
@@ -1524,6 +1525,8 @@ dialog::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);ba
     if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) go(dx < 0 ? 1 : -1);
   }, { passive: true });
 
+  /* 카드 보기 숫자키 1~4 → 발음 슬롯 (단어 카드 wordHTML에만 data-say-slot이 붙는다) */
+  var SAY_SLOTS = { '1': 'word', '2': 'def', '3': 'ex1', '4': 'ex2' };
   document.addEventListener('keydown', function(e){
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.target && /input|select|textarea/i.test(e.target.tagName)) return;
@@ -1535,8 +1538,7 @@ dialog::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);ba
       if (quiz.screen === 'run') {
         if (/^[1-4]$/.test(e.key)) { e.preventDefault(); if (quiz.qs[quiz.qi].picked < 0) pickOpt(parseInt(e.key, 10) - 1); return; }
         if (e.key === 'ArrowLeft') { e.preventDefault(); prevQ(); return; }
-        if (e.key === 'ArrowRight') { e.preventDefault(); nextQ(true); return; }
-        if (e.code === 'Space' || e.key === ' ') { e.preventDefault(); var qb = quizWrap.querySelector('.qspk'); if (qb) say(qb.getAttribute('data-qsay'), qb); return; }  /* Space = 현재 문제 발음 재생 (한→영은 발음 버튼이 없어 무반응) */
+        if (e.key === 'ArrowRight' || e.code === 'Space' || e.key === ' ') { e.preventDefault(); nextQ(true); return; }  /* →·Space = 다음 문제 (답을 안 골라도 이동) */
         if (e.key === 'Enter') { e.preventDefault(); if (quiz.qs[quiz.qi].picked >= 0) nextQ(true); return; }
         if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'Home' || e.key === 'End' || e.key === '/') { e.preventDefault(); return; }
       }
@@ -1550,7 +1552,14 @@ dialog::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);ba
       return;
     }
     if ((e.key === 'b' || e.key === 'B' || e.code === 'KeyB') && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); toggleHideMode(); return; }
-    if (e.code === 'Space' || e.key === ' ') { e.preventDefault(); var sb = cardEl.querySelector('.spk'); if (sb) say(sb.getAttribute('data-say'), sb); return; }  /* Space = 현재 카드 발음 재생 (발음 없는 카드는 무반응) */
+    if (e.code === 'Space' || e.key === ' ') { e.preventDefault(); go(1); return; }  /* Space = 다음 카드 */
+    if (/^[1-4]$/.test(e.key)) {  /* 1 단어 · 2 영영풀이 · 3 예문 1 · 4 예문 2 — 단어 카드의 data-say-slot 버튼만 재생, 없는 슬롯은 무반응 */
+      e.preventDefault();
+      var slot = SAY_SLOTS[e.key];
+      var sb = slot ? cardEl.querySelector('[data-say-slot="' + slot + '"]') : null;
+      if (sb) say(sb.getAttribute('data-say'), sb);
+      return;
+    }
     if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
     if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
     if (e.key === 'Home') { e.preventDefault(); goFirst(); }
